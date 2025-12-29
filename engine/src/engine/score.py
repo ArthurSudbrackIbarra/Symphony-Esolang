@@ -1,0 +1,112 @@
+import re
+from typing import List, Any
+from engine.token import (
+    Start_Token, End_Token, Wait_Token, Set_BPM_Token,
+    Set_Default_Duration_Token, Set_Default_Velocity_Token,
+    Base_Note_Token_Config, Velocity, Pitch,
+    C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
+    G_Note_Token, A_Note_Token, B_Note_Token
+)
+
+
+class Symphony_Parser:
+    def __init__(self):
+        self.default_duration = 500
+        self.default_velocity = Velocity.MEZZO
+
+        # Regex to find anything inside () or <>.
+        # Group 1: content inside (), Group 2: content inside <>.
+        self.token_pattern = re.compile(r'\((.*?)\)|<(.*?)>')
+
+    def parse_file(self, file_path: str) -> List[List[Any]]:
+        with open(file_path, 'r') as f:
+            lines = f.readlines()
+
+        matrix = []
+        for line in lines:
+            # 1. Remove comments and whitespace.
+            clean_line = line.split('#')[0].strip()
+            if not clean_line:
+                continue
+
+            line_tokens = []
+            matches = self.token_pattern.finditer(clean_line)
+
+            for match in matches:
+                content_parenthesis = match.group(1)
+                content_angle = match.group(2)
+
+                if content_parenthesis:
+                    token = self._parse_single_token(
+                        content_parenthesis, ignore=False)
+                    line_tokens.append(token)
+                elif content_angle:
+                    token = self._parse_single_token(
+                        content_angle, ignore=True)
+                    line_tokens.append(token)
+
+            if line_tokens:
+                matrix.append(line_tokens)
+
+        return matrix
+
+    def _parse_single_token(self, text: str, ignore: bool) -> Any:
+        parts = text.lower().split()
+        cmd = parts[0]
+
+        # 1. Handle macros.
+        if cmd == "start":
+            return Start_Token()
+        if cmd == "end":
+            return End_Token()
+        if cmd == "wait":
+            return Wait_Token(int(parts[1]))
+        if cmd == "set-bpm":
+            return Set_BPM_Token(int(parts[1]))
+        if cmd == "set-default-duration":
+            self.default_duration = int(parts[1])
+            return Set_Default_Duration_Token(self.default_duration)
+        if cmd == "set-default-velocity":
+            vel_str = parts[1].upper()
+            velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
+            self.default_velocity = velocity
+            return Set_Default_Velocity_Token(self.default_velocity)
+
+        # 2. Handle notes (e.g., c4, f#2).
+        # Regex to split note name (C, C#) and octave (4).
+        note_match = re.match(r"([a-g]#?)(\d)", cmd)
+        if note_match:
+            pitch_str = note_match.group(1).upper().replace("#", "S")
+            pitch = Pitch[pitch_str]
+            octave = int(note_match.group(2))
+
+            # Parse parameters (duration=200 velocity=forte).
+            params = {p.split('=')[0]: p.split('=')[1]
+                      for p in parts[1:] if '=' in p}
+
+            duration = int(params.get('duration', self.default_duration))
+            vel_str = params.get('velocity', 'mezzo').upper()
+            velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
+
+            # Note: velocity enum mapping usually needs manual check if names differ.
+
+            config = Base_Note_Token_Config(octave, duration, velocity, ignore)
+
+            # Class mapping based on pitch.
+            note_classes = {
+                Pitch.C: C_Note_Token, Pitch.D: D_Note_Token, Pitch.E: E_Note_Token,
+                Pitch.F: F_Note_Token, Pitch.G: G_Note_Token, Pitch.A: A_Note_Token,
+                Pitch.B: B_Note_Token
+            }
+
+            # Handle jumps and labels specifically.
+            if pitch == Pitch.A:
+                target = params.get('target', 'default')
+                return A_Note_Token(config, target)
+            if pitch == Pitch.B:
+                label = params.get('label', 'default')
+                return B_Note_Token(config, label)
+
+            return note_classes[pitch](config)
+
+        return None

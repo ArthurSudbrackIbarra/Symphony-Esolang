@@ -1,0 +1,184 @@
+from enum import Enum, auto
+
+
+class Pitch(Enum):
+    C = "C"
+    CS = "C#"  # C Sharp
+    D = "D"
+    DS = "D#"
+    E = "E"
+    F = "F"
+    FS = "F#"
+    G = "G"
+    GS = "G#"
+    A = "A"
+    AS = "A#"
+    B = "B"
+
+
+class Velocity(Enum):
+    PIANO = auto()  # Soft
+    MEZZO = auto()  # Normal
+    FORTE = auto()  # Hard
+
+
+class Base_Note_Token_Config:
+    """Base configuration class for all played notes."""
+
+    def __init__(self, octave: int, duration_ms: int, velocity: Velocity, ignore_instruction: bool = False):
+        self.octave = octave
+        self.duration_ms = duration_ms
+        self.velocity = velocity
+        self.ignore_instruction = ignore_instruction
+
+
+class Base_Note_Token:
+    """Base class for all played notes."""
+
+    def __init__(self, pitch: Pitch, config: Base_Note_Token_Config):
+        self.pitch = pitch
+        self.duration_ms = config.duration_ms
+
+        # Validate octave ranges based on pitch.
+        octave = config.octave
+        if pitch in {Pitch.A, Pitch.AS, Pitch.B}:
+            if octave < 0 or octave > 7:
+                raise ValueError(
+                    f"Octave for {pitch.value} must be in range 0-7.")
+        elif pitch == Pitch.C:
+            if octave < 1 or octave > 8:
+                raise ValueError("Octave for C must be in range 1-8.")
+        else:
+            if octave < 1 or octave > 7:
+                raise ValueError(
+                    f"Octave for {pitch.value} must be in range 1-7.")
+
+        self.octave = octave
+        self.velocity = config.velocity
+        self.ignore_instruction = config.ignore_instruction
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction})"
+
+    def play_audio(self):
+        """Simulate playing the note (placeholder method)."""
+        pass
+
+
+# === Specific Note Tokens ===
+
+class C_Note_Token(Base_Note_Token):
+    """Push Instruction."""
+
+    def __init__(self, config: Base_Note_Token_Config):
+        super().__init__(Pitch.C, config)
+
+    """Get the value to push based on velocity."""
+
+    def get_push_value(self) -> int:
+        mapping = {
+            Velocity.PIANO: 1,
+            Velocity.MEZZO: 10,
+            Velocity.FORTE: 100
+        }
+        return mapping[self.velocity]
+
+
+class D_Note_Token(Base_Note_Token):
+    """Increment/Add/Multiply Instruction."""
+
+    def __init__(self, config: Base_Note_Token_Config):
+        super().__init__(Pitch.D, config)
+
+
+class E_Note_Token(Base_Note_Token):
+    """Decrement/Subtract/Divide Instruction."""
+
+    def __init__(self, config: Base_Note_Token_Config):
+        super().__init__(Pitch.E, config)
+
+
+class F_Note_Token(Base_Note_Token):
+    """Output Instruction."""
+
+    def __init__(self, config: Base_Note_Token_Config):
+        super().__init__(Pitch.F, config)
+
+
+class G_Note_Token(Base_Note_Token):
+    """Manipulate Stack Instruction."""
+
+    def __init__(self, config: Base_Note_Token_Config):
+        super().__init__(Pitch.G, config)
+
+
+class A_Note_Token(Base_Note_Token):
+    """Jump Instruction."""
+
+    def __init__(self, config: Base_Note_Token_Config, target_label_name: str):
+        super().__init__(Pitch.A, config)
+        self.target_label_name = target_label_name
+
+
+class B_Note_Token(Base_Note_Token):
+    """Label Instruction."""
+
+    def __init__(self, config: Base_Note_Token_Config, label_name: str):
+        super().__init__(Pitch.B, config)
+        self.label_name = label_name
+
+
+# === Non-Note Tokens ===
+
+class Start_Token:
+    """Start Instruction."""
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}()"
+
+
+class Set_BPM_Token:
+    """Set BPM Instruction."""
+
+    def __init__(self, bpm: int):
+        self.bpm = bpm
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(BPM={self.bpm})"
+
+
+class Wait_Token:
+    """Wait Instruction."""
+
+    def __init__(self, duration_ms: int):
+        self.duration_ms = duration_ms
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(DurationMs={self.duration_ms})"
+
+
+class Set_Default_Duration_Token:
+    """Set Default Duration Instruction."""
+
+    def __init__(self, duration_ms: int):
+        self.duration_ms = duration_ms
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(DurationMs={self.duration_ms})"
+
+
+class Set_Default_Velocity_Token:
+    """Set Default Velocity Instruction."""
+
+    def __init__(self, velocity: Velocity):
+        self.velocity = velocity
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Velocity={self.velocity})"
+
+
+class End_Token:
+    """End Instruction."""
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}()"

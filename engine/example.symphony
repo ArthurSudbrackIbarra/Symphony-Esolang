@@ -1,0 +1,29 @@
+# Language rules:
+
+# Comments: use hashtag.
+
+# Notes inside parenthesis will be played (audio) + instructions executed: (C4): Are considered a Note_Token
+# Notes inside <> will be played (audio), but the instructions will not be executed: <G2>: Are considered a Note_Token
+# Notes in the same line will be played together.
+# Notes can have 2 parameters: (E3 duration=200 velocity=mezzo), they don't need to be in order or even passed.
+#   duration: time in milliseconds the note will be played.
+#   velocity: can be one of the following values: piano, mezzo, forte. Default is mezzo.
+
+# Blank lines will be considered pauses: Are considered a Pause_Token
+
+# Macro instructions:
+# (Start): Starts the program: Are considered a Start_Token
+# (Set-BPM 200): Changes BPM of the music: Are considered a BPM_Token
+# (Wait 1000): Waits N seconds before proceeding: Are considered a Wait_Token
+# (Set-Default-Duration 300): Sets the default duration of notes.
+# (Set-Default-Velocity): Sets the default velocity of notes.
+# (End): Ends the program: Are considered an End_Token
+
+# Example program:
+
+(Start)
+(C4 duration=500 velocity=forte) (E4 duration=500 velocity=forte) (G4 duration=500 velocity=forte)
+(Wait 1000)
+(F4 duration=300 velocity=piano) (A4 duration=300 velocity=piano) (C5 duration=300 velocity=piano)
+<D4 duration=400 velocity=mezzo>
+(End)
