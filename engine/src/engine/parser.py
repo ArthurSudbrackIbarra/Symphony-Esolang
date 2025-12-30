@@ -21,9 +21,13 @@ class Symphony_Parser:
 
         matrix = []
         for line in lines:
+            # Skip comment lines.
+            if line.strip().startswith('#'):
+                continue
+
             clean_line = line.split('#')[0].strip()
 
-            # CHANGE: If the line is empty (after stripping), treat as a pause/wait.
+            # If the line is empty (after stripping), treat as a pause/wait.
             if not clean_line:
                 # We use -1 as a placeholder to tell the stack: "wait for 1 beat".
                 matrix.append([Wait_Token(duration_ms=-1)])

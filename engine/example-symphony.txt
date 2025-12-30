@@ -28,4 +28,15 @@
 <D4 duration=400 velocity=mezzo>
 (A5 label="start_loop")
 (A2 target="start_loop")
+
+(C4)
+(D4)
+(E4)
+(F4)
+
+(G4)
+(A4)
+(B4)
+(C5)
+
 (End)
