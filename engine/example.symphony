@@ -22,8 +22,10 @@
 # Example program:
 
 (Start)
-(C4 duration=500 velocity=forte) (E4 duration=500 velocity=forte) (G4 duration=500 velocity=forte)
+(C4 duration=5000 velocity=forte) (E4 duration=500 velocity=forte) (G4 duration=500 velocity=forte)
 (Wait 1000)
 (F4 duration=300 velocity=piano) (A4 duration=300 velocity=piano) (C5 duration=300 velocity=piano)
 <D4 duration=400 velocity=mezzo>
+(A5 label="start_loop")
+(A2 target="start_loop")
 (End)

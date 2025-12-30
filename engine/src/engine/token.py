@@ -60,10 +60,6 @@ class Base_Note_Token:
     def __repr__(self):
         return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction})"
 
-    def play_audio(self):
-        """Simulate playing the note (placeholder method)."""
-        pass
-
 
 # === Specific Note Tokens ===
 
@@ -119,6 +115,9 @@ class A_Note_Token(Base_Note_Token):
         super().__init__(Pitch.A, config)
         self.target_label_name = target_label_name
 
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, TargetLabel={self.target_label_name})"
+
 
 class B_Note_Token(Base_Note_Token):
     """Label Instruction."""
@@ -126,6 +125,9 @@ class B_Note_Token(Base_Note_Token):
     def __init__(self, config: Base_Note_Token_Config, label_name: str):
         super().__init__(Pitch.B, config)
         self.label_name = label_name
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, LabelName={self.label_name})"
 
 
 # === Non-Note Tokens ===

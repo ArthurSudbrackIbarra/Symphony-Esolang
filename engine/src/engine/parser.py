@@ -13,9 +13,6 @@ class Symphony_Parser:
     def __init__(self):
         self.default_duration = 500
         self.default_velocity = Velocity.MEZZO
-
-        # Regex to find anything inside () or <>.
-        # Group 1: content inside (), Group 2: content inside <>.
         self.token_pattern = re.compile(r'\((.*?)\)|<(.*?)>')
 
     def parse_file(self, file_path: str) -> List[List[Any]]:
@@ -24,9 +21,12 @@ class Symphony_Parser:
 
         matrix = []
         for line in lines:
-            # 1. Remove comments and whitespace.
             clean_line = line.split('#')[0].strip()
+
+            # CHANGE: If the line is empty (after stripping), treat as a pause/wait.
             if not clean_line:
+                # We use -1 as a placeholder to tell the stack: "wait for 1 beat".
+                matrix.append([Wait_Token(duration_ms=-1)])
                 continue
 
             line_tokens = []
@@ -85,10 +85,10 @@ class Symphony_Parser:
                       for p in parts[1:] if '=' in p}
 
             duration = int(params.get('duration', self.default_duration))
-            vel_str = params.get('velocity', 'mezzo').upper()
-            velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
 
             # Note: velocity enum mapping usually needs manual check if names differ.
+            vel_str = params.get('velocity', 'mezzo').upper()
+            velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
 
             config = Base_Note_Token_Config(octave, duration, velocity, ignore)
 

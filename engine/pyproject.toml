@@ -6,8 +6,10 @@ readme = "README.md"
 authors = [
     { name = "ArthurSudbrackIbarra", email = "arthur.ibarra@edu.pucrs.br" }
 ]
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.13"
+dependencies = [
+    "pygame>=2.6.1",
+]
 
 [project.scripts]
 engine = "engine:main"
