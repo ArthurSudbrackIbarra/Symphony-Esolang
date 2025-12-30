@@ -83,6 +83,6 @@ class Symphony_Stack:
 
     def shutdown(self) -> None:
         print("--- Finalizing Audio ---")
-        time.sleep(1.0)  # Reduced from 5.0 to 1.0 for snappier exit
+        time.sleep(1.0)
         self.audio_player.close()
         print("--- Concert Ended ---")

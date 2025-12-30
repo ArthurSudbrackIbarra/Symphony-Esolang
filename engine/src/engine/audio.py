@@ -1,7 +1,8 @@
 import pygame.midi
 import threading
 import time
-from typing import List, Union
+import heapq
+from typing import List, Union, Tuple, Dict
 from engine.token import Base_Note_Token, Velocity, Pitch
 
 
@@ -26,37 +27,68 @@ class Symphony_Audio:
         self.player = pygame.midi.Output(port)
         self.player.set_instrument(instrument_id)
 
+        self._off_queue: List[Tuple[float, int]] = []
+        self._active_notes: Dict[int, int] = {}
+        self._lock = threading.Lock()
+        self._running = True
+
+        self._scheduler_thread = threading.Thread(
+            target=self._scheduler_loop, daemon=True)
+        self._scheduler_thread.start()
+
     def _token_to_midi(self, token: Base_Note_Token):
         note_num = (token.octave + 1) * 12 + self.PITCH_MAP[token.pitch]
         vel_num = self.VELOCITY_MAP[token.velocity]
         return note_num, vel_num
 
-    def _play_note_thread(self, note_num: int, vel_num: int, duration_ms: int):
-        """Worker for a single specific note's lifecycle."""
-        self.player.note_on(note_num, vel_num)
+    def _scheduler_loop(self):
+        while self._running:
+            now = time.time()
+            with self._lock:
+                while self._off_queue and self._off_queue[0][0] <= now:
+                    _, note_num = heapq.heappop(self._off_queue)
 
-        # Wait for this specific note's unique duration.
-        time.sleep(duration_ms / 1000.0)
+                    # Decrement active count.
+                    if note_num in self._active_notes:
+                        self._active_notes[note_num] -= 1
 
-        self.player.note_off(note_num, vel_num)
+                        # ONLY send note_off if no more instances of this note are pending.
+                        if self._active_notes[note_num] <= 0:
+                            self.player.note_off(note_num, 0)
+                            del self._active_notes[note_num]
+
+            time.sleep(0.001)
 
     def play(self, input_data: Union[Base_Note_Token, List[Base_Note_Token]]):
-        """
-        Accepts one or more tokens and triggers them all.
-        Each note handles its own duration independently.
-        """
         tokens = input_data if isinstance(input_data, list) else [input_data]
+        now = time.time()
 
-        for token in tokens:
-            note_num, vel_num = self._token_to_midi(token)
+        with self._lock:
+            for token in tokens:
+                note_num, vel_num = self._token_to_midi(token)
 
-            # Spawn a dedicated thread for this specific note.
-            threading.Thread(
-                target=self._play_note_thread,
-                args=(note_num, vel_num, token.duration_ms),
-                daemon=True
-            ).start()
+                # Send note on.
+                self.player.note_on(note_num, vel_num)
+
+                # Increment active count for this note number.
+                self._active_notes[note_num] = self._active_notes.get(
+                    note_num, 0) + 1
+
+                # Schedule note off.
+                stop_at = now + (token.duration_ms / 1000.0)
+                heapq.heappush(self._off_queue, (stop_at, note_num))
 
     def close(self):
+        # Before closing, wait until the queue is actually empty.
+        # This prevents notes at the end of the song from being cut off.
+        print("Waiting for final notes to fade...")
+        while True:
+            with self._lock:
+                if not self._off_queue:
+                    break
+            time.sleep(0.1)
+
+        self._running = False
+        self._scheduler_thread.join(timeout=1.0)
         self.player.close()
         pygame.midi.quit()

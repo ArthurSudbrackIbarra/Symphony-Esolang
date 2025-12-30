@@ -1,9 +1,13 @@
 (Start)
+(Set-BPM 80)
+(Set-Default-Duration 2000)
 (C4 duration=5000 velocity=forte) (E4 duration=500 velocity=forte) (G4 duration=500 velocity=forte)
 (F4 duration=300 velocity=piano) (A4 duration=300 velocity=piano) (C5 duration=300 velocity=piano)
 <D4 duration=400 velocity=mezzo>
 (A5 label="start_loop")
+(Wait 2000)
 (A2 target="start_loop")
+(Set-Default-Duration 3000)
 
 (C4)
 (C4)
@@ -20,6 +24,7 @@
 (A4)
 (B4)
 (B4)
+(C5)
 (C5)
 (C5)
 (C5)
