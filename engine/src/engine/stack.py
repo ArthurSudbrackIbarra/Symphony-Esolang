@@ -3,7 +3,7 @@ import sys
 from typing import List, Dict
 from engine.token import (
     Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token,
-    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Velocity,
+    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Set_Instrument_Token, Velocity,
     D_Note_Token, E_Note_Token, F_Note_Token, G_Note_Token, A_Note_Token,
 )
 from engine.audio import Symphony_Audio
@@ -68,6 +68,9 @@ class Symphony_Stack:
             elif isinstance(token, Set_BPM_Token):
                 self.bpm = token.bpm
                 print(f"BPM Set To: {self.bpm}")
+
+            elif isinstance(token, Set_Instrument_Token):
+                self.audio_player.set_instrument(token.instrument_id)
 
             elif isinstance(token, Wait_Token):
                 total_wait_duration_ms += token.duration_ms

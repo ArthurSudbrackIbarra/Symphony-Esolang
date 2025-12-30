@@ -60,6 +60,9 @@ class Symphony_Audio:
 
             time.sleep(0.001)
 
+    def set_instrument(self, instrument_id: int):
+        self.player.set_instrument(instrument_id)
+
     def play(self, input_data: Union[Base_Note_Token, List[Base_Note_Token]]):
         tokens = input_data if isinstance(input_data, list) else [input_data]
         now = time.time()

@@ -3,7 +3,7 @@ from typing import List
 from engine.token import (
     Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token,
     Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token,
-    Base_Token, Base_Note_Token_Config, Velocity, Pitch,
+    Base_Token, Base_Note_Token_Config, Set_Instrument_Token, Velocity, Pitch,
     C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
     G_Note_Token, A_Note_Token, B_Note_Token, C_Sharp_Note_Token,
     D_Sharp_Note_Token, F_Sharp_Note_Token,
@@ -75,6 +75,9 @@ class Symphony_Parser:
 
         if cmd == "set-bpm":
             return Set_BPM_Token(int(parts[1]))
+
+        if cmd == "set-instrument":
+            return Set_Instrument_Token(int(parts[1]))
 
         if cmd == "set-default-duration":
             self.default_duration = int(parts[1])

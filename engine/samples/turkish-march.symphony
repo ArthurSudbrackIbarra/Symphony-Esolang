@@ -1,6 +1,6 @@
-START
-(Set-BPM 500)
-(Set-Default-Duration 300)
+(Start)
+(Set-BPM 500) (Set-Instrument 26) (Set-Default-Duration 300)
+
 <b4>
 <a4>
 <g#4>
@@ -246,7 +246,7 @@ START
 <d5> <f3> <b3>
 
 <c5> <e3> <a3>
-(Set-BPM 1100)
+(Set-BPM 1100) (Wait 35)
 
 
 
@@ -382,7 +382,7 @@ START
 <d5> <f3> <b3>
 
 <c5> <e3> <a3>
-(Set-BPM 1100)
+(Set-BPM 1100) (Wait 40)
 
 
 
@@ -1286,3 +1286,5 @@ START
 
 
 <a4> <c#5> <e5> <a5> <a2> <c#3> <e3> <a3>
+
+(End)

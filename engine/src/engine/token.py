@@ -189,6 +189,17 @@ class Set_BPM_Token(Base_Token):
         return f"{self.__class__.__name__}(BPM={self.bpm})"
 
 
+class Set_Instrument_Token(Base_Token):
+    """Set Instrument Instruction."""
+
+    def __init__(self, instrument_id: int):
+        super().__init__(is_macro=True)
+        self.instrument_id = instrument_id
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(InstrumentID={self.instrument_id})"
+
+
 class Empty_Token(Base_Token):
     """Empty Instruction, Does Nothing."""
 
