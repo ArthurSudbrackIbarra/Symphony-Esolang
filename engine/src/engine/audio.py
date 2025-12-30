@@ -5,20 +5,22 @@ import heapq
 from typing import List, Union, Tuple, Dict
 from engine.token import Base_Note_Token, Velocity, Pitch
 
+PITCH_MAP = {
+    Pitch.C: 0, Pitch.CS: 1, Pitch.D: 2, Pitch.DS: 3,
+    Pitch.E: 4, Pitch.F: 5, Pitch.FS: 6, Pitch.G: 7,
+    Pitch.GS: 8, Pitch.A: 9, Pitch.AS: 10, Pitch.B: 11,
+}
+
+VELOCITY_MAP = {
+    Velocity.PIANISSIMO: 70,  # Audible but gentle
+    Velocity.PIANO: 90,       # Clear
+    Velocity.MEZZO: 110,      # Strong
+    Velocity.FORTE: 127       # Maximum Impact
+}
+
 
 class Symphony_Audio:
-    PITCH_MAP = {
-        Pitch.C: 0, Pitch.CS: 1, Pitch.D: 2, Pitch.DS: 3,
-        Pitch.E: 4, Pitch.F: 5, Pitch.FS: 6, Pitch.G: 7,
-        Pitch.GS: 8, Pitch.A: 9, Pitch.AS: 10, Pitch.B: 11,
-    }
-
-    VELOCITY_MAP = {
-        Velocity.PIANISSIMO: 70,  # Audible but gentle
-        Velocity.PIANO: 90,       # Clear
-        Velocity.MEZZO: 110,      # Strong
-        Velocity.FORTE: 127       # Maximum Impact
-    }
+    """Handles MIDI audio playback using pygame.midi."""
 
     def __init__(self, instrument_id: int = 0):
         pygame.midi.init()
@@ -38,8 +40,8 @@ class Symphony_Audio:
         self._scheduler_thread.start()
 
     def _token_to_midi(self, token: Base_Note_Token):
-        note_num = (token.octave + 1) * 12 + self.PITCH_MAP[token.pitch]
-        vel_num = self.VELOCITY_MAP[token.velocity]
+        note_num = (token.octave + 1) * 12 + PITCH_MAP[token.pitch]
+        vel_num = VELOCITY_MAP[token.velocity]
         return note_num, vel_num
 
     def _scheduler_loop(self):

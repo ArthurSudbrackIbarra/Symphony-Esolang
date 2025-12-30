@@ -10,18 +10,21 @@ from engine.token import (
     G_Sharp_Note_Token, A_Sharp_Note_Token,
 )
 
+VELOCITY_MAP = {
+    "1": Velocity.PIANISSIMO,
+    "2": Velocity.PIANO,
+    "3": Velocity.MEZZO,
+    "4": Velocity.FORTE
+}
+
 
 class Symphony_Parser:
+    """Parses Symphony source files into a matrix of tokens."""
+
     def __init__(self):
         self.default_octave = 3
         self.default_duration = 500
         self.default_velocity = Velocity.MEZZO
-        self.v_map = {
-            "1": Velocity.PIANISSIMO,
-            "2": Velocity.PIANO,
-            "3": Velocity.MEZZO,
-            "4": Velocity.FORTE
-        }
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         with open(file_path, 'r') as f:
@@ -30,11 +33,14 @@ class Symphony_Parser:
         matrix = []
         for line in lines:
             raw_strip = line.strip()
-            if not raw_strip or raw_strip.startswith('//'):
+            if raw_strip.startswith('//'):
+                # Skip full-line comments.
                 continue
 
             clean_line = line.split('//')[0].strip()
             if not clean_line:
+                # Empty line - represent as Empty_Token.
+                # No instructions, but affects timing.
                 matrix.append([Empty_Token()])
                 continue
 
@@ -43,7 +49,7 @@ class Symphony_Parser:
                 matrix.append([Label_Token(label_name)])
                 continue
 
-            # Split by semicolon for sequential instructions
+            # Split by semicolon for sequential instructions.
             segments = [seg.strip()
                         for seg in clean_line.split(';') if seg.strip()]
 
@@ -64,7 +70,7 @@ class Symphony_Parser:
 
         # --- 1. Handle Macros (Surrounded by []) ---
         if text.startswith('[') and text.endswith(']'):
-            # Extract content inside brackets
+            # Extract content inside brackets.
             content = text[1:-1].strip()
             parts = content.split()
             if not parts:
@@ -92,7 +98,7 @@ class Symphony_Parser:
                 self.default_duration = int(parts[1])
                 return Set_Default_Duration_Token(self.default_duration)
             if head == "set-default-velocity":
-                self.default_velocity = self.v_map[parts[1]]
+                self.default_velocity = VELOCITY_MAP[parts[1]]
                 return Set_Default_Velocity_Token(self.default_velocity)
 
             raise ValueError(f"Unknown macro instruction: {head}")
@@ -117,15 +123,15 @@ class Symphony_Parser:
         octave = int(note_match.group(2)) if note_match.group(
             2) else self.default_octave
 
-        # Note parameters (vX, dX, :target:)
+        # Note parameters (vX, dX, :target:).
         velocity = self.default_velocity
         duration = self.default_duration
         target_label = "default"
 
         for p in parts[1:]:
             p_lower = p.lower()
-            if p_lower.startswith('v') and p_lower[1:] in self.v_map:
-                velocity = self.v_map[p_lower[1:]]
+            if p_lower.startswith('v') and p_lower[1:] in VELOCITY_MAP:
+                velocity = VELOCITY_MAP[p_lower[1:]]
             elif p_lower.startswith('d'):
                 duration = int(p_lower[1:])
             elif p_lower.startswith(':') and p_lower.endswith(':'):

@@ -159,13 +159,13 @@ class A_Sharp_Note_Token(Base_Note_Token):
 
 
 class B_Note_Token(Base_Note_Token):
-    """No Instruction Yet."""
+    """Logical Comparison Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
-        super().__init__(Pitch.GS, config)
-
+        super().__init__(Pitch.B, config)
 
 # === Non-Note Tokens (Macros) ===
+
 
 class Start_Token(Base_Token):
     """Start Instruction."""
