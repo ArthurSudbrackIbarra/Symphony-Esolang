@@ -14,9 +14,10 @@ class Symphony_Audio:
     }
 
     VELOCITY_MAP = {
-        Velocity.PIANO: 45,
-        Velocity.MEZZO: 80,
-        Velocity.FORTE: 120
+        Velocity.PIANISSIMO: 70,  # Audible but gentle
+        Velocity.PIANO: 90,       # Clear
+        Velocity.MEZZO: 110,      # Strong
+        Velocity.FORTE: 127       # Maximum Impact
     }
 
     def __init__(self, instrument_id: int = 0):
@@ -81,7 +82,7 @@ class Symphony_Audio:
     def close(self):
         # Before closing, wait until the queue is actually empty.
         # This prevents notes at the end of the song from being cut off.
-        print("Waiting for final notes to fade...")
+        # print("Waiting for final notes to fade...")
         while True:
             with self._lock:
                 if not self._off_queue:

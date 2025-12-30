@@ -6,30 +6,32 @@ Annotations:
 
 ===
 
-C Soft: Push 1
-C Normal: Push 10
-C Hard: Push 100
-
-D Soft: Increment (1)
-D Normal: Add
-D Hard: Multiply
-
-E Soft: Decrement (-1)
-E Normal: Subtract
-E Hard: Divide
-
-F Normal: Input as character (ASCII)
-F Hard: Output as integer
-
-G Soft: Pop top of stack
-G Normal: Duplicate top of stack
-G Hard: Swap top two elements of stack
-
-A Soft: Jump if Zero: If top is 0, skip to :LABEL.
-A Normal: Jump if Not Zero: If top is not 0, skip to :LABEL.
-A Hard: Unconditional Jump to :LABEL.
-
-B Any: Define Label :LABEL
+Note Velocity Symphony Instruction Description
+C PIANISSIMO Push 0 Common for initializing counters.
+PIANO Push 1 Binary/Increment base.
+MEZZO Push 10 Standard decimal base.
+FORTE Push 100 Large value jumps.
+D PIANISSIMO Increment stack[-1] += 1
+PIANO Decrement stack[-1] -= 1
+MEZZO Add b = pop(), a = pop(), push(a + b)
+FORTE Multiply b = pop(), a = pop(), push(a _ b)
+E PIANISSIMO Sign Flip stack[-1] _= -1
+PIANO Absolute stack[-1] = abs(stack[-1])
+MEZZO Subtract b = pop(), a = pop(), push(a - b)
+FORTE Divide b = pop(), a = pop(), push(a // b)
+F PIANISSIMO Input Int Read integer from console to stack.
+PIANO Input Char Read char (ASCII) to stack.
+MEZZO Output Int Print stack.pop() as number.
+FORTE Output Char Print stack.pop() as ASCII character.
+G PIANISSIMO Pop Remove top element.
+PIANO Clear Stack Wipe all data (Reset instrument).
+MEZZO Duplicate Copy top element.
+FORTE Swap Swap top two elements.
+A PIANISSIMO Jump If Zero Jump to label if pop() == 0.
+PIANO Jump If Neg Jump to label if pop() < 0.
+MEZZO Jump Not Zero Jump to label if pop() != 0.
+FORTE Jump Always Unconditional jump.
+B ANY Label Defines a jump target.
 
 ===
 

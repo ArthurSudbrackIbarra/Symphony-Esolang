@@ -17,9 +17,10 @@ class Pitch(Enum):
 
 
 class Velocity(Enum):
-    PIANO = auto()  # Soft
-    MEZZO = auto()  # Normal
-    FORTE = auto()  # Hard
+    PIANISSIMO = auto()  # Very Soft
+    PIANO = auto()      # Soft
+    MEZZO = auto()      # Normal/Default
+    FORTE = auto()      # Hard/Loud
 
 
 class Base_Token:
@@ -79,16 +80,6 @@ class C_Note_Token(Base_Note_Token):
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.C, config)
-
-    """Get the value to push based on velocity."""
-
-    def get_push_value(self) -> int:
-        mapping = {
-            Velocity.PIANO: 1,
-            Velocity.MEZZO: 10,
-            Velocity.FORTE: 100
-        }
-        return mapping[self.velocity]
 
 
 class D_Note_Token(Base_Note_Token):

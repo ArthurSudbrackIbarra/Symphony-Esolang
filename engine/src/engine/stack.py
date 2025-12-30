@@ -1,8 +1,10 @@
 import time
+import sys
 from typing import List, Dict
 from engine.token import (
     Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token,
-    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Empty_Token
+    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Velocity,
+    D_Note_Token, E_Note_Token, F_Note_Token, G_Note_Token, A_Note_Token,
 )
 from engine.audio import Symphony_Audio
 
@@ -70,11 +72,7 @@ class Symphony_Stack:
 
             elif isinstance(token, Set_BPM_Token):
                 self.bpm = token.bpm
-                print(f"BPM set to: {self.bpm}")
-
-            elif isinstance(token, Empty_Token):
-                # Do nothing for empty tokens.
-                pass
+                print(f"BPM Set To: {self.bpm}")
 
             elif isinstance(token, Wait_Token):
                 total_wait_duration_ms += token.duration_ms
@@ -90,11 +88,116 @@ class Symphony_Stack:
         time.sleep(total_wait_duration_ms / 1000.0)
 
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
-        """Handles the stack logic for a note."""
+        """Logic for notes C through B based on Pitch and Velocity."""
+        v = token.velocity
+
+        # --- C: PUSH ---
         if isinstance(token, C_Note_Token):
-            val = token.get_push_value()
-            self._data_stack.append(val)
-        # Placeholder for D, E, F, G, A logic...
+            if v == Velocity.PIANISSIMO:
+                self.push(0)
+            elif v == Velocity.PIANO:
+                self.push(1)
+            elif v == Velocity.MEZZO:
+                self.push(10)
+            elif v == Velocity.FORTE:
+                self.push(100)
+
+        # --- D: ADDITION / MULTIPLICATION ---
+        elif isinstance(token, D_Note_Token):
+            if v == Velocity.PIANISSIMO:
+                # Increment
+                self._data_stack[-1] += 1
+            elif v == Velocity.PIANO:
+                # Decrement
+                self._data_stack[-1] -= 1
+            elif v == Velocity.MEZZO:
+                # Add
+                b, a = self.pop(), self.pop()
+                self.push(a + b)
+            elif v == Velocity.FORTE:
+                # Multiply
+                b, a = self.pop(), self.pop()
+                self.push(a * b)
+
+        # --- E: SUBTRACTION / DIVISION ---
+        elif isinstance(token, E_Note_Token):
+            if v == Velocity.PIANISSIMO:
+                # Sign Flip
+                self._data_stack[-1] *= -1
+            elif v == Velocity.PIANO:
+                # Absolute
+                self._data_stack[-1] = abs(self._data_stack[-1])
+            elif v == Velocity.MEZZO:
+                # Subtract
+                b, a = self.pop(), self.pop()
+                self.push(a - b)
+            elif v == Velocity.FORTE:
+                # Divide
+                b, a = self.pop(), self.pop()
+                self.push(a // b if b != 0 else 0)
+
+        # --- F: I/O ---
+        elif isinstance(token, F_Note_Token):
+            if v == Velocity.PIANISSIMO:
+                # Input Int
+                self.push(int(input("Input Int: ")))
+            elif v == Velocity.PIANO:
+                # Input Char
+                char = sys.stdin.read(1)
+                self.push(ord(char))
+            elif v == Velocity.MEZZO:
+                # Output Int
+                print(self.pop(), end=" ")
+            elif v == Velocity.FORTE:
+                # Output Char
+                print(chr(self.pop()), end="")
+
+        # --- G: STACK MANIPULATION ---
+        elif isinstance(token, G_Note_Token):
+            if v == Velocity.PIANISSIMO:
+                # Pop
+                self.pop()
+            elif v == Velocity.PIANO:
+                # Clear
+                self._data_stack.clear()
+            elif v == Velocity.MEZZO:
+                # Duplicate
+                val = self._data_stack[-1]
+                self.push(val)
+            elif v == Velocity.FORTE:
+                # Swap
+                self._data_stack[-1], self._data_stack[-2] = self._data_stack[-2], self._data_stack[-1]
+
+        # --- A: JUMPS ---
+        elif isinstance(token, A_Note_Token):
+            target = token.target_label
+            if target not in self.labels:
+                raise NameError(f"Symphony Error: Label '{target}' not found!")
+
+            should_jump = False
+            if v == Velocity.PIANISSIMO:
+                # Jump if Zero
+                if self.pop() == 0:
+                    should_jump = True
+            elif v == Velocity.PIANO:
+                # Jump if Neg
+                if self.pop() < 0:
+                    should_jump = True
+            elif v == Velocity.MEZZO:
+                # Jump Not Zero
+                if self.pop() != 0:
+                    should_jump = True
+            elif v == Velocity.FORTE:
+                # Unconditional
+                should_jump = True
+
+            if should_jump:
+                # -1 because the loop increments it immediately after execution.
+                self.instruction_pointer = self.labels[target] - 1
+
+        # --- B: LABEL (Handled during pre-scan). ---
+        elif isinstance(token, B_Note_Token):
+            pass
 
     def shutdown(self) -> None:
         print("--- Finalizing Audio ---")
