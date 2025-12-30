@@ -1,9 +1,9 @@
 import re
 from typing import List, Any
 from engine.token import (
-    Start_Token, End_Token, Wait_Token, Set_BPM_Token,
+    Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token,
     Set_Default_Duration_Token, Set_Default_Velocity_Token,
-    Base_Note_Token_Config, Velocity, Pitch,
+    Base_Token, Base_Note_Token_Config, Velocity, Pitch,
     C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
     G_Note_Token, A_Note_Token, B_Note_Token
 )
@@ -15,7 +15,7 @@ class Symphony_Parser:
         self.default_velocity = Velocity.MEZZO
         self.token_pattern = re.compile(r'\((.*?)\)|<(.*?)>')
 
-    def parse_file(self, file_path: str) -> List[List[Any]]:
+    def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         with open(file_path, 'r') as f:
             lines = f.readlines()
 
@@ -27,10 +27,9 @@ class Symphony_Parser:
 
             clean_line = line.split('#')[0].strip()
 
-            # If the line is empty (after stripping), treat as a pause/wait.
+            # Each empty line is treated as a wait of 1 beat.
             if not clean_line:
-                # We use -1 as a placeholder to tell the stack: "wait for 1 beat".
-                matrix.append([Wait_Token(duration_ms=-1)])
+                matrix.append([Wait_Beat_Token(1)])
                 continue
 
             line_tokens = []
@@ -54,22 +53,30 @@ class Symphony_Parser:
 
         return matrix
 
-    def _parse_single_token(self, text: str, ignore: bool) -> Any:
+    def _parse_single_token(self, text: str, ignore: bool) -> Base_Token:
         parts = text.lower().split()
         cmd = parts[0]
 
         # 1. Handle macros.
         if cmd == "start":
             return Start_Token()
+
         if cmd == "end":
             return End_Token()
+
         if cmd == "wait":
             return Wait_Token(int(parts[1]))
+
+        if cmd == "wait-beat":
+            return Wait_Beat_Token(int(parts[1]))
+
         if cmd == "set-bpm":
             return Set_BPM_Token(int(parts[1]))
+
         if cmd == "set-default-duration":
             self.default_duration = int(parts[1])
             return Set_Default_Duration_Token(self.default_duration)
+
         if cmd == "set-default-velocity":
             vel_str = parts[1].upper()
             velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
@@ -113,4 +120,4 @@ class Symphony_Parser:
 
             return note_classes[pitch](config)
 
-        return None
+        raise ValueError(f"Invalid token: {text}")

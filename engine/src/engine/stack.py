@@ -1,8 +1,8 @@
 import time
-from typing import List, Any, Dict
+from typing import List, Dict
 from engine.token import (
-    Start_Token, End_Token, Wait_Token, Set_BPM_Token,
-    Base_Note_Token, C_Note_Token, B_Note_Token
+    Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token,
+    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token
 )
 from engine.audio import Symphony_Audio
 
@@ -15,7 +15,18 @@ class Symphony_Stack:
         self.bpm = 120
         self.audio_player = Symphony_Audio()
 
-    def run(self, matrix: List[List[Any]]) -> None:
+    def push(self, value):
+        self._data_stack.append(value)
+
+    def pop(self):
+        if not self.is_empty():
+            return self._data_stack.pop()
+        raise IndexError("Symphony Error: The stack is empty!")
+
+    def is_empty(self):
+        return len(self._data_stack) == 0
+
+    def run(self, matrix: List[List[Base_Token]]) -> None:
         # 1. Map labels.
         for row_idx, row in enumerate(matrix):
             for token in row:
@@ -33,7 +44,7 @@ class Symphony_Stack:
         finally:
             self.shutdown()
 
-    def execute_line(self, row: List[Any]) -> None:
+    def execute_line(self, row: List[Base_Token]) -> None:
         """Processes a full line of tokens then waits for the beat."""
 
         # A. Trigger all audio in the row simultaneously.
@@ -42,8 +53,7 @@ class Symphony_Stack:
             self.audio_player.play(notes_to_play)
 
         # B. Process all instructions in the row sequentially (no delay between them).
-        has_wait_token = False
-        wait_duration = 0
+        total_wait_duration = 0
 
         for token in row:
             print(f"Processing Token: {token}")
@@ -51,28 +61,27 @@ class Symphony_Stack:
             # Handle instructions.
             if isinstance(token, Start_Token):
                 print("--- Concert Started ---")
+
             elif isinstance(token, End_Token):
                 self.instruction_pointer = 999999
+
             elif isinstance(token, Set_BPM_Token):
                 self.bpm = token.bpm
                 print(f"BPM set to: {self.bpm}")
+
             elif isinstance(token, Wait_Token):
-                has_wait_token = True
-                # Use specified duration or calculate from BPM if -1.
-                wait_duration = (
-                    60000 / self.bpm) if token.duration_ms == -1 else token.duration_ms
+                total_wait_duration += token.duration_ms / 1000.0
+
+            elif isinstance(token, Wait_Beat_Token):
+                total_wait_duration += (60000 / self.bpm) * \
+                    token.beat_count / 1000.0
+
             elif isinstance(token, Base_Note_Token):
                 if not token.ignore_instruction:
                     self._process_note_instruction(token)
 
-        # C. Timing logic:
-        # If the line had a Wait_Token (blank line), use that duration.
-        # Otherwise, wait exactly 1 beat before allowing the next line to start.
-        if has_wait_token:
-            time.sleep(wait_duration / 1000.0)
-        else:
-            beat_duration = 60000 / self.bpm
-            time.sleep(beat_duration / 1000.0)
+        # C. Wait before moving to the next line.
+        time.sleep(total_wait_duration)
 
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Handles the stack logic for a note."""

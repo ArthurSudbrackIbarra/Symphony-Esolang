@@ -22,6 +22,16 @@ class Velocity(Enum):
     FORTE = auto()  # Hard
 
 
+class Base_Token:
+    """Base class for all tokens."""
+
+    def __init__(self, is_macro: bool = False):
+        self.is_macro = is_macro
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}()"
+
+
 class Base_Note_Token_Config:
     """Base configuration class for all played notes."""
 
@@ -32,10 +42,11 @@ class Base_Note_Token_Config:
         self.ignore_instruction = ignore_instruction
 
 
-class Base_Note_Token:
+class Base_Note_Token(Base_Token):
     """Base class for all played notes."""
 
     def __init__(self, pitch: Pitch, config: Base_Note_Token_Config):
+        super().__init__(is_macro=False)
         self.pitch = pitch
         self.duration_ms = config.duration_ms
 
@@ -130,57 +141,69 @@ class B_Note_Token(Base_Note_Token):
         return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, LabelName={self.label_name})"
 
 
-# === Non-Note Tokens ===
+# === Non-Note Tokens (Macros) ===
 
-class Start_Token:
+class Start_Token(Base_Token):
     """Start Instruction."""
 
-    def __repr__(self):
-        return f"{self.__class__.__name__}()"
+    def __init__(self):
+        super().__init__(is_macro=True)
 
 
-class Set_BPM_Token:
+class Set_BPM_Token(Base_Token):
     """Set BPM Instruction."""
 
     def __init__(self, bpm: int):
+        super().__init__(is_macro=True)
         self.bpm = bpm
 
     def __repr__(self):
         return f"{self.__class__.__name__}(BPM={self.bpm})"
 
 
-class Wait_Token:
+class Wait_Token(Base_Token):
     """Wait Instruction."""
 
     def __init__(self, duration_ms: int):
+        super().__init__(is_macro=True)
         self.duration_ms = duration_ms
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(DurationMs={self.duration_ms})"
+        return f"{self.__class__.__name__}(Duration={self.duration_ms})"
 
 
-class Set_Default_Duration_Token:
+class Wait_Beat_Token(Base_Token):
+    """Wait N Beat(s) Instruction."""
+
+    def __init__(self, beat_count):
+        super().__init__(is_macro=True)
+        self.beat_count = beat_count
+
+
+class Set_Default_Duration_Token(Base_Token):
     """Set Default Duration Instruction."""
 
     def __init__(self, duration_ms: int):
+        super().__init__(is_macro=True)
         self.duration_ms = duration_ms
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(DurationMs={self.duration_ms})"
+        return f"{self.__class__.__name__}(Duration={self.duration_ms})"
 
 
-class Set_Default_Velocity_Token:
+class Set_Default_Velocity_Token(Base_Token):
     """Set Default Velocity Instruction."""
 
     def __init__(self, velocity: Velocity):
+        super().__init__(is_macro=True)
         self.velocity = velocity
 
     def __repr__(self):
         return f"{self.__class__.__name__}(Velocity={self.velocity})"
 
 
-class End_Token:
+class End_Token(Base_Token):
     """End Instruction."""
 
-    def __repr__(self):
-        return f"{self.__class__.__name__}()"
+    def __init__(self):
+        super().__init__(is_macro=True)
