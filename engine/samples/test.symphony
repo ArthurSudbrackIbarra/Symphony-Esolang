@@ -2,7 +2,7 @@
 (Set-BPM 80)
 (Set-Default-Duration 2000)
 
-# Prints 400.
+// Prints 400.
 (C4)
 (C4)
 (D4)

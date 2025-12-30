@@ -10,7 +10,7 @@ class Symphony_Audio:
     PITCH_MAP = {
         Pitch.C: 0, Pitch.CS: 1, Pitch.D: 2, Pitch.DS: 3,
         Pitch.E: 4, Pitch.F: 5, Pitch.FS: 6, Pitch.G: 7,
-        Pitch.GS: 8, Pitch.A: 9, Pitch.AS: 10, Pitch.B: 11
+        Pitch.GS: 8, Pitch.A: 9, Pitch.AS: 10, Pitch.B: 11,
     }
 
     VELOCITY_MAP = {

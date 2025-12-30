@@ -1,11 +1,13 @@
 import re
-from typing import List, Any
+from typing import List
 from engine.token import (
     Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token,
     Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token,
     Base_Token, Base_Note_Token_Config, Velocity, Pitch,
     C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
-    G_Note_Token, A_Note_Token, B_Note_Token
+    G_Note_Token, A_Note_Token, B_Note_Token, C_Sharp_Note_Token,
+    D_Sharp_Note_Token, F_Sharp_Note_Token,
+    G_Sharp_Note_Token, A_Sharp_Note_Token,
 )
 
 
@@ -22,10 +24,10 @@ class Symphony_Parser:
         matrix = []
         for line in lines:
             # Skip comment lines.
-            if line.strip().startswith('#'):
+            if line.strip().startswith('//'):
                 continue
 
-            clean_line = line.split('#')[0].strip()
+            clean_line = line.split('//')[0].strip()
 
             # Empty lines count as empty tokens.
             # They affect timing but have no instructions.
@@ -111,7 +113,8 @@ class Symphony_Parser:
             note_classes = {
                 Pitch.C: C_Note_Token, Pitch.D: D_Note_Token, Pitch.E: E_Note_Token,
                 Pitch.F: F_Note_Token, Pitch.G: G_Note_Token, Pitch.A: A_Note_Token,
-                Pitch.B: B_Note_Token
+                Pitch.B: B_Note_Token, Pitch. CS: C_Sharp_Note_Token, Pitch.DS: D_Sharp_Note_Token,
+                Pitch.FS: F_Sharp_Note_Token, Pitch.GS: G_Sharp_Note_Token, Pitch.AS: A_Sharp_Note_Token
             }
 
             # Handle jumps and labels specifically.
