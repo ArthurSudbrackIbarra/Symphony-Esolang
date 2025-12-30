@@ -1,8 +1,8 @@
 import re
-from typing import List
+from typing import List, Union
 from engine.token import (
-    Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token,
-    Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token,
+    Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token, Set_Default_Octave_Token,
+    Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token, Label_Token,
     Base_Token, Base_Note_Token_Config, Set_Instrument_Token, Velocity, Pitch,
     C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
     G_Note_Token, A_Note_Token, B_Note_Token, C_Sharp_Note_Token,
@@ -13,9 +13,15 @@ from engine.token import (
 
 class Symphony_Parser:
     def __init__(self):
+        self.default_octave = 3
         self.default_duration = 500
         self.default_velocity = Velocity.MEZZO
-        self.token_pattern = re.compile(r'\((.*?)\)|<(.*?)>')
+        self.v_map = {
+            "1": Velocity.PIANISSIMO,
+            "2": Velocity.PIANO,
+            "3": Velocity.MEZZO,
+            "4": Velocity.FORTE
+        }
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         with open(file_path, 'r') as f:
@@ -23,32 +29,28 @@ class Symphony_Parser:
 
         matrix = []
         for line in lines:
-            # Skip comment lines.
-            if line.strip().startswith('//'):
+            raw_strip = line.strip()
+            if not raw_strip or raw_strip.startswith('//'):
                 continue
 
             clean_line = line.split('//')[0].strip()
-
-            # Empty lines count as empty tokens.
-            # They affect timing but have no instructions.
             if not clean_line:
                 matrix.append([Empty_Token()])
                 continue
 
+            if clean_line.startswith(':') and clean_line.endswith(':'):
+                label_name = clean_line.strip(':')
+                matrix.append([Label_Token(label_name)])
+                continue
+
+            # Split by semicolon for sequential instructions
+            segments = [seg.strip()
+                        for seg in clean_line.split(';') if seg.strip()]
+
             line_tokens = []
-            matches = self.token_pattern.finditer(clean_line)
-
-            for match in matches:
-                content_parenthesis = match.group(1)
-                content_angle = match.group(2)
-
-                if content_parenthesis:
-                    token = self._parse_single_token(
-                        content_parenthesis, ignore=False)
-                    line_tokens.append(token)
-                elif content_angle:
-                    token = self._parse_single_token(
-                        content_angle, ignore=True)
+            for segment in segments:
+                token = self._parse_single_instruction(segment)
+                if token is not None:
                     line_tokens.append(token)
 
             if line_tokens:
@@ -56,78 +58,90 @@ class Symphony_Parser:
 
         return matrix
 
-    def _parse_single_token(self, text: str, ignore: bool) -> Base_Token:
-        parts = text.lower().split()
-        cmd = parts[0]
+    def _parse_single_instruction(self, text: str) -> Union[Base_Token, None]:
+        """Parses a single block, distinguishing between [macros] and notes."""
+        text = text.strip()
 
-        # 1. Handle macros.
-        if cmd == "start":
-            return Start_Token()
+        # --- 1. Handle Macros (Surrounded by []) ---
+        if text.startswith('[') and text.endswith(']'):
+            # Extract content inside brackets
+            content = text[1:-1].strip()
+            parts = content.split()
+            if not parts:
+                return None
 
-        if cmd == "end":
-            return End_Token()
+            head = parts[0].lower()
 
-        if cmd == "wait":
-            return Wait_Token(int(parts[1]))
+            if head == "start":
+                return Start_Token()
+            if head == "end":
+                return End_Token()
+            if head == "wait":
+                return Wait_Token(int(parts[1]))
+            if head == "set-bpm":
+                return Set_BPM_Token(int(parts[1]))
+            if head == "wait-beat":
+                return Wait_Beat_Token(int(parts[1]))
+            if head == "set-instrument":
+                return Set_Instrument_Token(int(parts[1]))
 
-        if cmd == "wait-beat":
-            return Wait_Beat_Token(int(parts[1]))
+            if head == "set-default-octave":
+                self.default_octave = int(parts[1])
+                return Set_Default_Octave_Token(self.default_octave)
+            if head == "set-default-duration":
+                self.default_duration = int(parts[1])
+                return Set_Default_Duration_Token(self.default_duration)
+            if head == "set-default-velocity":
+                self.default_velocity = self.v_map[parts[1]]
+                return Set_Default_Velocity_Token(self.default_velocity)
 
-        if cmd == "set-bpm":
-            return Set_BPM_Token(int(parts[1]))
+            raise ValueError(f"Unknown macro instruction: {head}")
 
-        if cmd == "set-instrument":
-            return Set_Instrument_Token(int(parts[1]))
+        # --- 2. Handle Notes (No brackets) ---
+        parts = text.split()
+        if not parts:
+            return None
 
-        if cmd == "set-default-duration":
-            self.default_duration = int(parts[1])
-            return Set_Default_Duration_Token(self.default_duration)
+        head = parts[0].lower()
+        mute = '!' in head
+        ignore = '_' in head
+        note_core = head.replace('!', '').replace('_', '')
 
-        if cmd == "set-default-velocity":
-            vel_str = parts[1].upper()
-            velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
-            self.default_velocity = velocity
-            return Set_Default_Velocity_Token(self.default_velocity)
+        note_match = re.match(r"([a-g]#?)(\d)?", note_core)
+        if not note_match:
+            raise ValueError(
+                f"Invalid syntax: '{text}'. Notes must follow pitch format or Macros must be in [].")
 
-        # 2. Handle notes (e.g., c4, f#2).
-        # Regex to split note name (C, C#) and octave (4).
-        note_match = re.match(r"([a-g]#?)(\d)?", cmd)
-        if note_match:
-            pitch_str = note_match.group(1).upper().replace("#", "S")
-            pitch = Pitch[pitch_str]
-            octave = int(note_match.group(2)) if note_match.group(2) else 3
+        pitch_str = note_match.group(1).upper().replace("#", "S")
+        pitch = Pitch[pitch_str]
+        octave = int(note_match.group(2)) if note_match.group(
+            2) else self.default_octave
 
-            # Parse parameters (duration=200 velocity=forte).
-            params = {p.split('=')[0]: p.split('=')[1]
-                      for p in parts[1:] if '=' in p}
+        # Note parameters (vX, dX, :target:)
+        velocity = self.default_velocity
+        duration = self.default_duration
+        target_label = "default"
 
-            duration = int(params.get('duration', self.default_duration))
-            mute = params.get('mute', 'false').lower() == 'true'
+        for p in parts[1:]:
+            p_lower = p.lower()
+            if p_lower.startswith('v') and p_lower[1:] in self.v_map:
+                velocity = self.v_map[p_lower[1:]]
+            elif p_lower.startswith('d'):
+                duration = int(p_lower[1:])
+            elif p_lower.startswith(':') and p_lower.endswith(':'):
+                target_label = p.strip(':')
 
-            # Note: velocity enum mapping usually needs manual check if names differ.
-            vel_str = params.get('velocity', 'mezzo').upper()
-            velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
+        config = Base_Note_Token_Config(
+            octave, duration, velocity, ignore, mute)
 
-            config = Base_Note_Token_Config(
-                octave, duration, velocity, ignore, mute
-            )
+        note_classes = {
+            Pitch.C: C_Note_Token, Pitch.D: D_Note_Token, Pitch.E: E_Note_Token,
+            Pitch.F: F_Note_Token, Pitch.G: G_Note_Token, Pitch.A: A_Note_Token,
+            Pitch.B: B_Note_Token, Pitch.CS: C_Sharp_Note_Token, Pitch.DS: D_Sharp_Note_Token,
+            Pitch.FS: F_Sharp_Note_Token, Pitch.GS: G_Sharp_Note_Token, Pitch.AS: A_Sharp_Note_Token
+        }
 
-            # Class mapping based on pitch.
-            note_classes = {
-                Pitch.C: C_Note_Token, Pitch.D: D_Note_Token, Pitch.E: E_Note_Token,
-                Pitch.F: F_Note_Token, Pitch.G: G_Note_Token, Pitch.A: A_Note_Token,
-                Pitch.B: B_Note_Token, Pitch. CS: C_Sharp_Note_Token, Pitch.DS: D_Sharp_Note_Token,
-                Pitch.FS: F_Sharp_Note_Token, Pitch.GS: G_Sharp_Note_Token, Pitch.AS: A_Sharp_Note_Token
-            }
+        if pitch == Pitch.A:
+            return A_Note_Token(config, target_label)
 
-            # Handle jumps and labels specifically.
-            if pitch == Pitch.A:
-                target_label = params.get('label', 'default')
-                return A_Note_Token(config, target_label)
-            if pitch == Pitch.B:
-                label = params.get('label', 'default')
-                return B_Note_Token(config, label)
-
-            return note_classes[pitch](config)
-
-        raise ValueError(f"Invalid token: {text}")
+        return note_classes[pitch](config)

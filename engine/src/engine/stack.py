@@ -2,7 +2,7 @@ import time
 import sys
 from typing import List, Dict
 from engine.token import (
-    Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token,
+    Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Label_Token,
     Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Set_Instrument_Token, Velocity,
     D_Note_Token, E_Note_Token, F_Note_Token, G_Note_Token, A_Note_Token,
 )
@@ -32,8 +32,8 @@ class Symphony_Stack:
         # 1. Map labels.
         for row_idx, row in enumerate(matrix):
             for token in row:
-                if isinstance(token, B_Note_Token):
-                    self.labels[token.label] = row_idx
+                if isinstance(token, Label_Token):
+                    self.labels[token.label_name] = row_idx
 
         print(f"Labels Mapped: {self.labels}")
 

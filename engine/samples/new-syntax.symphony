@@ -1,0 +1,17 @@
+[start]
+[set-bpm 190]; [set-default-duration 3000]
+[set-default-octave 2]
+[wait 500]
+[wait-beat 5]
+c; g#4 v5 d2500;
+d
+e d5000
+:theme-1:
+f5
+g v4
+!b
+_b
+!_b
+_a6 :theme-1:
+
+[end]

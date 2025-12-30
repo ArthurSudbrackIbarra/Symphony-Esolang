@@ -72,7 +72,7 @@ class Base_Note_Token(Base_Token):
         self.mute = config.mute
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction})"
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction})"
 
 
 # === Specific Note Tokens ===
@@ -148,7 +148,7 @@ class A_Note_Token(Base_Note_Token):
         self.target_label = target_label
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, Label={self.target_label})"
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"
 
 
 class A_Sharp_Note_Token(Base_Note_Token):
@@ -159,14 +159,10 @@ class A_Sharp_Note_Token(Base_Note_Token):
 
 
 class B_Note_Token(Base_Note_Token):
-    """Label Instruction."""
+    """No Instruction Yet."""
 
-    def __init__(self, config: Base_Note_Token_Config, label: str):
-        super().__init__(Pitch.B, config)
-        self.label = label
-
-    def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, Label={self.label})"
+    def __init__(self, config: Base_Note_Token_Config):
+        super().__init__(Pitch.GS, config)
 
 
 # === Non-Note Tokens (Macros) ===
@@ -176,6 +172,28 @@ class Start_Token(Base_Token):
 
     def __init__(self):
         super().__init__(is_macro=True)
+
+
+class Label_Token(Base_Token):
+    """Label Instruction."""
+
+    def __init__(self, label_name: str):
+        super().__init__(is_macro=True)
+        self.label_name = label_name
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Label={self.label_name})"
+
+
+class Set_Default_Octave_Token(Base_Token):
+    """Set Default Octave Instruction."""
+
+    def __init__(self, octave: int):
+        super().__init__(is_macro=True)
+        self.octave = octave
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Octave={self.octave})"
 
 
 class Set_BPM_Token(Base_Token):
