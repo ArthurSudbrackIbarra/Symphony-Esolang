@@ -122,23 +122,23 @@ class G_Note_Token(Base_Note_Token):
 class A_Note_Token(Base_Note_Token):
     """Jump Instruction."""
 
-    def __init__(self, config: Base_Note_Token_Config, target_label_name: str):
+    def __init__(self, config: Base_Note_Token_Config, target_label: str):
         super().__init__(Pitch.A, config)
-        self.target_label_name = target_label_name
+        self.target_label = target_label
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, TargetLabel={self.target_label_name})"
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, Label={self.target_label})"
 
 
 class B_Note_Token(Base_Note_Token):
     """Label Instruction."""
 
-    def __init__(self, config: Base_Note_Token_Config, label_name: str):
+    def __init__(self, config: Base_Note_Token_Config, label: str):
         super().__init__(Pitch.B, config)
-        self.label_name = label_name
+        self.label = label
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, LabelName={self.label_name})"
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction}, Label={self.label})"
 
 
 # === Non-Note Tokens (Macros) ===
@@ -161,6 +161,13 @@ class Set_BPM_Token(Base_Token):
         return f"{self.__class__.__name__}(BPM={self.bpm})"
 
 
+class Empty_Token(Base_Token):
+    """Empty Instruction, Does Nothing."""
+
+    def __init__(self):
+        super().__init__(is_macro=True)
+
+
 class Wait_Token(Base_Token):
     """Wait Instruction."""
 
@@ -178,6 +185,9 @@ class Wait_Beat_Token(Base_Token):
     def __init__(self, beat_count):
         super().__init__(is_macro=True)
         self.beat_count = beat_count
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Beats={self.beat_count})"
 
 
 class Set_Default_Duration_Token(Base_Token):

@@ -2,7 +2,7 @@ import re
 from typing import List, Any
 from engine.token import (
     Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token,
-    Set_Default_Duration_Token, Set_Default_Velocity_Token,
+    Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token,
     Base_Token, Base_Note_Token_Config, Velocity, Pitch,
     C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
     G_Note_Token, A_Note_Token, B_Note_Token
@@ -27,9 +27,10 @@ class Symphony_Parser:
 
             clean_line = line.split('#')[0].strip()
 
-            # Each empty line is treated as a wait of 1 beat.
+            # Empty lines count as empty tokens.
+            # They affect timing but have no instructions.
             if not clean_line:
-                matrix.append([Wait_Beat_Token(1)])
+                matrix.append([Empty_Token()])
                 continue
 
             line_tokens = []
@@ -112,8 +113,8 @@ class Symphony_Parser:
 
             # Handle jumps and labels specifically.
             if pitch == Pitch.A:
-                target = params.get('target', 'default')
-                return A_Note_Token(config, target)
+                target_label = params.get('label', 'default')
+                return A_Note_Token(config, target_label)
             if pitch == Pitch.B:
                 label = params.get('label', 'default')
                 return B_Note_Token(config, label)

@@ -2,7 +2,7 @@ import time
 from typing import List, Dict
 from engine.token import (
     Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token,
-    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token
+    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Empty_Token
 )
 from engine.audio import Symphony_Audio
 
@@ -31,7 +31,9 @@ class Symphony_Stack:
         for row_idx, row in enumerate(matrix):
             for token in row:
                 if isinstance(token, B_Note_Token):
-                    self.labels[token.label_name] = row_idx
+                    self.labels[token.label] = row_idx
+
+        print(f"Labels Mapped: {self.labels}")
 
         # 2. Performance loop.
         try:
@@ -53,7 +55,8 @@ class Symphony_Stack:
             self.audio_player.play(notes_to_play)
 
         # B. Process all instructions in the row sequentially (no delay between them).
-        total_wait_duration = 0
+        beat_duration_ms = 60000 / self.bpm
+        total_wait_duration_ms = beat_duration_ms
 
         for token in row:
             print(f"Processing Token: {token}")
@@ -69,19 +72,22 @@ class Symphony_Stack:
                 self.bpm = token.bpm
                 print(f"BPM set to: {self.bpm}")
 
+            elif isinstance(token, Empty_Token):
+                # Do nothing for empty tokens.
+                pass
+
             elif isinstance(token, Wait_Token):
-                total_wait_duration += token.duration_ms / 1000.0
+                total_wait_duration_ms += token.duration_ms
 
             elif isinstance(token, Wait_Beat_Token):
-                total_wait_duration += (60000 / self.bpm) * \
-                    token.beat_count / 1000.0
+                total_wait_duration_ms += token.beat_count * beat_duration_ms
 
             elif isinstance(token, Base_Note_Token):
                 if not token.ignore_instruction:
                     self._process_note_instruction(token)
 
-        # C. Wait before moving to the next line.
-        time.sleep(total_wait_duration)
+        # C. Wait one beat (plus any additional wait time) before proceeding to the next line.
+        time.sleep(total_wait_duration_ms / 1000.0)
 
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Handles the stack logic for a note."""

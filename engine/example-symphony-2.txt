@@ -10,7 +10,7 @@
 (Set-Default-Duration 3000)
 
 (C4)
-(C4)
+(C4) # Pushes to the stack.
 (D4)
 (D4)
 (E4)
@@ -31,4 +31,19 @@
 (C5)
 (C5)
 (C5) (G4) (E4) (C4)
+
+(A4)
+(A4)
+(A4)
+
+(A4)
+(A4)
+
+(A4)
+
+(A4)
+(A4)
+(Wait-Beat 1)
+(A4)
+
 (End)
