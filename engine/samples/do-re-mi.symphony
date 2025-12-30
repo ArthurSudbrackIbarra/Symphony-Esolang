@@ -1,0 +1,45 @@
+(Start)
+(Set-BPM 180)
+(Set-Default-Duration 1000)
+
+# Counter = 3.
+(c velocity=piano)
+(c velocity=piano)
+(d)
+(c velocity=piano)
+(d)
+
+# This will play do-re-mi 3 times.
+(b label=my_song mute=true)
+<c>
+<d>
+<e>
+<f>
+
+<f>
+<f>
+
+<c>
+<d>
+<c>
+<d>
+
+<d>
+<d>
+
+<c>
+<g>
+<f>
+<e>
+
+<e>
+<e>
+
+<c>
+<d>
+<e>
+<f>
+
+<f>
+<f>
+(d velocity=piano mute=true) (g mute=true) (a label=my_song mute=true)

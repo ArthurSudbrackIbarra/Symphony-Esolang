@@ -51,12 +51,7 @@ class Symphony_Stack:
     def execute_line(self, row: List[Base_Token]) -> None:
         """Processes a full line of tokens then waits for the beat."""
 
-        # A. Trigger all audio in the row simultaneously.
-        notes_to_play = [t for t in row if isinstance(t, Base_Note_Token)]
-        if notes_to_play:
-            self.audio_player.play(notes_to_play)
-
-        # B. Process all instructions in the row sequentially (no delay between them).
+        # A. Process all instructions in the row sequentially (no delay between them).
         beat_duration_ms = 60000 / self.bpm
         total_wait_duration_ms = beat_duration_ms
 
@@ -78,11 +73,17 @@ class Symphony_Stack:
                 total_wait_duration_ms += token.duration_ms
 
             elif isinstance(token, Wait_Beat_Token):
-                total_wait_duration_ms += token.beat_count * beat_duration_ms
+                total_wait_duration_ms += token.beat_count * (60000 / self.bpm)
 
             elif isinstance(token, Base_Note_Token):
                 if not token.ignore_instruction:
                     self._process_note_instruction(token)
+
+        # B. Trigger all audio in the row simultaneously.
+        notes_to_play = [t for t in row if isinstance(
+            t, Base_Note_Token) and not t.mute]
+        if notes_to_play:
+            self.audio_player.play(notes_to_play)
 
         # C. Wait one beat (plus any additional wait time) before proceeding to the next line.
         time.sleep(total_wait_duration_ms / 1000.0)

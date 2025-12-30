@@ -86,23 +86,26 @@ class Symphony_Parser:
 
         # 2. Handle notes (e.g., c4, f#2).
         # Regex to split note name (C, C#) and octave (4).
-        note_match = re.match(r"([a-g]#?)(\d)", cmd)
+        note_match = re.match(r"([a-g]#?)(\d)?", cmd)
         if note_match:
             pitch_str = note_match.group(1).upper().replace("#", "S")
             pitch = Pitch[pitch_str]
-            octave = int(note_match.group(2))
+            octave = int(note_match.group(2)) if note_match.group(2) else 3
 
             # Parse parameters (duration=200 velocity=forte).
             params = {p.split('=')[0]: p.split('=')[1]
                       for p in parts[1:] if '=' in p}
 
             duration = int(params.get('duration', self.default_duration))
+            mute = params.get('mute', 'false').lower() == 'true'
 
             # Note: velocity enum mapping usually needs manual check if names differ.
             vel_str = params.get('velocity', 'mezzo').upper()
             velocity = Velocity[vel_str if vel_str != 'PIANO' else 'PIANO']
 
-            config = Base_Note_Token_Config(octave, duration, velocity, ignore)
+            config = Base_Note_Token_Config(
+                octave, duration, velocity, ignore, mute
+            )
 
             # Class mapping based on pitch.
             note_classes = {

@@ -4,7 +4,7 @@ from engine.stack import Symphony_Stack
 
 def main():
     parser = Symphony_Parser()
-    score_matrix = parser.parse_file('samples/test.symphony')
+    score_matrix = parser.parse_file('samples/do-re-mi.symphony')
     stack = Symphony_Stack()
     stack.run(score_matrix)
 

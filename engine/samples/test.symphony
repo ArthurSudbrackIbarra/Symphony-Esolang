@@ -2,6 +2,7 @@
 (Set-BPM 80)
 (Set-Default-Duration 2000)
 
+# Prints 400.
 (C4)
 (C4)
 (D4)
@@ -9,6 +10,8 @@
 (C4)
 (D4)
 (D4)
+(C4)
+(D4 velocity=forte)
 (F4)
 
 (End)

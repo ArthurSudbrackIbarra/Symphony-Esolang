@@ -36,11 +36,12 @@ class Base_Token:
 class Base_Note_Token_Config:
     """Base configuration class for all played notes."""
 
-    def __init__(self, octave: int, duration_ms: int, velocity: Velocity, ignore_instruction: bool = False):
+    def __init__(self, octave: int, duration_ms: int, velocity: Velocity, ignore_instruction: bool = False, mute: bool = False):
         self.octave = octave
         self.duration_ms = duration_ms
         self.velocity = velocity
         self.ignore_instruction = ignore_instruction
+        self.mute = mute
 
 
 class Base_Note_Token(Base_Token):
@@ -68,6 +69,7 @@ class Base_Note_Token(Base_Token):
         self.octave = octave
         self.velocity = config.velocity
         self.ignore_instruction = config.ignore_instruction
+        self.mute = config.mute
 
     def __repr__(self):
         return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Ignore={self.ignore_instruction})"
