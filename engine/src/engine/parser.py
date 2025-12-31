@@ -3,9 +3,9 @@ from typing import List, Union
 from engine.tokens import (
     Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token, Set_Default_Octave_Token,
     Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token, Label_Token,
-    Base_Token, Base_Note_Token_Config, Set_Instrument_Token, Pitch,
-    C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
-    G_Note_Token, A_Note_Token, B_Note_Token, C_Sharp_Note_Token,
+    Base_Token, Base_Note_Token_Config, Set_Instrument_Token, Pitch, Force_Duration_Token,
+    C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token, Force_Velocity_Token,
+    G_Note_Token, A_Note_Token, B_Note_Token, C_Sharp_Note_Token, Force_Octave_Token,
     D_Sharp_Note_Token, F_Sharp_Note_Token,
     G_Sharp_Note_Token, A_Sharp_Note_Token,
 )
@@ -37,6 +37,9 @@ class Symphony_Parser:
         self.default_octave = 3
         self.default_duration = 500
         self.default_velocity = 100
+        self.force_octave = None
+        self.force_duration = None
+        self.force_velocity = None
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         with open(file_path, 'r') as f:
@@ -85,7 +88,7 @@ class Symphony_Parser:
         """Parses a single block, distinguishing between [macros] and notes."""
         text = text.strip()
 
-        # --- 1. Handle Macros (Surrounded by []) ---
+        # --- 1. Handle Macros (Surrounded By []) ---
         if text.startswith('[') and text.endswith(']'):
             # Extract content inside brackets.
             content = text[1:-1].strip()
@@ -94,9 +97,6 @@ class Symphony_Parser:
                 return None
 
             head = parts[0].lower()
-
-            # Debug print
-            print(f"Parsing macro instruction: {head}, Parts: {parts}")
 
             if head == "start":
                 return Start_Token()
@@ -121,9 +121,31 @@ class Symphony_Parser:
                 self.default_velocity = int(parts[1])
                 return Set_Default_Velocity_Token(self.default_velocity)
 
+            if head == "force-octave":
+                enable = parts[1].lower() == 'on'
+                if enable:
+                    self.force_octave = int(parts[2])
+                else:
+                    self.force_octave = None
+                return Force_Octave_Token(enable, self.force_octave)
+            if head == "force-duration":
+                enable = parts[1].lower() == 'on'
+                if enable:
+                    self.force_duration = int(parts[2])
+                else:
+                    self.force_duration = None
+                return Force_Duration_Token(enable, self.force_duration)
+            if head == "force-velocity":
+                enable = parts[1].lower() == 'on'
+                if enable:
+                    self.force_velocity = int(parts[2])
+                else:
+                    self.force_velocity = None
+                return Force_Velocity_Token(enable, self.force_velocity)
+
             raise ValueError(f"Unknown macro instruction: {head}")
 
-        # --- 2. Handle Notes (No brackets) ---
+        # --- 2. Handle Notes (No Brackets) ---
         parts = text.split()
         if not parts:
             return None
@@ -156,6 +178,13 @@ class Symphony_Parser:
                 duration = int(p_lower[1:])
             elif p_lower.startswith(':') and p_lower.endswith(':'):
                 target_label = p.strip(':')
+
+        if self.force_octave is not None:
+            octave = self.force_octave
+        if self.force_duration is not None:
+            duration = self.force_duration
+        if self.force_velocity is not None:
+            velocity = self.force_velocity
 
         config = Base_Note_Token_Config(
             octave, duration, velocity, ignore, mute)

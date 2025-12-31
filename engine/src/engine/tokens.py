@@ -1,4 +1,5 @@
-from enum import Enum, auto
+from enum import Enum
+from typing import Union
 
 
 class Pitch(Enum):
@@ -199,6 +200,18 @@ class Set_Default_Octave_Token(Base_Token):
         return f"{self.__class__.__name__}(Octave={self.octave})"
 
 
+class Force_Octave_Token(Base_Token):
+    """Force Octave Instruction."""
+
+    def __init__(self, enable: bool, octave: Union[int, None]):
+        super().__init__(is_macro=True)
+        self.enable = enable
+        self.octave = octave
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Enable={self.enable}, Octave={self.octave})"
+
+
 class Set_BPM_Token(Base_Token):
     """Set BPM Instruction."""
 
@@ -261,6 +274,18 @@ class Set_Default_Duration_Token(Base_Token):
         return f"{self.__class__.__name__}(Duration={self.duration_ms})"
 
 
+class Force_Duration_Token(Base_Token):
+    """Force Duration Instruction."""
+
+    def __init__(self, enable: bool, duration_ms: Union[int, None]):
+        super().__init__(is_macro=True)
+        self.enable = enable
+        self.duration_ms = duration_ms
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Enable={self.enable}, Duration={self.duration_ms})"
+
+
 class Set_Default_Velocity_Token(Base_Token):
     """Set Default Velocity Instruction."""
 
@@ -276,6 +301,24 @@ class Set_Default_Velocity_Token(Base_Token):
 
     def __repr__(self):
         return f"{self.__class__.__name__}(Velocity={self.velocity})"
+
+
+class Force_Velocity_Token(Base_Token):
+    """Force Velocity Instruction."""
+
+    def __init__(self, enable: bool, velocity: Union[int, None]):
+        super().__init__(is_macro=True)
+        self.enable = enable
+
+        if velocity is not None and (velocity < 0 or velocity > 127):
+            raise ValueError(
+                f"Invalid velocity {velocity}. Must be between 0 and 127."
+            )
+
+        self.velocity = velocity
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Enable={self.enable}, Velocity={self.velocity})"
 
 
 class End_Token(Base_Token):
