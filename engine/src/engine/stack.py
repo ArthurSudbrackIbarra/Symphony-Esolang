@@ -4,7 +4,8 @@ from typing import List, Dict, Tuple
 from engine.tokens import (
     Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Label_Token,
     Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Set_Instrument_Token,
-    D_Note_Token, E_Note_Token, F_Note_Token, G_Note_Token, A_Note_Token,
+    D_Note_Token, E_Note_Token, F_Note_Token, G_Note_Token, A_Note_Token, Force_Duration_Token,
+    Force_Octave_Token, Force_Velocity_Token
 )
 from engine.audio import Symphony_Audio
 
@@ -155,6 +156,31 @@ class Symphony_Stack:
                 if p:
                     print(
                         f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} Milliseconds")
+
+            elif isinstance(token, Force_Octave_Token):
+                if token.enable:
+                    if p:
+                        print(f"Force Octave On: {token.octave}")
+                else:
+                    if p:
+                        print("Force Octave Off")
+
+            elif isinstance(token, Force_Duration_Token):
+                if token.enable:
+                    if p:
+                        print(f"Force Duration On: {token.duration_ms} ms")
+                else:
+                    if p:
+                        print("Force Duration Off")
+
+            elif isinstance(token, Force_Velocity_Token):
+                if token.enable:
+                    if p:
+                        print(f"Force Velocity On: {token.velocity}")
+                else:
+                    if p:
+                        print("Force Velocity Off")
+
             elif isinstance(token, Base_Note_Token):
                 if not token.ignore_instruction:
                     self._process_note_instruction(token)
