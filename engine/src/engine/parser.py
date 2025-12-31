@@ -34,12 +34,7 @@ class Symphony_Parser:
     """Parses Symphony source files into a matrix of tokens."""
 
     def __init__(self):
-        self.default_octave = 3
-        self.default_duration = 500
-        self.default_velocity = 100
-        self.force_octave = None
-        self.force_duration = None
-        self.force_velocity = None
+        pass
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         with open(file_path, 'r') as f:
@@ -110,38 +105,25 @@ class Symphony_Parser:
                 return Wait_Beat_Token(int(parts[1]))
             if head == "set-instrument":
                 return Set_Instrument_Token(int(parts[1]))
-
             if head == "set-default-octave":
-                self.default_octave = int(parts[1])
-                return Set_Default_Octave_Token(self.default_octave)
+                return Set_Default_Octave_Token(int(parts[1]))
             if head == "set-default-duration":
-                self.default_duration = int(parts[1])
-                return Set_Default_Duration_Token(self.default_duration)
+                return Set_Default_Duration_Token(int(parts[1]))
             if head == "set-default-velocity":
-                self.default_velocity = int(parts[1])
-                return Set_Default_Velocity_Token(self.default_velocity)
+                return Set_Default_Velocity_Token(int(parts[1]))
 
             if head == "force-octave":
                 enable = parts[1].lower() == 'on'
-                if enable:
-                    self.force_octave = int(parts[2])
-                else:
-                    self.force_octave = None
-                return Force_Octave_Token(enable, self.force_octave)
+                octave = int(parts[2]) if enable else None
+                return Force_Octave_Token(enable, octave)
             if head == "force-duration":
                 enable = parts[1].lower() == 'on'
-                if enable:
-                    self.force_duration = int(parts[2])
-                else:
-                    self.force_duration = None
-                return Force_Duration_Token(enable, self.force_duration)
+                duration_ms = int(parts[2]) if enable else None
+                return Force_Duration_Token(enable, duration_ms)
             if head == "force-velocity":
                 enable = parts[1].lower() == 'on'
-                if enable:
-                    self.force_velocity = int(parts[2])
-                else:
-                    self.force_velocity = None
-                return Force_Velocity_Token(enable, self.force_velocity)
+                velocity = int(parts[2]) if enable else None
+                return Force_Velocity_Token(enable, velocity)
 
             raise ValueError(f"Unknown macro instruction: {head}")
 
@@ -162,12 +144,13 @@ class Symphony_Parser:
 
         pitch_str = note_match.group(1).upper().replace("#", "S")
         pitch = Pitch[pitch_str]
+
         octave = int(note_match.group(2)) if note_match.group(
-            2) else self.default_octave
+            2) else None
 
         # Note parameters (vX, dX, :target:).
-        velocity = self.default_velocity
-        duration = self.default_duration
+        velocity = None
+        duration = None
         target_label = "default"
 
         for p in parts[1:]:
@@ -178,13 +161,6 @@ class Symphony_Parser:
                 duration = int(p_lower[1:])
             elif p_lower.startswith(':') and p_lower.endswith(':'):
                 target_label = p.strip(':')
-
-        if self.force_octave is not None:
-            octave = self.force_octave
-        if self.force_duration is not None:
-            duration = self.force_duration
-        if self.force_velocity is not None:
-            velocity = self.force_velocity
 
         config = Base_Note_Token_Config(
             octave, duration, velocity, ignore, mute)

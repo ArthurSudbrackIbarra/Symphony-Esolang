@@ -5,7 +5,8 @@ from engine.tokens import (
     Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Label_Token,
     Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Set_Instrument_Token,
     D_Note_Token, E_Note_Token, F_Note_Token, G_Note_Token, A_Note_Token, Force_Duration_Token,
-    Force_Octave_Token, Force_Velocity_Token
+    Force_Octave_Token, Force_Velocity_Token, Set_Default_Duration_Token, Set_Default_Octave_Token,
+    Set_Default_Velocity_Token
 )
 from engine.audio import Symphony_Audio
 
@@ -31,9 +32,15 @@ class Symphony_Stack:
         self._data_stack: List[int] = []
         self.instruction_pointer: int = 0
         self.labels: Dict[str, int] = {}
-        self.bpm = 120
         self.audio_player = Symphony_Audio()
         self.print_config = print_config
+        self.bpm = 120
+        self.default_octave = 3
+        self.default_duration = 500
+        self.default_velocity = 110
+        self.forced_octave = None
+        self.forced_duration = None
+        self.forced_velocity = None
 
     def push(self, value):
         self._data_stack.append(value)
@@ -77,8 +84,6 @@ class Symphony_Stack:
                 if isinstance(token, Label_Token):
                     self.labels[token.label_name] = row_idx
 
-        self.last_line_time = time.perf_counter()
-
         # 2. Performance loop.
         start_time = time.perf_counter()
         expected_elapsed_seconds = 0.0
@@ -114,6 +119,24 @@ class Symphony_Stack:
         # A. Trigger all audio in the row simultaneously.
         notes_to_play = [t for t in row if isinstance(
             t, Base_Note_Token) and not t.mute]
+
+        # Update note parameters based on forced/default settings.
+        for note in notes_to_play:
+            if self.forced_octave is not None:
+                note.octave = self.forced_octave
+            else:
+                note.octave = note.octave if note.octave is not None else self.default_octave
+
+            if self.forced_duration is not None:
+                note.duration_ms = self.forced_duration
+            else:
+                note.duration_ms = note.duration_ms if note.duration_ms is not None else self.default_duration
+
+            if self.forced_velocity is not None:
+                note.velocity = self.forced_velocity
+            else:
+                note.velocity = note.velocity if note.velocity is not None else self.default_velocity
+
         if notes_to_play:
             self.audio_player.play(notes_to_play)
 
@@ -139,7 +162,7 @@ class Symphony_Stack:
             elif isinstance(token, Set_BPM_Token):
                 self.bpm = token.bpm
                 if p:
-                    print(f"BPM Set To: {self.bpm}")
+                    print(f"BPM Set To: {token.bpm}")
 
             elif isinstance(token, Set_Instrument_Token):
                 self.audio_player.set_instrument(token.instrument_id)
@@ -157,28 +180,49 @@ class Symphony_Stack:
                     print(
                         f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} Milliseconds")
 
+            elif isinstance(token, Set_Default_Octave_Token):
+                self.default_octave = token.octave
+                if p:
+                    print(f"Default Octave Set To: {token.octave}")
+
+            elif isinstance(token, Set_Default_Duration_Token):
+                self.default_duration = token.duration_ms
+                if p:
+                    print(f"Default Duration Set To: {token.duration_ms} ms")
+
+            elif isinstance(token, Set_Default_Velocity_Token):
+                self.default_velocity = token.velocity
+                if p:
+                    print(f"Default Velocity Set To: {token.velocity}")
+
             elif isinstance(token, Force_Octave_Token):
                 if token.enable:
                     if p:
+                        self.forced_octave = token.octave
                         print(f"Force Octave On: {token.octave}")
                 else:
                     if p:
+                        self.forced_octave = None
                         print("Force Octave Off")
 
             elif isinstance(token, Force_Duration_Token):
                 if token.enable:
                     if p:
+                        self.forced_duration = token.duration_ms
                         print(f"Force Duration On: {token.duration_ms} ms")
                 else:
                     if p:
+                        self.forced_duration = None
                         print("Force Duration Off")
 
             elif isinstance(token, Force_Velocity_Token):
                 if token.enable:
                     if p:
+                        self.forced_velocity = token.velocity
                         print(f"Force Velocity On: {token.velocity}")
                 else:
                     if p:
+                        self.forced_velocity = None
                         print("Force Velocity Off")
 
             elif isinstance(token, Base_Note_Token):
@@ -191,7 +235,10 @@ class Symphony_Stack:
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Logic for notes C through B based on Pitch, Velocity, and Duration."""
 
-        raw_v = token.velocity
+        # Type check (redundant, already ensured in execute_line).
+        raw_v = token.velocity if token.velocity is not None else self.default_velocity
+        raw_d = token.duration_ms if token.duration_ms is not None else self.default_duration
+
         if raw_v < 40:
             v_label = "Pianissimo"
             v_type = 0
@@ -208,8 +255,8 @@ class Symphony_Stack:
         p = self.print_config.instructions
 
         # Threshold for "Tenuto" vs "Staccato".
-        is_long = token.duration_ms >= 1000
-        display_d = "Duration=Tenuto" if is_long else "Duration=Staccato"
+        is_long = raw_d >= 1000
+        display_d = "Duration=Tenuto" if is_long else f"Duration=Staccato({raw_d})"
         display_v = f"Velocity={v_label}({raw_v})"
 
         # Note C handles pushing constant values onto the stack.

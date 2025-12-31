@@ -60,17 +60,22 @@ class Symphony_Audio:
 
         with self._lock:
             for token in tokens:
-                note_num = (token.octave + 1) * 12 + PITCH_MAP[token.pitch]
+                # Just for type check (redundant, Stack already ensures this):
+                octave = token.octave if token.octave is not None else 3
+                velocity = token.velocity if token.velocity is not None else 110
+                duration_ms = token.duration_ms if token.duration_ms is not None else 500
+
+                note_num = (octave + 1) * 12 + PITCH_MAP[token.pitch]
 
                 # Send note_on.
-                self.player.note_on(note_num, token.velocity)
+                self.player.note_on(note_num, velocity)
 
                 # Increment active count for this note number.
                 self._active_notes[note_num] = self._active_notes.get(
                     note_num, 0) + 1
 
                 # Schedule note_off.
-                stop_at = now + (token.duration_ms / 1000.0)
+                stop_at = now + (duration_ms / 1000.0)
                 heapq.heappush(self._off_queue, (stop_at, note_num))
 
     def close(self):
