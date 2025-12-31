@@ -33,6 +33,7 @@ class Symphony_Stack:
         self.bpm = 120
         self.audio_player = Symphony_Audio()
         self.print_config = print_config
+        self.last_line_time = 0.0
 
     def push(self, value):
         self._data_stack.append(value)
@@ -52,7 +53,7 @@ class Symphony_Stack:
                 if isinstance(token, Label_Token):
                     self.labels[token.label_name] = row_idx
 
-        print(f"Labels Mapped: {self.labels}")
+        self.last_line_time = time.perf_counter()
 
         # 2. Performance loop.
         try:
@@ -121,9 +122,18 @@ class Symphony_Stack:
         if notes_to_play:
             self.audio_player.play(notes_to_play)
 
-        # C. Wait one beat (plus any additional wait time) before proceeding to the next line.
+        # C. Compense for processing time and wait for the total duration.
         total_wait_duration_ms += bpm_to_millis(self.bpm)
-        time.sleep(total_wait_duration_ms / 1000.0)
+        target_duration_sec = total_wait_duration_ms / 1000.0
+        current_time = time.perf_counter()
+        elapsed_since_last_line = current_time - self.last_line_time
+        sleep_time = target_duration_sec - elapsed_since_last_line
+
+        if sleep_time > 0:
+            time.sleep(sleep_time)
+
+        # Update the anchor for the next line
+        self.last_line_time = time.perf_counter()
 
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Logic for notes C through B based on Pitch, Velocity, and Duration."""
