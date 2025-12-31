@@ -46,17 +46,27 @@ class Symphony_Stack:
         return len(self._data_stack) == 0
 
     def _precise_wait(self, start_time: float, target_seconds: float):
-        """Standard sleep for the bulk, tight loop for the precision."""
+        """
+        Uses one lazy sleep for the bulk of the duration,
+        then spins for high-precision timing.
+        """
         while True:
             now = time.perf_counter() - start_time
             remaining = target_seconds - now
+
             if remaining <= 0:
                 break
-            # If more than 5ms left, use a lazy sleep.
-            if remaining > 0.005:
-                # Sleep but wake up 3ms early.
-                time.sleep(remaining - 0.003)
-            # Busy-wait (spin) for the final milliseconds to hit the mark exactly.
+
+            # If we have a significant amount of time (e.g., > 15ms),
+            # take one big nap, but wake up 10ms early to be safe.
+            if remaining > 0.015:
+                time.sleep(remaining - 0.010)
+                # After waking up, the loop continues.
+                # 'remaining' will now be ~10ms, skipping this block.
+                # and going straight to the high-precision spin.
+
+            # High-precision spin (busy-wait).
+            # This consumes CPU but hits the microsecond mark perfectly.
             pass
 
     def run(self, matrix: List[List[Base_Token]]) -> None:
