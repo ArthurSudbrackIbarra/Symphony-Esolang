@@ -34,13 +34,17 @@ class Symphony_Parser:
         for line in lines:
             raw_strip = line.strip()
             if raw_strip.startswith('//'):
+                # Skip full-line comments.
                 continue
 
             clean_line = line.split('//')[0].strip()
             if not clean_line:
+                # Empty lines translate to empty tokens.
+                # No instructions, but affects timing, since each row is one beat.
                 matrix.append([Empty_Token()])
                 continue
 
+            # Label line.
             if clean_line.startswith(':') and clean_line.endswith(':'):
                 label_name = clean_line.strip(':')
                 matrix.append([Label_Token(label_name)])

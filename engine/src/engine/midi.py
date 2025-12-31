@@ -45,12 +45,12 @@ class Symphony_Midi_Converter:
             for msg in track:
                 abs_tick += msg.time
 
-                # Check for Note On (Start).
+                # Check for note_on (start).
                 if msg.type == 'note_on' and msg.velocity > 0:
                     active_notes[(msg.note, msg.channel)] = (
                         abs_tick, msg.velocity)
 
-                # Check for Note Off (End)
+                # Check for note_off (end)
                 elif msg.type == 'note_off' or (msg.type == 'note_on' and msg.velocity == 0):
                     key = (msg.note, msg.channel)
                     if key in active_notes:
@@ -66,7 +66,6 @@ class Symphony_Midi_Converter:
                             'start_tick': start_tick,
                             'note': msg.note,
                             'velocity': velocity,
-                            # Ensure at least 1ms
                             'duration': max(duration_ms, 1)
                         })
 
