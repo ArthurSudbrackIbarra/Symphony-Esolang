@@ -1,9 +1,7 @@
 import mido
 import math
 
-
-PITCH_NAMES = ['c', 'c#', 'd', 'd#',
-               'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b']
+PITCH_NAMES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b']
 
 
 class Symphony_Midi_Converter:
@@ -31,62 +29,90 @@ class Symphony_Midi_Converter:
         return 120
 
     def convert(self, output_path: str):
-        # Calculate the high-precision BPM for the Symphony engine.
         orig_bpm = self._get_bpm()
         high_precision_bpm = orig_bpm * self.resolution
-
         ticks_per_beat = self.mid.ticks_per_beat
-        # How many MIDI ticks represent one line in our new high-speed file.
         ticks_per_line = ticks_per_beat / self.resolution
 
-        beat_map = {}
-        max_line = 0
+        # Maps (note, channel) -> start_tick.
+        active_notes = {}
+        # Stores the final note data for processing.
+        final_notes = []
 
-        # Pass 1: Map every note to a specific "High Precision Line".
+        # Pass 1: Extract Notes and calculate their durations.
         for track in self.mid.tracks:
             abs_tick = 0
             for msg in track:
                 abs_tick += msg.time
 
+                # Check for Note On (Start).
                 if msg.type == 'note_on' and msg.velocity > 0:
-                    # Determine the exact line index based on the tick position.
-                    line_idx = round(abs_tick / ticks_per_line)
-                    max_line = max(max_line, line_idx)
+                    active_notes[(msg.note, msg.channel)] = (
+                        abs_tick, msg.velocity)
 
-                    pitch = PITCH_NAMES[msg.note % 12]
-                    octave = (msg.note // 12) - 1
-                    vel = self._get_v_label(msg.velocity)
-                    note_str = f"_{pitch}{octave} {vel}"
+                # Check for Note Off (End)
+                elif msg.type == 'note_off' or (msg.type == 'note_on' and msg.velocity == 0):
+                    key = (msg.note, msg.channel)
+                    if key in active_notes:
+                        start_tick, velocity = active_notes.pop(key)
+                        duration_ticks = abs_tick - start_tick
 
-                    if line_idx not in beat_map:
-                        beat_map[line_idx] = []
+                        # Convert ticks to milliseconds.
+                        # Formula: (ticks * 60,000) / (BPM * ticks_per_beat).
+                        duration_ms = round(
+                            (duration_ticks * 60000) / (orig_bpm * ticks_per_beat))
 
-                    # Store the note, allowing for chords if they fall on the same exact "frame".
-                    if note_str not in beat_map[line_idx]:
-                        beat_map[line_idx].append(note_str)
+                        final_notes.append({
+                            'start_tick': start_tick,
+                            'note': msg.note,
+                            'velocity': velocity,
+                            # Ensure at least 1ms
+                            'duration': max(duration_ms, 1)
+                        })
 
-        # Pass 2: Build the Symphony file with the fast BPM.
+        # Pass 2: Map to the symphony line matrix.
+        beat_map = {}
+        max_line = 0
+
+        for n in final_notes:
+            line_idx = round(n['start_tick'] / ticks_per_line)
+            max_line = max(max_line, line_idx)
+
+            pitch = PITCH_NAMES[n['note'] % 12]
+            octave = (n['note'] // 12) - 1
+            vel = self._get_v_label(n['velocity'])
+            dur = n['duration']
+
+            # Format: _c3 v2 d500.
+            note_str = f"_{pitch}{octave} {vel} d{dur}"
+
+            if line_idx not in beat_map:
+                beat_map[line_idx] = []
+
+            if note_str not in beat_map[line_idx]:
+                beat_map[line_idx].append(note_str)
+
+        # Pass 3: Construct the string.
         symphony_lines = [
             "[start]",
-            "[set-default-duration 500]",
             f"[set-bpm {high_precision_bpm}]",
-            "// High Precision Mode: Each line is 1/24th of a beat."
+            ""
         ]
 
         for i in range(max_line + 1):
             if i in beat_map:
-                symphony_lines.append(" ; ".join(beat_map[i]))
+                symphony_lines.append("; ".join(beat_map[i]))
             else:
-                # An empty line now represents a very tiny slice of time.
                 symphony_lines.append("")
 
         symphony_lines.append("[end]")
 
-        # Save result.
         with open(output_path, 'w') as f:
             f.write("\n".join(symphony_lines))
 
-        print(f"High-Precision conversion complete!")
-        print(
-            f"Original BPM: {orig_bpm} -> Symphony BPM: {high_precision_bpm}")
-        print(f"Resolution: {self.resolution} lines per beat.")
+        print("-" * 50)
+        print("CONVERSION COMPLETE")
+        print(f"Original BPM: {orig_bpm} | Symphony BPM: {high_precision_bpm}")
+        print("NOTE: This conversion is not perfect. MIDI timing can be complex.")
+        print("Feel free to manually update the file, change the resolution, or tweak the BPM.")
+        print("-" * 50)

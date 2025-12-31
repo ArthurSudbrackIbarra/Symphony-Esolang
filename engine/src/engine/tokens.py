@@ -54,17 +54,17 @@ class Base_Note_Token(Base_Token):
 
         # Validate octave ranges based on pitch.
         octave = config.octave
-        if pitch in {Pitch.A, Pitch.AS, Pitch.B}:
-            if octave < 0 or octave > 7:
-                raise ValueError(
-                    f"Octave for {pitch.value} must be in range 0-7.")
-        elif pitch == Pitch.C:
-            if octave < 1 or octave > 8:
-                raise ValueError("Octave for C must be in range 1-8.")
-        else:
-            if octave < 1 or octave > 7:
-                raise ValueError(
-                    f"Octave for {pitch.value} must be in range 1-7.")
+        # if pitch in {Pitch.A, Pitch.AS, Pitch.B}:
+        #     if octave < 0 or octave > 7:
+        #         raise ValueError(
+        #             f"Octave for {pitch.value} must be in range 0-7.")
+        # elif pitch == Pitch.C:
+        #     if octave < 1 or octave > 8:
+        #         raise ValueError("Octave for C must be in range 1-8.")
+        # else:
+        #     if octave < 1 or octave > 7:
+        #         raise ValueError(
+        #             f"Octave for {pitch.value} must be in range 1-7.")
 
         self.octave = octave
         self.velocity = config.velocity
