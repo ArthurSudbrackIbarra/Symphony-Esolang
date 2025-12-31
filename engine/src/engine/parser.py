@@ -34,13 +34,10 @@ class Symphony_Parser:
         for line in lines:
             raw_strip = line.strip()
             if raw_strip.startswith('//'):
-                # Skip full-line comments.
                 continue
 
             clean_line = line.split('//')[0].strip()
             if not clean_line:
-                # Empty line - represent as Empty_Token.
-                # No instructions, but affects timing.
                 matrix.append([Empty_Token()])
                 continue
 
@@ -49,13 +46,17 @@ class Symphony_Parser:
                 matrix.append([Label_Token(label_name)])
                 continue
 
-            # Split by semicolon for sequential instructions.
-            segments = [seg.strip()
-                        for seg in clean_line.split(';') if seg.strip()]
+            # This regex finds all [macro instructions] OR notes/segments separated by semicolons.
+            # It captures anything inside [] OR anything between start/semicolon/end.
+            segments = re.findall(r'\[[^\]]+\]|[^;]+', clean_line)
+            print(f"Parsing line: {clean_line}, Segments: {segments}")
 
             line_tokens = []
             for segment in segments:
-                token = self._parse_single_instruction(segment)
+                seg_strip = segment.strip()
+                if not seg_strip:
+                    continue
+                token = self._parse_single_instruction(seg_strip)
                 if token is not None:
                     line_tokens.append(token)
 
@@ -77,6 +78,9 @@ class Symphony_Parser:
                 return None
 
             head = parts[0].lower()
+
+            # Debug print
+            print(f"Parsing macro instruction: {head}, Parts: {parts}")
 
             if head == "start":
                 return Start_Token()

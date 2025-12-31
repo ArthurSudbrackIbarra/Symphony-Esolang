@@ -72,6 +72,7 @@ class Symphony_Stack:
         """Processes a full line of tokens then waits for the beat."""
 
         total_wait_duration_ms = 0
+        p = self.print_config.instructions
 
         # A. Process all instructions in the row sequentially (no delay between them).
         for token in row:
@@ -80,24 +81,35 @@ class Symphony_Stack:
 
             # Handle instructions.
             if isinstance(token, Start_Token):
-                print("--- Concert Started ---")
+                if p:
+                    print("--- Performance Started ---")
 
             elif isinstance(token, End_Token):
                 self.instruction_pointer = 999999
+                if p:
+                    print("--- Performance Ended ---")
 
             elif isinstance(token, Set_BPM_Token):
                 self.bpm = token.bpm
-                print(f"BPM Set To: {self.bpm}")
+                if p:
+                    print(f"BPM Set To: {self.bpm}")
 
             elif isinstance(token, Set_Instrument_Token):
                 self.audio_player.set_instrument(token.instrument_id)
+                if p:
+                    print(f"Instrument Set To ID: {token.instrument_id}")
 
             elif isinstance(token, Wait_Token):
                 total_wait_duration_ms += token.duration_ms
+                if p:
+                    print(f"Added Wait: {token.duration_ms} Milliseconds")
 
             elif isinstance(token, Wait_Beat_Token):
-                total_wait_duration_ms += token.beat_count * \
-                    bpm_to_millis(self.bpm)
+                duration_ms = token.beat_count * bpm_to_millis(self.bpm)
+                total_wait_duration_ms += duration_ms
+                if p:
+                    print(
+                        f"Added Wait: {token.beat_count} Beat(s) = {duration_ms} Milliseconds")
 
             elif isinstance(token, Base_Note_Token):
                 if not token.ignore_instruction:
@@ -120,6 +132,8 @@ class Symphony_Stack:
 
         # Threshold for "Tenuto" vs "Staccato".
         is_long = token.duration_ms >= 1000
+        dur_type = "Duration=Tenuto" if is_long else "Duration=Staccato"
+        v_label = f"Velocity={token.velocity.name.title()}"
 
         # Note C handles pushing constant values onto the stack.
         if isinstance(token, C_Note_Token):
@@ -128,25 +142,29 @@ class Symphony_Stack:
                 val = 0 if not is_long else -1
                 self.push(val)
                 if p:
-                    print(f"Note C: Pushed {val} to stack.")
+                    print(
+                        f"Note C ({v_label}, {dur_type}): Pushed {val} to stack")
             elif v == Velocity.PIANO:
                 # Push one or two.
                 val = 1 if not is_long else 2
                 self.push(val)
                 if p:
-                    print(f"Note C: Pushed {val} to stack.")
+                    print(
+                        f"Note C ({v_label}, {dur_type}): Pushed {val} to stack")
             elif v == Velocity.MEZZO:
                 # Push ten or sixteen.
                 val = 10 if not is_long else 16
                 self.push(val)
                 if p:
-                    print(f"Note C: Pushed {val} to stack.")
+                    print(
+                        f"Note C ({v_label}, {dur_type}): Pushed {val} to stack")
             elif v == Velocity.FORTE:
                 # Push one hundred or two hundred fifty six.
                 val = 100 if not is_long else 256
                 self.push(val)
                 if p:
-                    print(f"Note C: Pushed {val} to stack.")
+                    print(
+                        f"Note C ({v_label}, {dur_type}): Pushed {val} to stack")
 
         # Note D handles addition, multiplication, and power operations.
         elif isinstance(token, D_Note_Token):
@@ -155,13 +173,15 @@ class Symphony_Stack:
                 inc = 1 if not is_long else 2
                 self.push(self.pop() + inc)
                 if p:
-                    print(f"Note D: Incremented top by {inc}.")
+                    print(
+                        f"Note D ({v_label}, {dur_type}): Incremented top by {inc}")
             elif v == Velocity.PIANO:
                 # Decrement by one or two.
                 dec = 1 if not is_long else 2
                 self.push(self.pop() - dec)
                 if p:
-                    print(f"Note D: Decremented top by {dec}.")
+                    print(
+                        f"Note D ({v_label}, {dur_type}): Decremented top by {dec}")
             elif v == Velocity.MEZZO:
                 # Perform addition or modulo.
                 b, a = self.pop(), self.pop()
@@ -169,7 +189,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note D: {'Added' if not is_long else 'Modulo'} {a} and {b} result {res}.")
+                        f"Note D ({v_label}, {dur_type}): {'Added' if not is_long else 'Modulo'} {a} and {b} result {res}")
             elif v == Velocity.FORTE:
                 # Perform multiplication or exponentiation.
                 b, a = self.pop(), self.pop()
@@ -177,7 +197,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note D: {'Multiplied' if not is_long else 'Exponentiated'} {a} and {b} result {res}.")
+                        f"Note D ({v_label}, {dur_type}): {'Multiplied' if not is_long else 'Exponentiated'} {a} and {b} result {res}")
 
         # Note E handles subtraction, division, and bitwise logic.
         elif isinstance(token, E_Note_Token):
@@ -188,7 +208,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note E: {'Negated' if not is_long else 'Bitwise NOT'} value {val} to {res}.")
+                        f"Note E ({v_label}, {dur_type}): {'Negated' if not is_long else 'Bitwise NOT'} {val} to {res}")
             elif v == Velocity.PIANO:
                 # Calculate absolute value or square root.
                 val = self.pop()
@@ -196,7 +216,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note E: {'Absolute' if not is_long else 'Square root'} of {val} is {res}.")
+                        f"Note E ({v_label}, {dur_type}): {'Absolute' if not is_long else 'Square root'} of {val} is {res}")
             elif v == Velocity.MEZZO:
                 # Perform subtraction or bitwise XOR.
                 b, a = self.pop(), self.pop()
@@ -204,7 +224,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note E: {'Subtracted' if not is_long else 'Bitwise XOR'} {a} and {b} result {res}.")
+                        f"Note E ({v_label}, {dur_type}): {'Subtracted' if not is_long else 'Bitwise XOR'} {a} and {b} result {res}")
             elif v == Velocity.FORTE:
                 # Perform integer division or bitwise AND.
                 b, a = self.pop(), self.pop()
@@ -212,37 +232,41 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note E: {'Divided' if not is_long else 'Bitwise AND'} {a} and {b} result {res}.")
+                        f"Note E ({v_label}, {dur_type}): {'Divided' if not is_long else 'Bitwise AND'} {a} and {b} result {res}")
 
         # Note F handles all console input and output operations.
         elif isinstance(token, F_Note_Token):
             if v == Velocity.PIANISSIMO:
                 # Read an integer or the first character of a string.
-                val = int(input("Int: ")) if not is_long else ord(
-                    input("String: ")[0])
+                msg = "Int: " if not is_long else "String: "
+                val = int(input(msg)) if not is_long else ord(input(msg)[0])
                 self.push(val)
                 if p:
-                    print(f"Note F: Captured input value {val}.")
+                    print(
+                        f"Note F ({v_label}, {dur_type}): Captured input {val}")
             elif v == Velocity.PIANO:
-                # Read a single character as an ASCII value or read a mock file value.
+                # Read a single character as an ASCII value.
                 val = ord(sys.stdin.read(1))
                 self.push(val)
                 if p:
-                    print(f"Note F: Captured ASCII char {val}.")
+                    print(
+                        f"Note F ({v_label}, {dur_type}): Captured ASCII char {val}")
             elif v == Velocity.MEZZO:
                 # Print the value as a number or a hexadecimal string.
                 val = self.pop()
                 output = str(val) if not is_long else hex(val)
                 print(output, end=" ")
                 if p:
-                    print(f"\nNote F: Outputting value {output}.")
+                    print(
+                        f"\nNote F ({v_label}, {dur_type}): Outputting {output}")
             elif v == Velocity.FORTE:
                 # Print the value as a character or a binary string.
                 val = self.pop()
                 output = chr(val) if not is_long else bin(val)
                 print(output, end="")
                 if p:
-                    print(f"\nNote F: Outputting character/binary {output}.")
+                    print(
+                        f"\nNote F ({v_label}, {dur_type}): Outputting {output}")
 
         # Note G handles organization and manipulation of the stack elements.
         elif isinstance(token, G_Note_Token):
@@ -253,30 +277,33 @@ class Symphony_Stack:
                     self.pop()
                 if p:
                     print(
-                        f"Note G: Popped {'one' if not is_long else 'two'} element(s).")
+                        f"Note G ({v_label}, {dur_type}): Popped {'one' if not is_long else 'two'} element(s)")
             elif v == Velocity.PIANO:
                 # Wipe the stack or move the bottom element to the top.
                 if not is_long:
                     self._data_stack.clear()
                     if p:
-                        print("Note G: Cleared the stack.")
+                        print(
+                            f"Note G ({v_label}, {dur_type}): Cleared the stack")
                 else:
                     self.push(self._data_stack.pop(0))
                     if p:
-                        print("Note G: Moved stack bottom to top.")
+                        print(
+                            f"Note G ({v_label}, {dur_type}): Moved stack bottom to top")
             elif v == Velocity.MEZZO:
                 # Duplicate the top or the second element.
                 val = self._data_stack[-1] if not is_long else self._data_stack[-2]
                 self.push(val)
                 if p:
                     print(
-                        f"Note G: Duplicated {'top' if not is_long else 'second'} element {val}.")
+                        f"Note G ({v_label}, {dur_type}): Duplicated {'top' if not is_long else 'second'} element {val}")
             elif v == Velocity.FORTE:
                 if not is_long:
                     # Swap the top two elements.
                     self._data_stack[-1], self._data_stack[-2] = self._data_stack[-2], self._data_stack[-1]
                     if p:
-                        print("Note G: Swapped top two elements.")
+                        print(
+                            f"Note G ({v_label}, {dur_type}): Swapped top two elements")
                 else:
                     # Rotate the top three elements.
                     a, b, c = self.pop(), self.pop(), self.pop()
@@ -284,7 +311,8 @@ class Symphony_Stack:
                     self.push(a)
                     self.push(c)
                     if p:
-                        print("Note G: Rotated top three elements.")
+                        print(
+                            f"Note G ({v_label}, {dur_type}): Rotated top three elements")
 
         # Note A handles all control flow and jumping logic.
         elif isinstance(token, A_Note_Token):
@@ -297,25 +325,26 @@ class Symphony_Stack:
                 should_jump = (val == 0 if not is_long else val != 0)
                 if p:
                     print(
-                        f"Note A: Zero-check jump {val} to {target} is {should_jump}.")
+                        f"Note A ({v_label}, {dur_type}): Jump to '{target}' ({'zero' if not is_long else 'non-zero'} check) result: {should_jump}")
             elif v == Velocity.PIANO:
                 # Jump based on the sign of the value.
                 should_jump = (val < 0 if not is_long else val > 0)
                 if p:
                     print(
-                        f"Note A: Sign-check jump {val} to {target} is {should_jump}.")
+                        f"Note A ({v_label}, {dur_type}): Jump to '{target}' ({'negative' if not is_long else 'positive'} check) result: {should_jump}")
             elif v == Velocity.MEZZO:
                 # Jump if the top two values are equal or not.
                 val2 = self.pop()
                 should_jump = (val == val2 if not is_long else val != val2)
                 if p:
                     print(
-                        f"Note A: Equality jump {val} vs {val2} to {target} is {should_jump}.")
+                        f"Note A ({v_label}, {dur_type}): Jump to '{target}' ({'equality' if not is_long else 'inequality'} check) result: {should_jump}")
             elif v == Velocity.FORTE:
                 # Execute an unconditional jump.
                 should_jump = True
                 if p:
-                    print(f"Note A: Unconditional jump to {target}.")
+                    print(
+                        f"Note A ({v_label}, {dur_type}): Unconditional jump to '{target}'")
 
             if should_jump:
                 self.instruction_pointer = self.labels[target] - 1
@@ -329,29 +358,29 @@ class Symphony_Stack:
                 res = 1 if (a == b if not is_long else a != b) else 0
                 if p:
                     print(
-                        f"Note B: Comparison {a} {'==' if not is_long else '!='} {b} result {res}.")
+                        f"Note B ({v_label}, {dur_type}): Comparison {a} {'==' if not is_long else '!='} {b} result: {res}")
             elif v == Velocity.PIANO:
                 # Compare for less than or less than or equal.
                 res = 1 if (a < b if not is_long else a <= b) else 0
                 if p:
                     print(
-                        f"Note B: Comparison {a} {'<' if not is_long else '<='} {b} result {res}.")
+                        f"Note B ({v_label}, {dur_type}): Comparison {a} {'<' if not is_long else '<='} {b} result: {res}")
             elif v == Velocity.MEZZO:
                 # Compare for greater than or greater than or equal.
                 res = 1 if (a > b if not is_long else a >= b) else 0
                 if p:
                     print(
-                        f"Note B: Comparison {a} {'>' if not is_long else '>='} {b} result {res}.")
+                        f"Note B ({v_label}, {dur_type}): Comparison {a} {'>' if not is_long else '>='} {b} result: {res}")
             elif v == Velocity.FORTE:
                 # Perform logical AND or logical OR.
                 res = 1 if (a and b if not is_long else a or b) else 0
                 if p:
                     print(
-                        f"Note B: Logical {'AND' if not is_long else 'OR'} on {a}, {b} result {res}.")
+                        f"Note B ({v_label}, {dur_type}): Logical {'AND' if not is_long else 'OR'} result: {res}")
             self.push(res)
 
     def shutdown(self) -> None:
-        print("--- Finalizing Audio ---")
+        # print("--- Finalizing Audio ---")
         time.sleep(1.0)
         self.audio_player.close()
-        print("--- Concert Ended ---")
+        # print("--- Concert Ended ---")
