@@ -1,6 +1,6 @@
 from engine.parser import Symphony_Parser
 from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
-from engine.midi import Symphony_Midi_Converter
+from engine.midi_2 import Symphony_Midi_Converter
 
 
 def main():

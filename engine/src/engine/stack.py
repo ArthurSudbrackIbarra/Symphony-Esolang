@@ -1,6 +1,6 @@
 import time
 import sys
-from typing import List, Dict
+from typing import List, Dict, Tuple
 from engine.tokens import (
     Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Label_Token,
     Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Set_Instrument_Token,
@@ -33,7 +33,8 @@ class Symphony_Stack:
         self.bpm = 120
         self.audio_player = Symphony_Audio()
         self.print_config = print_config
-        self.last_line_time = 0.0
+        self.start_time = 0.0
+        self.expected_elapsed_seconds = 0.0
 
     def push(self, value):
         self._data_stack.append(value)
@@ -46,6 +47,20 @@ class Symphony_Stack:
     def is_empty(self):
         return len(self._data_stack) == 0
 
+    def _precise_wait(self, target_seconds: float):
+        """Standard sleep for the bulk, tight loop for the precision."""
+        while True:
+            now = time.perf_counter() - self.start_time
+            remaining = target_seconds - now
+            if remaining <= 0:
+                break
+            # If more than 5ms left, use a lazy sleep.
+            if remaining > 0.005:
+                # Sleep but wake up 3ms early.
+                time.sleep(remaining - 0.003)
+            # Busy-wait (spin) for the final milliseconds to hit the mark exactly.
+            pass
+
     def run(self, matrix: List[List[Base_Token]]) -> None:
         # 1. Map labels.
         for row_idx, row in enumerate(matrix):
@@ -56,26 +71,48 @@ class Symphony_Stack:
         self.last_line_time = time.perf_counter()
 
         # 2. Performance loop.
+        self.start_time = time.perf_counter()
+        self.expected_elapsed_seconds = 0.0
         try:
             while self.instruction_pointer < len(matrix):
                 if self.print_config.stack:
                     print(
                         f"Stack State: {self._data_stack}, Pointer: {self.instruction_pointer}")
+
                 row = matrix[self.instruction_pointer]
-                self.execute_line(row)
+
+                # Execute logic and get any extra wait beats from macros.
+                extra_wait, extra_beats = self.execute_line(row)
+
+                # Calculate timing.
+                # Every line counts as 1 beat, plus whatever [wait] or [wait-beat] added.
+                total_line_beats = 1.0 + extra_beats
+                self.expected_elapsed_seconds += extra_wait + total_line_beats * \
+                    (60.0 / self.bpm)
+
+                # Precise sync.
+                self._precise_wait(self.expected_elapsed_seconds)
+
                 self.instruction_pointer += 1
         except KeyboardInterrupt:
-            print("\n--- Performance Interrupted ---")
+            print("--- Performance Interrupted ---")
         finally:
             self.shutdown()
 
-    def execute_line(self, row: List[Base_Token]) -> None:
+    def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
         """Processes a full line of tokens then waits for the beat."""
 
-        total_wait_duration_ms = 0
-        p = self.print_config.instructions
+        # A. Trigger all audio in the row simultaneously.
+        notes_to_play = [t for t in row if isinstance(
+            t, Base_Note_Token) and not t.mute]
+        if notes_to_play:
+            self.audio_player.play(notes_to_play)
 
-        # A. Process all instructions in the row sequentially (no delay between them).
+        p = self.print_config.instructions
+        extra_wait = 0.0
+        extra_beats = 0.0
+
+        # B. Process all instructions in the row sequentially (no delay between them).
         for token in row:
             if self.print_config.tokens:
                 print(f"Processing Token: {token}")
@@ -101,39 +138,21 @@ class Symphony_Stack:
                     print(f"Instrument Set To ID: {token.instrument_id}")
 
             elif isinstance(token, Wait_Token):
-                total_wait_duration_ms += token.duration_ms
+                extra_wait += token.duration_ms / 1000.0
                 if p:
                     print(f"Added Wait: {token.duration_ms} Milliseconds")
 
             elif isinstance(token, Wait_Beat_Token):
-                duration_ms = token.beat_count * bpm_to_millis(self.bpm)
-                total_wait_duration_ms += duration_ms
+                extra_beats += token.beat_count
                 if p:
                     print(
-                        f"Added Wait: {token.beat_count} Beat(s) = {duration_ms} Milliseconds")
-
+                        f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} milliseconds")
             elif isinstance(token, Base_Note_Token):
                 if not token.ignore_instruction:
                     self._process_note_instruction(token)
 
-        # B. Trigger all audio in the row simultaneously.
-        notes_to_play = [t for t in row if isinstance(
-            t, Base_Note_Token) and not t.mute]
-        if notes_to_play:
-            self.audio_player.play(notes_to_play)
-
-        # C. Compense for processing time and wait for the total duration.
-        total_wait_duration_ms += bpm_to_millis(self.bpm)
-        target_duration_sec = total_wait_duration_ms / 1000.0
-        current_time = time.perf_counter()
-        elapsed_since_last_line = current_time - self.last_line_time
-        sleep_time = target_duration_sec - elapsed_since_last_line
-
-        if sleep_time > 0:
-            time.sleep(sleep_time)
-
-        # Update the anchor for the next line
-        self.last_line_time = time.perf_counter()
+        # C. Return any extra wait info.
+        return extra_wait, extra_beats
 
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Logic for notes C through B based on Pitch, Velocity, and Duration."""
@@ -151,6 +170,7 @@ class Symphony_Stack:
         else:
             v_label = "Forte"
             v_type = 3
+
         p = self.print_config.instructions
 
         # Threshold for "Tenuto" vs "Staccato".
