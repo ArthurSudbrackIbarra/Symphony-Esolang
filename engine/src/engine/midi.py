@@ -12,15 +12,6 @@ class Symphony_Midi_Converter:
         # 24 is a great number because it's divisible by 2, 3, 4, 6, and 8 (handles triplets and 16th notes).
         self.resolution = 24
 
-    def _get_v_label(self, vel: int) -> str:
-        if vel < 40:
-            return "v1"
-        if vel < 80:
-            return "v2"
-        if vel < 110:
-            return "v3"
-        return "v4"
-
     def _get_bpm(self) -> int:
         for track in self.mid.tracks:
             for msg in track:
@@ -79,11 +70,11 @@ class Symphony_Midi_Converter:
 
             pitch = PITCH_NAMES[n['note'] % 12]
             octave = (n['note'] // 12) - 1
-            vel = self._get_v_label(n['velocity'])
+            vel = n['velocity']
             dur = n['duration']
 
             # Format: _c3 v2 d500.
-            note_str = f"_{pitch}{octave} {vel} d{dur}"
+            note_str = f"_{pitch}{octave} v{vel} d{dur}"
 
             if line_idx not in beat_map:
                 beat_map[line_idx] = []

@@ -3,19 +3,13 @@ import threading
 import time
 import heapq
 from typing import List, Union, Tuple, Dict
-from engine.tokens import Base_Note_Token, Velocity, Pitch
+from engine.tokens import Base_Note_Token, Pitch
+
 
 PITCH_MAP = {
-    Pitch.C: 0, Pitch.CS: 1, Pitch.D: 2, Pitch.DS: 3,
-    Pitch.E: 4, Pitch.F: 5, Pitch.FS: 6, Pitch.G: 7,
-    Pitch.GS: 8, Pitch.A: 9, Pitch.AS: 10, Pitch.B: 11,
-}
-
-VELOCITY_MAP = {
-    Velocity.PIANISSIMO: 70,  # Audible but gentle
-    Velocity.PIANO: 90,       # Clear
-    Velocity.MEZZO: 110,      # Strong
-    Velocity.FORTE: 127       # Maximum Impact
+    Pitch.CF: 11, Pitch.C: 0, Pitch.CS: 1, Pitch.DF: 1, Pitch.D: 2, Pitch.DS: 3, Pitch.EF: 3,
+    Pitch.E: 4, Pitch.ES: 5, Pitch.FF: 4, Pitch.F: 5, Pitch.FS: 6, Pitch.GF: 6, Pitch.G: 7,
+    Pitch.GS: 8, Pitch.AF: 8, Pitch.A: 9, Pitch.AS: 10, Pitch.BF: 10, Pitch.B: 11, Pitch.BS: 0
 }
 
 
@@ -38,11 +32,6 @@ class Symphony_Audio:
         self._scheduler_thread = threading.Thread(
             target=self._scheduler_loop, daemon=True)
         self._scheduler_thread.start()
-
-    def _token_to_midi(self, token: Base_Note_Token):
-        note_num = (token.octave + 1) * 12 + PITCH_MAP[token.pitch]
-        vel_num = VELOCITY_MAP[token.velocity]
-        return note_num, vel_num
 
     def _scheduler_loop(self):
         while self._running:
@@ -71,16 +60,16 @@ class Symphony_Audio:
 
         with self._lock:
             for token in tokens:
-                note_num, vel_num = self._token_to_midi(token)
+                note_num = (token.octave + 1) * 12 + PITCH_MAP[token.pitch]
 
-                # Send note on.
-                self.player.note_on(note_num, vel_num)
+                # Send note_on.
+                self.player.note_on(note_num, token.velocity)
 
                 # Increment active count for this note number.
                 self._active_notes[note_num] = self._active_notes.get(
                     note_num, 0) + 1
 
-                # Schedule note off.
+                # Schedule note_off.
                 stop_at = now + (token.duration_ms / 1000.0)
                 heapq.heappush(self._off_queue, (stop_at, note_num))
 

@@ -2,25 +2,27 @@ from enum import Enum, auto
 
 
 class Pitch(Enum):
+    CF = "Cb"
     C = "C"
-    CS = "C#"  # C Sharp
+    CS = "C#"
+    DF = "Db"
     D = "D"
     DS = "D#"
+    EF = "Eb"
     E = "E"
+    ES = "E#"
+    FF = "Fb"
     F = "F"
     FS = "F#"
+    GF = "Gb"
     G = "G"
     GS = "G#"
+    AF = "Ab"
     A = "A"
     AS = "A#"
+    BF = "Bb"
     B = "B"
-
-
-class Velocity(Enum):
-    PIANISSIMO = auto()  # Very Soft
-    PIANO = auto()      # Soft
-    MEZZO = auto()      # Normal/Default
-    FORTE = auto()      # Hard/Loud
+    BS = "B#"
 
 
 class Base_Token:
@@ -36,9 +38,12 @@ class Base_Token:
 class Base_Note_Token_Config:
     """Base configuration class for all played notes."""
 
-    def __init__(self, octave: int, duration_ms: int, velocity: Velocity, ignore_instruction: bool = False, mute: bool = False):
+    def __init__(self, octave: int, duration_ms: int, velocity: int, ignore_instruction: bool = False, mute: bool = False):
+        # Octave: ranges from 0 to 8 depending on pitch.
         self.octave = octave
         self.duration_ms = duration_ms
+
+        # Velocity: ranges from 0 (silent) to 127 (max).
         self.velocity = velocity
         self.ignore_instruction = ignore_instruction
         self.mute = mute
@@ -52,22 +57,20 @@ class Base_Note_Token(Base_Token):
         self.pitch = pitch
         self.duration_ms = config.duration_ms
 
-        # Validate octave ranges based on pitch.
         octave = config.octave
-        # if pitch in {Pitch.A, Pitch.AS, Pitch.B}:
-        #     if octave < 0 or octave > 7:
-        #         raise ValueError(
-        #             f"Octave for {pitch.value} must be in range 0-7.")
-        # elif pitch == Pitch.C:
-        #     if octave < 1 or octave > 8:
-        #         raise ValueError("Octave for C must be in range 1-8.")
-        # else:
-        #     if octave < 1 or octave > 7:
-        #         raise ValueError(
-        #             f"Octave for {pitch.value} must be in range 1-7.")
-
+        if octave < 0 or octave > 8:
+            raise ValueError(
+                f"Invalid octave {octave} for pitch {pitch}. Must be between 0 and 8."
+            )
         self.octave = octave
-        self.velocity = config.velocity
+
+        velocity = config.velocity
+        if velocity < 0 or velocity > 127:
+            raise ValueError(
+                f"Invalid velocity {velocity}. Must be between 0 and 127."
+            )
+        self.velocity = velocity
+
         self.ignore_instruction = config.ignore_instruction
         self.mute = config.mute
 
@@ -261,8 +264,14 @@ class Set_Default_Duration_Token(Base_Token):
 class Set_Default_Velocity_Token(Base_Token):
     """Set Default Velocity Instruction."""
 
-    def __init__(self, velocity: Velocity):
+    def __init__(self, velocity: int):
         super().__init__(is_macro=True)
+
+        if velocity < 0 or velocity > 127:
+            raise ValueError(
+                f"Invalid velocity {velocity}. Must be between 0 and 127."
+            )
+
         self.velocity = velocity
 
     def __repr__(self):

@@ -3,18 +3,30 @@ from typing import List, Union
 from engine.tokens import (
     Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token, Set_Default_Octave_Token,
     Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token, Label_Token,
-    Base_Token, Base_Note_Token_Config, Set_Instrument_Token, Velocity, Pitch,
+    Base_Token, Base_Note_Token_Config, Set_Instrument_Token, Pitch,
     C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token,
     G_Note_Token, A_Note_Token, B_Note_Token, C_Sharp_Note_Token,
     D_Sharp_Note_Token, F_Sharp_Note_Token,
     G_Sharp_Note_Token, A_Sharp_Note_Token,
 )
 
-VELOCITY_MAP = {
-    "1": Velocity.PIANISSIMO,
-    "2": Velocity.PIANO,
-    "3": Velocity.MEZZO,
-    "4": Velocity.FORTE
+
+NOTE_CLASSES = {
+    # Flats.
+    Pitch.CF: B_Note_Token, Pitch.DF: C_Sharp_Note_Token, Pitch.EF: D_Sharp_Note_Token,
+    Pitch.FF: E_Note_Token, Pitch.GF: F_Sharp_Note_Token, Pitch.AF: G_Sharp_Note_Token,
+    Pitch.BF: A_Sharp_Note_Token,
+
+    # Naturals.
+    Pitch.C: C_Note_Token, Pitch.D: D_Note_Token, Pitch.E: E_Note_Token,
+    Pitch.F: F_Note_Token, Pitch.G: G_Note_Token, Pitch.A: A_Note_Token,
+    Pitch.B: B_Note_Token,
+
+    # Sharps.
+    Pitch.CS: C_Sharp_Note_Token, Pitch.DS: D_Sharp_Note_Token,
+    Pitch.ES: F_Note_Token, Pitch.FS: F_Sharp_Note_Token,
+    Pitch.GS: G_Sharp_Note_Token, Pitch.AS: A_Sharp_Note_Token,
+    Pitch.BS: C_Note_Token
 }
 
 
@@ -24,7 +36,7 @@ class Symphony_Parser:
     def __init__(self):
         self.default_octave = 3
         self.default_duration = 500
-        self.default_velocity = Velocity.MEZZO
+        self.default_velocity = 100
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         with open(file_path, 'r') as f:
@@ -106,7 +118,7 @@ class Symphony_Parser:
                 self.default_duration = int(parts[1])
                 return Set_Default_Duration_Token(self.default_duration)
             if head == "set-default-velocity":
-                self.default_velocity = VELOCITY_MAP[parts[1]]
+                self.default_velocity = int(parts[1])
                 return Set_Default_Velocity_Token(self.default_velocity)
 
             raise ValueError(f"Unknown macro instruction: {head}")
@@ -138,8 +150,8 @@ class Symphony_Parser:
 
         for p in parts[1:]:
             p_lower = p.lower()
-            if p_lower.startswith('v') and p_lower[1:] in VELOCITY_MAP:
-                velocity = VELOCITY_MAP[p_lower[1:]]
+            if p_lower.startswith('v'):
+                velocity = int(p_lower[1:])
             elif p_lower.startswith('d'):
                 duration = int(p_lower[1:])
             elif p_lower.startswith(':') and p_lower.endswith(':'):
@@ -148,14 +160,9 @@ class Symphony_Parser:
         config = Base_Note_Token_Config(
             octave, duration, velocity, ignore, mute)
 
-        note_classes = {
-            Pitch.C: C_Note_Token, Pitch.D: D_Note_Token, Pitch.E: E_Note_Token,
-            Pitch.F: F_Note_Token, Pitch.G: G_Note_Token, Pitch.A: A_Note_Token,
-            Pitch.B: B_Note_Token, Pitch.CS: C_Sharp_Note_Token, Pitch.DS: D_Sharp_Note_Token,
-            Pitch.FS: F_Sharp_Note_Token, Pitch.GS: G_Sharp_Note_Token, Pitch.AS: A_Sharp_Note_Token
-        }
-
+        # Special case for A note to handle target label.
+        # (A is the jump instruction).
         if pitch == Pitch.A:
             return A_Note_Token(config, target_label)
 
-        return note_classes[pitch](config)
+        return NOTE_CLASSES[pitch](config)
