@@ -33,8 +33,6 @@ class Symphony_Stack:
         self.bpm = 120
         self.audio_player = Symphony_Audio()
         self.print_config = print_config
-        self.start_time = 0.0
-        self.expected_elapsed_seconds = 0.0
 
     def push(self, value):
         self._data_stack.append(value)
@@ -47,10 +45,10 @@ class Symphony_Stack:
     def is_empty(self):
         return len(self._data_stack) == 0
 
-    def _precise_wait(self, target_seconds: float):
+    def _precise_wait(self, start_time: float, target_seconds: float):
         """Standard sleep for the bulk, tight loop for the precision."""
         while True:
-            now = time.perf_counter() - self.start_time
+            now = time.perf_counter() - start_time
             remaining = target_seconds - now
             if remaining <= 0:
                 break
@@ -71,8 +69,8 @@ class Symphony_Stack:
         self.last_line_time = time.perf_counter()
 
         # 2. Performance loop.
-        self.start_time = time.perf_counter()
-        self.expected_elapsed_seconds = 0.0
+        start_time = time.perf_counter()
+        expected_elapsed_seconds = 0.0
         try:
             while self.instruction_pointer < len(matrix):
                 if self.print_config.stack:
@@ -87,11 +85,11 @@ class Symphony_Stack:
                 # Calculate timing.
                 # Every line counts as 1 beat, plus whatever [wait] or [wait-beat] added.
                 total_line_beats = 1.0 + extra_beats
-                self.expected_elapsed_seconds += extra_wait + total_line_beats * \
+                expected_elapsed_seconds += extra_wait + total_line_beats * \
                     (60.0 / self.bpm)
 
                 # Precise sync.
-                self._precise_wait(self.expected_elapsed_seconds)
+                self._precise_wait(start_time, expected_elapsed_seconds)
 
                 self.instruction_pointer += 1
         except KeyboardInterrupt:
@@ -146,7 +144,7 @@ class Symphony_Stack:
                 extra_beats += token.beat_count
                 if p:
                     print(
-                        f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} milliseconds")
+                        f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} Milliseconds")
             elif isinstance(token, Base_Note_Token):
                 if not token.ignore_instruction:
                     self._process_note_instruction(token)

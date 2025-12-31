@@ -35,7 +35,7 @@ class Symphony_Audio:
 
     def _scheduler_loop(self):
         while self._running:
-            now = time.time()
+            now = time.perf_counter()
             with self._lock:
                 while self._off_queue and self._off_queue[0][0] <= now:
                     _, note_num = heapq.heappop(self._off_queue)
@@ -56,7 +56,7 @@ class Symphony_Audio:
 
     def play(self, input_data: Union[Base_Note_Token, List[Base_Note_Token]]):
         tokens = input_data if isinstance(input_data, list) else [input_data]
-        now = time.time()
+        now = time.perf_counter()
 
         with self._lock:
             for token in tokens:

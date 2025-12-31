@@ -99,4 +99,4 @@ class Symphony_Midi_Converter:
             f.write("\n".join(symphony_lines))
 
         print(
-            f"CONVERSION COMPLETE: Processed {len(tempo_changes)} tempo changes. Optimized with sparse wait-beats.")
+            f"Conversion complete! Symphony file saved to: {output_path}\nNote that manual adjustments may be needed for optimal results.")
