@@ -30,8 +30,10 @@ def main():
     elif option == "2":
         midi_name = input(
             "Enter the MIDI file name (without extension): ").strip()
+        version = input(
+            "Enter the version: ").strip()
         midi_path = f"samples/midi/{midi_name}.mid"
-        output_path = f"samples/{midi_name}.symphony"
+        output_path = f"samples/{midi_name}-{version}.symphony"
         midi_converter = Symphony_Midi_Converter(midi_path)
         midi_converter.convert(output_path)
 

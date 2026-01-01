@@ -94,7 +94,6 @@ class Symphony_Parser:
             # This regex finds all [macro instructions] OR notes/segments separated by semicolons.
             # It captures anything inside [] OR anything between start/semicolon/end.
             segments = re.findall(r"\[[^\]]+\]|[^;]+", clean_line)
-            print(f"Parsing line: {clean_line}, Segments: {segments}")
 
             line_tokens = []
             for segment in segments:
