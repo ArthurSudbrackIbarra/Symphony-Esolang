@@ -1,12 +1,30 @@
 import time
+import math
 import sys
 from typing import List, Dict, Tuple
 from engine.tokens import (
-    Base_Token, Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Label_Token,
-    Set_BPM_Token, Base_Note_Token, C_Note_Token, B_Note_Token, Set_Instrument_Token,
-    D_Note_Token, E_Note_Token, F_Note_Token, G_Note_Token, A_Note_Token, Force_Duration_Token,
-    Force_Octave_Token, Force_Velocity_Token, Set_Default_Duration_Token, Set_Default_Octave_Token,
-    Set_Default_Velocity_Token
+    Base_Token,
+    Start_Token,
+    End_Token,
+    Wait_Token,
+    Wait_Beat_Token,
+    Label_Token,
+    Set_BPM_Token,
+    Base_Note_Token,
+    C_Note_Token,
+    B_Note_Token,
+    Set_Instrument_Token,
+    D_Note_Token,
+    E_Note_Token,
+    F_Note_Token,
+    G_Note_Token,
+    A_Note_Token,
+    Force_Duration_Token,
+    Force_Octave_Token,
+    Force_Velocity_Token,
+    Set_Default_Duration_Token,
+    Set_Default_Octave_Token,
+    Set_Default_Velocity_Token,
 )
 from engine.audio import Symphony_Audio
 
@@ -19,7 +37,9 @@ def bpm_to_millis(bpm: int) -> float:
 class Symphony_Stack_Print_Config:
     """Configuration for printing stack state."""
 
-    def __init__(self, tokens: bool = False, instructions: bool = False, stack: bool = False):
+    def __init__(
+        self, tokens: bool = False, instructions: bool = False, stack: bool = False
+    ):
         self.tokens = tokens
         self.instructions = instructions
         self.stack = stack
@@ -28,8 +48,10 @@ class Symphony_Stack_Print_Config:
 class Symphony_Stack:
     """Implements the stack-based execution engine for Symphony."""
 
-    def __init__(self, print_config: Symphony_Stack_Print_Config = Symphony_Stack_Print_Config()):
-        self._data_stack: List[int] = []
+    def __init__(
+        self, print_config: Symphony_Stack_Print_Config = Symphony_Stack_Print_Config()
+    ):
+        self._data_stack: List[float] = []
         self.instruction_pointer: int = 0
         self.labels: Dict[str, int] = {}
         self.audio_player = Symphony_Audio()
@@ -37,7 +59,7 @@ class Symphony_Stack:
         self.bpm = 120
         self.default_octave = 3
         self.default_duration = 500
-        self.default_velocity = 110
+        self.default_velocity = 120
         self.forced_octave = None
         self.forced_duration = None
         self.forced_velocity = None
@@ -91,7 +113,8 @@ class Symphony_Stack:
             while self.instruction_pointer < len(matrix):
                 if self.print_config.stack:
                     print(
-                        f"Stack State: {self._data_stack}, Pointer: {self.instruction_pointer}")
+                        f"Stack State: {self._data_stack}, Pointer: {self.instruction_pointer}"
+                    )
 
                 row = matrix[self.instruction_pointer]
 
@@ -101,8 +124,9 @@ class Symphony_Stack:
                 # Calculate timing.
                 # Every line counts as 1 beat, plus whatever [wait] or [wait-beat] added.
                 total_line_beats = 1.0 + extra_beats
-                expected_elapsed_seconds += extra_wait + total_line_beats * \
-                    (60.0 / self.bpm)
+                expected_elapsed_seconds += extra_wait + total_line_beats * (
+                    60.0 / self.bpm
+                )
 
                 # Precise sync.
                 self._precise_wait(start_time, expected_elapsed_seconds)
@@ -117,25 +141,36 @@ class Symphony_Stack:
         """Processes a full line of tokens then waits for the beat."""
 
         # A. Trigger all audio in the row simultaneously.
-        notes_to_play = [t for t in row if isinstance(
-            t, Base_Note_Token) and not t.mute]
+        notes_to_play = [
+            t for t in row if isinstance(t, Base_Note_Token) and not t.mute
+        ]
 
         # Update note parameters based on forced/default settings.
         for note in notes_to_play:
             if self.forced_octave is not None:
                 note.octave = self.forced_octave
             else:
-                note.octave = note.octave if note.octave is not None else self.default_octave
+                note.octave = (
+                    note.octave if note.octave is not None else self.default_octave
+                )
 
             if self.forced_duration is not None:
                 note.duration_ms = self.forced_duration
             else:
-                note.duration_ms = note.duration_ms if note.duration_ms is not None else self.default_duration
+                note.duration_ms = (
+                    note.duration_ms
+                    if note.duration_ms is not None
+                    else self.default_duration
+                )
 
             if self.forced_velocity is not None:
                 note.velocity = self.forced_velocity
             else:
-                note.velocity = note.velocity if note.velocity is not None else self.default_velocity
+                note.velocity = (
+                    note.velocity
+                    if note.velocity is not None
+                    else self.default_velocity
+                )
 
         if notes_to_play:
             self.audio_player.play(notes_to_play)
@@ -178,7 +213,8 @@ class Symphony_Stack:
                 extra_beats += token.beat_count
                 if p:
                     print(
-                        f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} Milliseconds")
+                        f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} Milliseconds"
+                    )
 
             elif isinstance(token, Set_Default_Octave_Token):
                 self.default_octave = token.octave
@@ -231,273 +267,522 @@ class Symphony_Stack:
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Logic for notes C through B based on Pitch, Velocity, and Duration."""
 
-        # Type check (redundant, already ensured in execute_line).
+        # Determine raw velocity and duration based on defaults or forced values.
         raw_v = token.velocity if token.velocity is not None else self.default_velocity
-        raw_d = token.duration_ms if token.duration_ms is not None else self.default_duration
+        raw_d = (
+            token.duration_ms
+            if token.duration_ms is not None
+            else self.default_duration
+        )
 
-        if raw_v < 40:
+        if raw_v <= 30:
             v_label = "Pianissimo"
             v_type = 0
-        elif raw_v < 80:
+        elif raw_v <= 60:
             v_label = "Piano"
             v_type = 1
-        elif raw_v < 110:
-            v_label = "Mezzo"
+        elif raw_v <= 90:
+            v_label = "Mezzo-Piano"
             v_type = 2
-        else:
-            v_label = "Forte"
+        elif raw_v <= 120:
+            # Default.
+            v_label = "Mezzo-Forte"
             v_type = 3
+        else:
+            v_label = "Fortissimo"
+            v_type = 4
 
         p = self.print_config.instructions
 
-        # Threshold for "Tenuto" vs "Staccato".
+        # Classify duration as Staccato (short) or Tenuto (long).
         is_long = raw_d >= 1000
-        display_d = "Duration=Tenuto" if is_long else f"Duration=Staccato({raw_d})"
+        display_d = (
+            f"Duration=Tenuto({raw_d})" if is_long else f"Duration=Staccato({raw_d})"
+        )
         display_v = f"Velocity={v_label}({raw_v})"
 
-        # Note C handles pushing constant values onto the stack.
+        # --- NOTE C: THE FOUNDATION (Constants) ---
+        # Note C pushes primitive numbers to the stack.
         if isinstance(token, C_Note_Token):
             if v_type == 0:
-                # Push zero or negative one.
-                val = 0 if not is_long else -1
-                self.push(val)
-                if p:
-                    print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
-            elif v_type == 1:
-                # Push one or two.
-                val = 1 if not is_long else 2
-                self.push(val)
-                if p:
-                    print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
-            elif v_type == 2:
-                # Push ten or sixteen.
-                val = 10 if not is_long else 16
-                self.push(val)
-                if p:
-                    print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
-            elif v_type == 3:
-                # Push one hundred or two hundred fifty six.
-                val = 100 if not is_long else 256
+                # Staccato: Push negative one.
+                # Tenuto: Push negative zero point one.
+                val = -1.0 if not is_long else -0.1
                 self.push(val)
                 if p:
                     print(
                         f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
 
-        # Note D handles addition, multiplication, and power operations.
+            elif v_type == 1:
+                # Staccato: Push zero point one.
+                # Tenuto: Push zero point zero one.
+                val = 0.1 if not is_long else 0.01
+                self.push(val)
+                if p:
+                    print(
+                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+
+            elif v_type == 2:
+                # Staccato: Push ten.
+                # Tenuto: Push one hundred.
+                val = 10.0 if not is_long else 100.0
+                self.push(val)
+                if p:
+                    print(
+                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+
+            elif v_type == 3:
+                # Staccato: Push one.
+                # Tenuto: Push zero.
+                val = 1.0 if not is_long else 0.0
+                self.push(val)
+                if p:
+                    print(
+                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+
+            elif v_type == 4:
+                # Staccato: Push the value of PI.
+                # Tenuto: Push the value of e (Euler's number).
+                val = 3.14159 if not is_long else 2.71828
+                self.push(val)
+                if p:
+                    print(
+                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+
+        # --- NOTE D: THE ARTISAN (Basic Arithmetic) ---
+        # Note D performs mathematical operations between two numbers.
         elif isinstance(token, D_Note_Token):
             if v_type == 0:
-                # Increment by one or two.
-                inc = 1 if not is_long else 2
-                self.push(self.pop() + inc)
-                if p:
-                    print(
-                        f"Note D ({display_v}, {display_d}): Incremented top by {inc}")
-            elif v_type == 1:
-                # Decrement by one or two.
-                dec = 1 if not is_long else 2
-                self.push(self.pop() - dec)
-                if p:
-                    print(
-                        f"Note D ({display_v}, {display_d}): Decremented top by {dec}")
-            elif v_type == 2:
-                # Perform addition or modulo.
-                b, a = self.pop(), self.pop()
-                res = a + b if not is_long else a % b
+                # Staccato: Increment top value by 1.
+                # Tenuto: Decrement top value by 1.
+                val = self.pop()
+                res = val + 1.0 if not is_long else val - 1.0
                 self.push(res)
                 if p:
                     print(
-                        f"Note D ({display_v}, {display_d}): {'Added' if not is_long else 'Modulo'} {a} and {b} result {res}")
-            elif v_type == 3:
-                # Perform multiplication or exponentiation.
-                b, a = self.pop(), self.pop()
-                res = a * b if not is_long else a ** b
-                self.push(res)
-                if p:
-                    print(
-                        f"Note D ({display_v}, {display_d}): {'Multiplied' if not is_long else 'Exponentiated'} {a} and {b} result {res}")
+                        f"Note D ({display_v}, {display_d}): {'incremented' if not is_long else 'decremented'} {val} to {res}"
+                    )
 
-        # Note E handles subtraction, division, and bitwise logic.
+            elif v_type == 1:
+                # Staccato: Multiply top two elements.
+                # Tenuto: Divide top two elements.
+                b, a = self.pop(), self.pop()
+                res = a * b if not is_long else a / b
+                self.push(res)
+                if p:
+                    print(
+                        f"Note D ({display_v}, {display_d}): {'multiplied' if not is_long else 'divided'} {a} and {b} result {res}"
+                    )
+
+            elif v_type == 2:
+                # Staccato: Perform Root (a^(1/b)).
+                # Tenuto: Perform Power (a^b).
+                b, a = self.pop(), self.pop()
+                res = a ** (1 / b) if not is_long else a ** b
+                self.push(res)
+                if p:
+                    print(
+                        f"Note D ({display_v}, {display_d}): {'root' if not is_long else 'power'} {a} and {b} result {res}"
+                    )
+
+            elif v_type == 3:
+                # Staccato: Add top two elements (The most common operation).
+                # Tenuto: Subtract top two elements (a - b).
+                b, a = self.pop(), self.pop()
+                res = a + b if not is_long else a - b
+                self.push(res)
+                if p:
+                    print(
+                        f"Note D ({display_v}, {display_d}): {'added' if not is_long else 'subtracted'} {a} and {b} result {res}"
+                    )
+
+            elif v_type == 4:
+                # Staccato: Modulo Division (a % b).
+                # Tenuto: Floor Division (a // b).
+                b, a = self.pop(), self.pop()
+                res = a % b if not is_long else a // b
+                self.push(res)
+                if p:
+                    print(
+                        f"Note D ({display_v}, {display_d}): {'modulo' if not is_long else 'floor'} division of {a} and {b} result {res}"
+                    )
+
+        # --- NOTE E: THE TRANSFORMER (Bitwise & Unary) ---
+        # Note E transforms single values or performs integer bitwise operations.
         elif isinstance(token, E_Note_Token):
             if v_type == 0:
-                # Flip the sign or apply bitwise NOT.
+                # Staccato: Round down (Floor).
+                # Tenuto: Round up (Ceil).
                 val = self.pop()
-                res = val * -1 if not is_long else ~val
+                if not is_long:
+                    res = math.floor(val)
+                    op = "floored"
+                else:
+                    res = math.ceil(val)
+                    op = "ceiled"
                 self.push(res)
                 if p:
                     print(
-                        f"Note E ({display_v}, {display_d}): {'Negated' if not is_long else 'Bitwise NOT'} {val} to {res}")
-            elif v_type == 1:
-                # Calculate absolute value or square root.
-                val = self.pop()
-                res = abs(val) if not is_long else int(val**0.5)
-                self.push(res)
-                if p:
-                    print(
-                        f"Note E ({display_v}, {display_d}): {'Absolute' if not is_long else 'Square root'} of {val} is {res}")
-            elif v_type == 2:
-                # Perform subtraction or bitwise XOR.
-                b, a = self.pop(), self.pop()
-                res = a - b if not is_long else a ^ b
-                self.push(res)
-                if p:
-                    print(
-                        f"Note E ({display_v}, {display_d}): {'Subtracted' if not is_long else 'Bitwise XOR'} {a} and {b} result {res}")
-            elif v_type == 3:
-                # Perform integer division or bitwise AND.
-                b, a = self.pop(), self.pop()
-                res = (a // b if b != 0 else 0) if not is_long else a & b
-                self.push(res)
-                if p:
-                    print(
-                        f"Note E ({display_v}, {display_d}): {'Divided' if not is_long else 'Bitwise AND'} {a} and {b} result {res}")
+                        f"Note E ({display_v}, {display_d}): {op} {val} to {res}")
 
-        # Note F handles all console input and output operations.
+            elif v_type == 1:
+                # Staccato: Bitwise AND.
+                # Tenuto: Bitwise OR.
+                b, a = int(self.pop()), int(self.pop())
+                if not is_long:
+                    res = a & b
+                    op = "AND"
+                else:
+                    res = a | b
+                    op = "OR"
+                self.push(res)
+                if p:
+                    print(
+                        f"Note E ({display_v}, {display_d}): bitwise {op} on {a}, {b} result {res}"
+                    )
+
+            elif v_type == 2:
+                # Staccato: Bitwise XOR.
+                # Tenuto: Bitwise NOT.
+                if not is_long:
+                    b, a = int(self.pop()), int(self.pop())
+                    res = a ^ b
+                    msg = f"bitwise XOR on {a}, {b} result {res}"
+                else:
+                    a = int(self.pop())
+                    res = ~a
+                    msg = f"bitwise NOT on {a} result {res}"
+                self.push(res)
+                if p:
+                    print(f"Note E ({display_v}, {display_d}): {msg}")
+
+            elif v_type == 3:
+                # Staccato: Absolute value (The most common transformation).
+                # Tenuto: Negate sign (val * -1).
+                val = self.pop()
+                if not is_long:
+                    res = abs(val)
+                    op = "absolute value"
+                else:
+                    res = -val
+                    op = "negated"
+                self.push(res)
+                if p:
+                    print(
+                        f"Note E ({display_v}, {display_d}): {op} of {val} is {res}")
+
+            elif v_type == 4:
+                # Staccato: Square root.
+                # Tenuto: Natural Logarithm (ln).
+                val = self.pop()
+                if not is_long:
+                    res = val**0.5
+                    op = "square root"
+                else:
+                    res = math.log(val)
+                    op = "natural log"
+                self.push(res)
+                if p:
+                    print(
+                        f"Note E ({display_v}, {display_d}): {op} of {val} is {res}")
+
+        # --- NOTE F: THE VOICE (Input/Output) ---
+        # Note F handles input and output operations (I/O).
         elif isinstance(token, F_Note_Token):
             if v_type == 0:
-                # Read an integer or the first character of a string.
-                msg = "Int: " if not is_long else "String: "
-                val = int(input(msg)) if not is_long else ord(input(msg)[0])
-                self.push(val)
-                if p:
-                    print(
-                        f"Note F ({display_v}, {display_d}): Captured input {val}")
-            elif v_type == 1:
-                # Read a single character as an ASCII value.
-                val = ord(sys.stdin.read(1))
-                self.push(val)
-                if p:
-                    print(
-                        f"Note F ({display_v}, {display_d}): Captured ASCII char {val}")
-            elif v_type == 2:
-                # Print the value as a number or a hexadecimal string.
-                val = self.pop()
-                output = str(val) if not is_long else hex(val)
-                print(output, end=" ")
-                if p:
-                    print(
-                        f"\nNote F ({display_v}, {display_d}): Outputting {output}")
-            elif v_type == 3:
-                # Print the value as a character or a binary string.
-                val = self.pop()
-                output = chr(val) if not is_long else bin(val)
-                print(output, end="")
-                if p:
-                    print(
-                        f"\nNote F ({display_v}, {display_d}): Outputting {output}")
+                # Staccato: Read single digit (0-9).
+                # Tenuto: Read single ASCII character.
+                if not is_long:
+                    print("\n[Input Digit 0-9]: ", end="", flush=True)
+                    inp = sys.stdin.read(1)
+                    val = float(inp)
+                else:
+                    print("\n[Input ASCII Char]: ", end="", flush=True)
+                    char = sys.stdin.read(1)
+                    val = float(ord(char)) if char else 0.0
 
-        # Note G handles organization and manipulation of the stack elements.
+                self.push(val)
+                if p:
+                    print(f"Note F ({display_v}, {display_d}): captured {val}")
+
+            elif v_type == 1:
+                # Staccato: Read a full floating point number.
+                # Tenuto: Print top value as Fixed-Point (2 decimal places).
+                if not is_long:
+                    print("\n[Input Number]: ", end="", flush=True)
+                    val = float(sys.stdin.readline().strip())
+                    self.push(val)
+                    msg = f"captured {val}"
+                else:
+                    val = self.pop()
+                    output = f"{val:.2f}"
+                    print(output, end=" ", flush=True)
+                    msg = f"outputted {output}"
+                if p:
+                    print(f"Note F ({display_v}, {display_d}): {msg}")
+
+            elif v_type == 2:
+                # Staccato: Print a Space (" ").
+                # Tenuto: Print a Newline ("\n").
+                output = " " if not is_long else "\n"
+                print(output, end="", flush=True)
+                if p:
+                    label = "space" if not is_long else "newline"
+                    print(
+                        f"Note F ({display_v}, {display_d}): outputted {label}")
+
+            elif v_type == 3:
+                # Staccato: Print as ASCII character (The most common for strings).
+                # Tenuto: Print as raw number (The most common for results).
+                val = self.pop()
+                if not is_long:
+                    output = chr(int(val))
+                    print(output, end="", flush=True)
+                else:
+                    output = str(val)
+                    print(output, end=" ", flush=True)
+                if p:
+                    print(
+                        f"\nNote F ({display_v}, {display_d}): outputting {output}")
+
+            elif v_type == 4:
+                # Staccato: Print as Hexadecimal.
+                # Tenuto: Print as Binary.
+                val = int(self.pop())
+                output = hex(val) if not is_long else bin(val)
+                print(output, end=" ", flush=True)
+                if p:
+                    print(
+                        f"\nNote F ({display_v}, {display_d}): outputting {output}")
+
+        # --- NOTE G: THE CONDUCTOR (Stack Management) ---
+        # Note G manipulates the order and size of the stack.
         elif isinstance(token, G_Note_Token):
             if v_type == 0:
-                # Remove the top one or two elements.
-                self.pop()
-                if is_long:
-                    self.pop()
-                if p:
-                    print(
-                        f"Note G ({display_v}, {display_d}): Popped {'one' if not is_long else 'two'} element(s)")
-            elif v_type == 1:
-                # Wipe the stack or move the bottom element to the top.
+                # Staccato: Clear the entire stack.
+                # Tenuto: Drop the top two elements.
                 if not is_long:
                     self._data_stack.clear()
-                    if p:
-                        print(
-                            f"Note G ({display_v}, {display_d}): Cleared the stack")
+                    msg = "cleared the entire stack"
                 else:
-                    self.push(self._data_stack.pop(0))
-                    if p:
-                        print(
-                            f"Note G ({display_v}, {display_d}): Moved stack bottom to top")
-            elif v_type == 2:
-                # Duplicate the top or the second element.
-                val = self._data_stack[-1] if not is_long else self._data_stack[-2]
-                self.push(val)
+                    self.pop()
+                    self.pop()
+                    msg = "dropped top two elements"
                 if p:
-                    print(
-                        f"Note G ({display_v}, {display_d}): Duplicated {'top' if not is_long else 'second'} element {val}")
-            elif v_type == 3:
+                    print(f"Note G ({display_v}, {display_d}): {msg}")
+
+            elif v_type == 1:
+                # Staccato: Rotate top three (a b c -> b c a).
+                # Tenuto: Nip (Remove the second element, keep the top).
                 if not is_long:
-                    # Swap the top two elements.
-                    self._data_stack[-1], self._data_stack[-2] = self._data_stack[-2], self._data_stack[-1]
-                    if p:
-                        print(
-                            f"Note G ({display_v}, {display_d}): Swapped top two elements")
-                else:
-                    # Rotate the top three elements.
                     a, b, c = self.pop(), self.pop(), self.pop()
                     self.push(b)
                     self.push(a)
                     self.push(c)
-                    if p:
-                        print(
-                            f"Note G ({display_v}, {display_d}): Rotated top three elements")
+                    msg = "rotated top three"
+                else:
+                    top = self.pop()
+                    self.pop()
+                    self.push(top)
+                    msg = "nipped (removed second element)"
+                if p:
+                    print(f"Note G ({display_v}, {display_d}): {msg}")
 
-        # Note A handles all control flow and jumping logic.
+            elif v_type == 2:
+                # Staccato: Swap top two elements.
+                # Tenuto: Over (Copy 2nd element to top).
+                if not is_long:
+                    self._data_stack[-1], self._data_stack[-2] = (
+                        self._data_stack[-2],
+                        self._data_stack[-1],
+                    )
+                    msg = "swapped top two"
+                else:
+                    val = self._data_stack[-2]
+                    self.push(val)
+                    msg = f"copied {val} to top (Over)"
+                if p:
+                    print(f"Note G ({display_v}, {display_d}): {msg}")
+
+            elif v_type == 3:
+                # Staccato: Duplicate top element (The most common management op).
+                # Tenuto: Drop top element.
+                if not is_long:
+                    val = self._data_stack[-1]
+                    self.push(val)
+                    msg = f"duplicated {val}"
+                else:
+                    val = self.pop()
+                    msg = f"dropped {val}"
+                if p:
+                    print(f"Note G ({display_v}, {display_d}): {msg}")
+
+            elif v_type == 4:
+                # Staccato: Tuck (Copy top and insert below 2nd: a b -> a b a).
+                # Tenuto: Roll (Move bottom-most element to the top).
+                if not is_long:
+                    top = self.pop()
+                    next_val = self.pop()
+                    self.push(top)
+                    self.push(next_val)
+                    self.push(top)
+                    msg = "tucked top element below second"
+                else:
+                    val = self._data_stack.pop(0)
+                    self.push(val)
+                    msg = "moved stack bottom to top"
+                if p:
+                    print(f"Note G ({display_v}, {display_d}): {msg}")
+
+        # --- NOTE A: THE NAVIGATOR (Control Flow) ---
+        # Note A jumps to labels or halts the performance.
         elif isinstance(token, A_Note_Token):
             target = token.target_label
-            val = self.pop()
             should_jump = False
+            jump_type = ""
 
             if v_type == 0:
-                # Jump based on whether the value is zero.
-                should_jump = (val == 0 if not is_long else val != 0)
-                if p:
-                    print(
-                        f"Note A ({display_v}, {display_d}): Jump to '{target}' ({'zero' if not is_long else 'non-zero'} check) result: {should_jump}")
+                # Staccato: Jump if zero.
+                # Tenuto: Jump if not zero.
+                val = self.pop()
+                should_jump = val == 0.0 if not is_long else val != 0.0
+                jump_type = "zero" if not is_long else "non-zero"
+
             elif v_type == 1:
-                # Jump based on the sign of the value.
-                should_jump = (val < 0 if not is_long else val > 0)
-                if p:
-                    print(
-                        f"Note A ({display_v}, {display_d}): Jump to '{target}' ({'negative' if not is_long else 'positive'} check) result: {should_jump}")
+                # Staccato: Jump if positive (> 0).
+                # Tenuto: Jump if negative (< 0).
+                val = self.pop()
+                should_jump = val > 0.0 if not is_long else val < 0.0
+                jump_type = "positive" if not is_long else "negative"
+
             elif v_type == 2:
-                # Jump if the top two values are equal or not.
-                val2 = self.pop()
-                should_jump = (val == val2 if not is_long else val != val2)
-                if p:
-                    print(
-                        f"Note A ({display_v}, {display_d}): Jump to '{target}' ({'equality' if not is_long else 'inequality'} check) result: {should_jump}")
+                # Staccato: Jump if top two are equal (a == b).
+                # Tenuto: Jump if top two are unequal (a != b).
+                b, a = self.pop(), self.pop()
+                should_jump = a == b if not is_long else a != b
+                jump_type = "equality" if not is_long else "inequality"
+
             elif v_type == 3:
-                # Execute an unconditional jump.
-                should_jump = True
+                # Staccato: Unconditional jump (The most common flow change).
+                # Tenuto: Jump to previous label.
+                if not is_long:
+                    should_jump = True
+                    jump_type = "unconditional"
+                else:
+                    current_ip = self.instruction_pointer
+                    prev_label_name = ""
+                    prev_label_ip = -1
+
+                    for label_name, label_ip in self.labels.items():
+                        if label_ip < current_ip:
+                            prev_label_name = label_name
+                            prev_label_ip = max(prev_label_ip, label_ip)
+
+                    if prev_label_ip != -1:
+                        self.instruction_pointer = prev_label_ip - 1
+                        if p:
+                            print(
+                                f"Note A ({display_v}, {display_d}): jumped to previous label '{prev_label_name}'"
+                            )
+                    else:
+                        if p:
+                            print(
+                                f"Note A ({display_v}, {display_d}): no previous label found, no jump performed"
+                            )
+
+                    # Skip the rest since we already jumped.
+                    return
+
+            elif v_type == 4:
+                # Staccato: Jump if a > b.
+                # Tenuto: Jump if a < b.
+                b, a = self.pop(), self.pop()
+                should_jump = a > b if not is_long else a < b
+                jump_type = f"comparison: {a} {'greater than' if not is_long else 'less than'} {b}"
+
+            if target in self.labels:
+                if should_jump:
+                    self.instruction_pointer = self.labels[target] - 1
                 if p:
                     print(
-                        f"Note A ({display_v}, {display_d}): Unconditional jump to '{target}'")
+                        f"Note A ({display_v}, {display_d}): jump to '{target}' ({jump_type}) result: {should_jump}"
+                    )
+            else:
+                if p:
+                    if target is None:
+                        print(
+                            f"Note A ({display_v}, {display_d}): no target label specified"
+                        )
+                    else:
+                        print(
+                            f"Note A ({display_v}, {display_d}): label '{target}' not found"
+                        )
 
-            if should_jump:
-                self.instruction_pointer = self.labels[target] - 1
-
-        # Note B handles logical comparisons and boolean operators.
+        # --- NOTE B: THE CRITIC (Logic/Comparison) ---
+        # Note B compares values and pushes 1.0 (True) or 0.0 (False) onto the stack.
         elif isinstance(token, B_Note_Token):
             b, a = self.pop(), self.pop()
-            res = 0
+            res = False
+            op = ""
+
             if v_type == 0:
-                # Compare for equality or inequality.
-                res = 1 if (a == b if not is_long else a != b) else 0
-                if p:
-                    print(
-                        f"Note B ({display_v}, {display_d}): Comparison {a} {'==' if not is_long else '!='} {b} result: {res}")
+                # Staccato: Proximity (Are they within 1.0 of each other?)
+                # Tenuto: Precision (Are they within 0.01 of each other?)
+                diff = abs(a - b)
+                if not is_long:
+                    res = diff <= 1.0
+                    op = "is within 1.0 of"
+                else:
+                    res = diff <= 0.01
+                    op = "is nearly equal to (0.01 tolerance)"
+
             elif v_type == 1:
-                # Compare for less than or less than or equal.
-                res = 1 if (a < b if not is_long else a <= b) else 0
-                if p:
-                    print(
-                        f"Note B ({display_v}, {display_d}): Comparison {a} {'<' if not is_long else '<='} {b} result: {res}")
+                # Staccato: Less than.
+                # Tenuto: Less than or equal.
+                if not is_long:
+                    res = a < b
+                    op = "<"
+                else:
+                    res = a <= b
+                    op = "<="
+
             elif v_type == 2:
-                # Compare for greater than or greater than or equal.
-                res = 1 if (a > b if not is_long else a >= b) else 0
-                if p:
-                    print(
-                        f"Note B ({display_v}, {display_d}): Comparison {a} {'>' if not is_long else '>='} {b} result: {res}")
+                # Staccato: Greater than.
+                # Tenuto: Greater than or equal.
+                if not is_long:
+                    res = a > b
+                    op = ">"
+                else:
+                    res = a >= b
+                    op = ">="
+
             elif v_type == 3:
-                # Perform logical AND or logical OR.
-                res = 1 if (a and b if not is_long else a or b) else 0
-                if p:
-                    print(
-                        f"Note B ({display_v}, {display_d}): Logical {'AND' if not is_long else 'OR'} result: {res}")
-            self.push(res)
+                # Staccato: Equality.
+                # Tenuto: Inequality.
+                if not is_long:
+                    res = a == b
+                    op = "=="
+                else:
+                    res = a != b
+                    op = "!="
+
+            elif v_type == 4:
+                # Staccato: Logical AND (Both are non-zero).
+                # Tenuto: Logical OR (Either is non-zero).
+                # Note: This is logical, not bitwise (handled by Note E).
+                if not is_long:
+                    res = bool(a) and bool(b)
+                    op = "AND"
+                else:
+                    res = bool(a) or bool(b)
+                    op = "OR"
+
+            result_val = 1.0 if res else 0.0
+            self.push(result_val)
+            if p:
+                print(
+                    f"Note B ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
+                )
 
     def shutdown(self) -> None:
         # print("--- Finalizing Audio ---")

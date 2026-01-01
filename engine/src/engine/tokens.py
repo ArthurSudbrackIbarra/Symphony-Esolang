@@ -39,7 +39,14 @@ class Base_Token:
 class Base_Note_Token_Config:
     """Base configuration class for all played notes."""
 
-    def __init__(self, octave: Union[int, None], duration_ms: Union[int, None], velocity: Union[int, None], ignore_instruction: bool = False, mute: bool = False):
+    def __init__(
+        self,
+        octave: Union[int, None],
+        duration_ms: Union[int, None],
+        velocity: Union[int, None],
+        ignore_instruction: bool = False,
+        mute: bool = False,
+    ):
         # Octave: ranges from 0 to 8 depending on pitch.
         self.octave = octave
         self.duration_ms = duration_ms
@@ -68,8 +75,7 @@ class Base_Note_Token(Base_Token):
         velocity = config.velocity
         if velocity is not None and (velocity < 0 or velocity > 127):
             raise ValueError(
-                f"Invalid velocity {velocity}. Must be between 0 and 127."
-            )
+                f"Invalid velocity {velocity}. Must be between 0 and 127.")
         self.velocity = velocity
 
         self.ignore_instruction = config.ignore_instruction
@@ -80,6 +86,7 @@ class Base_Note_Token(Base_Token):
 
 
 # === Specific Note Tokens ===
+
 
 class C_Note_Token(Base_Note_Token):
     """Push Instruction."""
@@ -147,7 +154,7 @@ class G_Sharp_Note_Token(Base_Note_Token):
 class A_Note_Token(Base_Note_Token):
     """Jump Instruction."""
 
-    def __init__(self, config: Base_Note_Token_Config, target_label: str):
+    def __init__(self, config: Base_Note_Token_Config, target_label: Union[str, None]):
         super().__init__(Pitch.A, config)
         self.target_label = target_label
 
@@ -167,6 +174,7 @@ class B_Note_Token(Base_Note_Token):
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.B, config)
+
 
 # === Non-Note Tokens (Macros) ===
 
@@ -294,8 +302,7 @@ class Set_Default_Velocity_Token(Base_Token):
 
         if velocity < 0 or velocity > 127:
             raise ValueError(
-                f"Invalid velocity {velocity}. Must be between 0 and 127."
-            )
+                f"Invalid velocity {velocity}. Must be between 0 and 127.")
 
         self.velocity = velocity
 
@@ -312,13 +319,14 @@ class Force_Velocity_Token(Base_Token):
 
         if velocity is not None and (velocity < 0 or velocity > 127):
             raise ValueError(
-                f"Invalid velocity {velocity}. Must be between 0 and 127."
-            )
+                f"Invalid velocity {velocity}. Must be between 0 and 127.")
 
         self.velocity = velocity
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Enable={self.enable}, Velocity={self.velocity})"
+        return (
+            f"{self.__class__.__name__}(Enable={self.enable}, Velocity={self.velocity})"
+        )
 
 
 class End_Token(Base_Token):

@@ -7,9 +7,27 @@ from engine.tokens import Base_Note_Token, Pitch
 
 
 PITCH_MAP = {
-    Pitch.CF: 11, Pitch.C: 0, Pitch.CS: 1, Pitch.DF: 1, Pitch.D: 2, Pitch.DS: 3, Pitch.EF: 3,
-    Pitch.E: 4, Pitch.ES: 5, Pitch.FF: 4, Pitch.F: 5, Pitch.FS: 6, Pitch.GF: 6, Pitch.G: 7,
-    Pitch.GS: 8, Pitch.AF: 8, Pitch.A: 9, Pitch.AS: 10, Pitch.BF: 10, Pitch.B: 11, Pitch.BS: 0
+    Pitch.CF: 11,
+    Pitch.C: 0,
+    Pitch.CS: 1,
+    Pitch.DF: 1,
+    Pitch.D: 2,
+    Pitch.DS: 3,
+    Pitch.EF: 3,
+    Pitch.E: 4,
+    Pitch.ES: 5,
+    Pitch.FF: 4,
+    Pitch.F: 5,
+    Pitch.FS: 6,
+    Pitch.GF: 6,
+    Pitch.G: 7,
+    Pitch.GS: 8,
+    Pitch.AF: 8,
+    Pitch.A: 9,
+    Pitch.AS: 10,
+    Pitch.BF: 10,
+    Pitch.B: 11,
+    Pitch.BS: 0,
 }
 
 
@@ -30,7 +48,8 @@ class Symphony_Audio:
         self._running = True
 
         self._scheduler_thread = threading.Thread(
-            target=self._scheduler_loop, daemon=True)
+            target=self._scheduler_loop, daemon=True
+        )
         self._scheduler_thread.start()
 
     def _scheduler_loop(self):
@@ -62,8 +81,10 @@ class Symphony_Audio:
             for token in tokens:
                 # Just for type check (redundant, Stack already ensures this):
                 octave = token.octave if token.octave is not None else 3
-                velocity = token.velocity if token.velocity is not None else 110
-                duration_ms = token.duration_ms if token.duration_ms is not None else 500
+                velocity = token.velocity if token.velocity is not None else 120
+                duration_ms = (
+                    token.duration_ms if token.duration_ms is not None else 500
+                )
 
                 note_num = (octave + 1) * 12 + PITCH_MAP[token.pitch]
 

@@ -1,32 +1,63 @@
 import re
 from typing import List, Union
 from engine.tokens import (
-    Start_Token, End_Token, Wait_Token, Wait_Beat_Token, Set_BPM_Token, Set_Default_Octave_Token,
-    Set_Default_Duration_Token, Set_Default_Velocity_Token, Empty_Token, Label_Token,
-    Base_Token, Base_Note_Token_Config, Set_Instrument_Token, Pitch, Force_Duration_Token,
-    C_Note_Token, D_Note_Token, E_Note_Token, F_Note_Token, Force_Velocity_Token,
-    G_Note_Token, A_Note_Token, B_Note_Token, C_Sharp_Note_Token, Force_Octave_Token,
-    D_Sharp_Note_Token, F_Sharp_Note_Token,
-    G_Sharp_Note_Token, A_Sharp_Note_Token,
+    Start_Token,
+    End_Token,
+    Wait_Token,
+    Wait_Beat_Token,
+    Set_BPM_Token,
+    Set_Default_Octave_Token,
+    Set_Default_Duration_Token,
+    Set_Default_Velocity_Token,
+    Empty_Token,
+    Label_Token,
+    Base_Token,
+    Base_Note_Token_Config,
+    Set_Instrument_Token,
+    Pitch,
+    Force_Duration_Token,
+    C_Note_Token,
+    D_Note_Token,
+    E_Note_Token,
+    F_Note_Token,
+    Force_Velocity_Token,
+    G_Note_Token,
+    A_Note_Token,
+    B_Note_Token,
+    C_Sharp_Note_Token,
+    Force_Octave_Token,
+    D_Sharp_Note_Token,
+    F_Sharp_Note_Token,
+    G_Sharp_Note_Token,
+    A_Sharp_Note_Token,
 )
 
 
 NOTE_CLASSES = {
     # Flats.
-    Pitch.CF: B_Note_Token, Pitch.DF: C_Sharp_Note_Token, Pitch.EF: D_Sharp_Note_Token,
-    Pitch.FF: E_Note_Token, Pitch.GF: F_Sharp_Note_Token, Pitch.AF: G_Sharp_Note_Token,
+    Pitch.CF: B_Note_Token,
+    Pitch.DF: C_Sharp_Note_Token,
+    Pitch.EF: D_Sharp_Note_Token,
+    Pitch.FF: E_Note_Token,
+    Pitch.GF: F_Sharp_Note_Token,
+    Pitch.AF: G_Sharp_Note_Token,
     Pitch.BF: A_Sharp_Note_Token,
-
     # Naturals.
-    Pitch.C: C_Note_Token, Pitch.D: D_Note_Token, Pitch.E: E_Note_Token,
-    Pitch.F: F_Note_Token, Pitch.G: G_Note_Token, Pitch.A: A_Note_Token,
+    Pitch.C: C_Note_Token,
+    Pitch.D: D_Note_Token,
+    Pitch.E: E_Note_Token,
+    Pitch.F: F_Note_Token,
+    Pitch.G: G_Note_Token,
+    Pitch.A: A_Note_Token,
     Pitch.B: B_Note_Token,
-
     # Sharps.
-    Pitch.CS: C_Sharp_Note_Token, Pitch.DS: D_Sharp_Note_Token,
-    Pitch.ES: F_Note_Token, Pitch.FS: F_Sharp_Note_Token,
-    Pitch.GS: G_Sharp_Note_Token, Pitch.AS: A_Sharp_Note_Token,
-    Pitch.BS: C_Note_Token
+    Pitch.CS: C_Sharp_Note_Token,
+    Pitch.DS: D_Sharp_Note_Token,
+    Pitch.ES: F_Note_Token,
+    Pitch.FS: F_Sharp_Note_Token,
+    Pitch.GS: G_Sharp_Note_Token,
+    Pitch.AS: A_Sharp_Note_Token,
+    Pitch.BS: C_Note_Token,
 }
 
 
@@ -37,17 +68,17 @@ class Symphony_Parser:
         pass
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
-        with open(file_path, 'r') as f:
+        with open(file_path, "r") as f:
             lines = f.readlines()
 
         matrix = []
         for line in lines:
             raw_strip = line.strip()
-            if raw_strip.startswith('//'):
+            if raw_strip.startswith("//"):
                 # Skip full-line comments.
                 continue
 
-            clean_line = line.split('//')[0].strip()
+            clean_line = line.split("//")[0].strip()
             if not clean_line:
                 # Empty lines translate to empty tokens.
                 # No instructions, but affects timing, since each row is one beat.
@@ -55,14 +86,14 @@ class Symphony_Parser:
                 continue
 
             # Label line.
-            if clean_line.startswith(':') and clean_line.endswith(':'):
-                label_name = clean_line.strip(':')
+            if clean_line.startswith(":") and clean_line.endswith(":"):
+                label_name = clean_line.strip(":")
                 matrix.append([Label_Token(label_name)])
                 continue
 
             # This regex finds all [macro instructions] OR notes/segments separated by semicolons.
             # It captures anything inside [] OR anything between start/semicolon/end.
-            segments = re.findall(r'\[[^\]]+\]|[^;]+', clean_line)
+            segments = re.findall(r"\[[^\]]+\]|[^;]+", clean_line)
             print(f"Parsing line: {clean_line}, Segments: {segments}")
 
             line_tokens = []
@@ -84,7 +115,7 @@ class Symphony_Parser:
         text = text.strip()
 
         # --- 1. Handle Macros (Surrounded By []) ---
-        if text.startswith('[') and text.endswith(']'):
+        if text.startswith("[") and text.endswith("]"):
             # Extract content inside brackets.
             content = text[1:-1].strip()
             parts = content.split()
@@ -113,15 +144,15 @@ class Symphony_Parser:
                 return Set_Default_Velocity_Token(int(parts[1]))
 
             if head == "force-octave":
-                enable = parts[1].lower() == 'on'
+                enable = parts[1].lower() == "on"
                 octave = int(parts[2]) if enable else None
                 return Force_Octave_Token(enable, octave)
             if head == "force-duration":
-                enable = parts[1].lower() == 'on'
+                enable = parts[1].lower() == "on"
                 duration_ms = int(parts[2]) if enable else None
                 return Force_Duration_Token(enable, duration_ms)
             if head == "force-velocity":
-                enable = parts[1].lower() == 'on'
+                enable = parts[1].lower() == "on"
                 velocity = int(parts[2]) if enable else None
                 return Force_Velocity_Token(enable, velocity)
 
@@ -133,35 +164,35 @@ class Symphony_Parser:
             return None
 
         head = parts[0].lower()
-        mute = '!' in head
-        ignore = '_' in head
-        note_core = head.replace('!', '').replace('_', '')
+        mute = "!" in head
+        ignore = "_" in head
+        note_core = head.replace("!", "").replace("_", "")
 
         note_match = re.match(r"([a-g]#?)(\d)?", note_core)
         if not note_match:
             raise ValueError(
-                f"Invalid syntax: '{text}'. Notes must follow pitch format or Macros must be in [].")
+                f"Invalid syntax: '{text}'. Notes must follow pitch format or Macros must be in []."
+            )
 
         pitch_str = note_match.group(1).upper().replace("#", "S")
         pitch = Pitch[pitch_str]
 
         # Note parameter: octave.
-        octave = int(note_match.group(2)) if note_match.group(
-            2) else None
+        octave = int(note_match.group(2)) if note_match.group(2) else None
 
         # Note parameters (vX, dX, :target:).
         velocity = None
         duration = None
-        target_label = "default"
+        target_label = None
 
         for p in parts[1:]:
             p_lower = p.lower()
-            if p_lower.startswith('v'):
+            if p_lower.startswith("v"):
                 velocity = int(p_lower[1:])
-            elif p_lower.startswith('d'):
+            elif p_lower.startswith("d"):
                 duration = int(p_lower[1:])
-            elif p_lower.startswith(':') and p_lower.endswith(':'):
-                target_label = p.strip(':')
+            elif p_lower.startswith(":") and p_lower.endswith(":"):
+                target_label = p.strip(":")
 
         config = Base_Note_Token_Config(
             octave, duration, velocity, ignore, mute)

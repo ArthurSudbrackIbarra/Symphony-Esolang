@@ -1,6 +1,6 @@
 from engine.parser import Symphony_Parser
 from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
-from engine.midi_2 import Symphony_Midi_Converter
+from engine.midi import Symphony_Midi_Converter
 
 
 def main():
@@ -22,10 +22,7 @@ def main():
 
         stack = Symphony_Stack(
             Symphony_Stack_Print_Config(
-                tokens=False,
-                instructions=False,
-                stack=False
-            )
+                tokens=False, instructions=False, stack=False)
         )
 
         stack.run(score_matrix)
