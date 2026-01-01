@@ -18,11 +18,12 @@ def main():
         print("Parsed Score Matrix:")
         for row in score_matrix:
             print(row)
+        print("")
 
         stack = Symphony_Stack(
             Symphony_Stack_Print_Config(
                 tokens=False,
-                instructions=True,
+                instructions=False,
                 stack=False
             )
         )

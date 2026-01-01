@@ -145,6 +145,7 @@ class Symphony_Parser:
         pitch_str = note_match.group(1).upper().replace("#", "S")
         pitch = Pitch[pitch_str]
 
+        # Note parameter: octave.
         octave = int(note_match.group(2)) if note_match.group(
             2) else None
 

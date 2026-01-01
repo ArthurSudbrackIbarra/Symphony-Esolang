@@ -188,7 +188,8 @@ class Symphony_Stack:
             elif isinstance(token, Set_Default_Duration_Token):
                 self.default_duration = token.duration_ms
                 if p:
-                    print(f"Default Duration Set To: {token.duration_ms} ms")
+                    print(
+                        f"Default Duration Set To: {token.duration_ms} Milliseconds")
 
             elif isinstance(token, Set_Default_Velocity_Token):
                 self.default_velocity = token.velocity
@@ -196,33 +197,28 @@ class Symphony_Stack:
                     print(f"Default Velocity Set To: {token.velocity}")
 
             elif isinstance(token, Force_Octave_Token):
-                if token.enable:
-                    if p:
-                        self.forced_octave = token.octave
+                self.forced_octave = token.octave
+                if p:
+                    if token.enable:
                         print(f"Force Octave On: {token.octave}")
-                else:
-                    if p:
-                        self.forced_octave = None
+                    else:
                         print("Force Octave Off")
 
             elif isinstance(token, Force_Duration_Token):
-                if token.enable:
-                    if p:
-                        self.forced_duration = token.duration_ms
-                        print(f"Force Duration On: {token.duration_ms} ms")
-                else:
-                    if p:
-                        self.forced_duration = None
+                self.forced_duration = token.duration_ms
+                if p:
+                    if token.enable:
+                        print(
+                            f"Force Duration On: {token.duration_ms} Milliseconds")
+                    else:
                         print("Force Duration Off")
 
             elif isinstance(token, Force_Velocity_Token):
-                if token.enable:
-                    if p:
-                        self.forced_velocity = token.velocity
+                self.forced_velocity = token.velocity
+                if p:
+                    if token.enable:
                         print(f"Force Velocity On: {token.velocity}")
-                else:
-                    if p:
-                        self.forced_velocity = None
+                    else:
                         print("Force Velocity Off")
 
             elif isinstance(token, Base_Note_Token):
