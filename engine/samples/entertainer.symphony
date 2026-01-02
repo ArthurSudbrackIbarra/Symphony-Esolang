@@ -1,4 +1,5 @@
 [start]
+[force-velocity on 127]
 [set-bpm 2016]; _c#7 v80 d19; _c#6 v80 d4
 _d7 v80 d130; _d6 v80 d130; [wait-beat 4]
 _e7 v80 d153; _e6 v80 d153; [wait-beat 5]
