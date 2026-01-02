@@ -133,17 +133,31 @@ class Symphony_Parser:
         ignore = "_" in head
         note_core = head.replace("!", "").replace("_", "")
 
-        note_match = re.match(r"([a-g]#?)(\d)?", note_core)
+        # Group 1: The Note (a-g).
+        # Group 2: The Accidental (# or lowercase b).
+        # Group 3: The Octave (digit).
+        note_match = re.match(r"([a-g])([#b])?(\d)?", note_core)
+
         if not note_match:
-            raise ValueError(
-                f"Invalid syntax: '{text}'. Notes must follow pitch format or Macros must be in []."
-            )
+            raise ValueError(f"Invalid syntax: '{text}'")
 
-        pitch_str = note_match.group(1).upper().replace("#", "S")
+        note_letter = note_match.group(1).upper()
+        accidental = note_match.group(2)
+        octave = int(note_match.group(3)) if note_match.group(3) else None
+
+        print("DEBUG: note_letter =", note_letter)
+        print("DEBUG: accidental =", accidental)
+        print("DEBUG: octave =", octave)
+
+        # 2. Build the pitch string.
+        if accidental == "#":
+            pitch_str = f"{note_letter}S"
+        elif accidental == "b":
+            pitch_str = f"{note_letter}F"
+        else:
+            pitch_str = note_letter
+
         pitch = Pitch[pitch_str]
-
-        # Note parameter: octave.
-        octave = int(note_match.group(2)) if note_match.group(2) else None
 
         # Note parameters (vX, dX, :target:).
         velocity = None

@@ -42,13 +42,19 @@ def main():
         parser = Symphony_Parser()
 
         tokens = parser.parse_line(
-            "c4; _d5; e3 v20; !a8 d100; f#2 v10 d10; [force-velocity on 127]")
+            "c4; _d5; e3 v20; !a8 d100; f#2 v10 d10; [force-velocity on 127]; cb5 d50 v60; db2 v80")
         for token in tokens:
             print(token)
 
         print("")
         token = parser.parse_single_instruction("[set-bpm 145]")
         print(token)
+
+    elif option == "4":
+        # More tests...
+        midi_manager = Symphony_Midi_Manager()
+        def callback(instr): return print(f"Received instruction: {instr}")
+        midi_manager.listen(callback)
 
     else:
         print("Invalid option. Please enter 1 or 2.")
