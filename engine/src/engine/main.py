@@ -1,6 +1,6 @@
 from engine.parser import Symphony_Parser
 from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
-from engine.midi import Symphony_Midi_Converter
+from engine.midi import Symphony_Midi_Manager
 
 
 def main():
@@ -34,8 +34,21 @@ def main():
             "Enter the version: ").strip()
         midi_path = f"samples/midi/{midi_name}.mid"
         output_path = f"samples/{midi_name}-{version}.symphony"
-        midi_converter = Symphony_Midi_Converter(midi_path)
-        midi_converter.convert(output_path)
+        midi_manager = Symphony_Midi_Manager()
+        midi_manager.convert_file(midi_path, output_path)
+
+    elif option == "3":
+        # Tests...
+        parser = Symphony_Parser()
+
+        tokens = parser.parse_line(
+            "c4; _d5; e3 v20; !a8 d100; f#2 v10 d10; [force-velocity on 127]")
+        for token in tokens:
+            print(token)
+
+        print("")
+        token = parser.parse_single_instruction("[set-bpm 145]")
+        print(token)
 
     else:
         print("Invalid option. Please enter 1 or 2.")

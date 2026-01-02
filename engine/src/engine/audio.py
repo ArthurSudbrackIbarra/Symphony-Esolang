@@ -3,32 +3,8 @@ import threading
 import time
 import heapq
 from typing import List, Union, Tuple, Dict
-from engine.tokens import Base_Note_Token, Pitch
-
-
-PITCH_MAP = {
-    Pitch.CF: 11,
-    Pitch.C: 0,
-    Pitch.CS: 1,
-    Pitch.DF: 1,
-    Pitch.D: 2,
-    Pitch.DS: 3,
-    Pitch.EF: 3,
-    Pitch.E: 4,
-    Pitch.ES: 5,
-    Pitch.FF: 4,
-    Pitch.F: 5,
-    Pitch.FS: 6,
-    Pitch.GF: 6,
-    Pitch.G: 7,
-    Pitch.GS: 8,
-    Pitch.AF: 8,
-    Pitch.A: 9,
-    Pitch.AS: 10,
-    Pitch.BF: 10,
-    Pitch.B: 11,
-    Pitch.BS: 0,
-}
+from engine.constants import PITCH_MAP
+from engine.tokens import Base_Note_Token
 
 
 class Symphony_Audio:

@@ -1,5 +1,6 @@
 import re
 from typing import List, Union
+from engine.constants import NOTE_CLASSES
 from engine.tokens import (
     Start_Token,
     End_Token,
@@ -16,49 +17,10 @@ from engine.tokens import (
     Set_Instrument_Token,
     Pitch,
     Force_Duration_Token,
-    C_Note_Token,
-    D_Note_Token,
-    E_Note_Token,
-    F_Note_Token,
     Force_Velocity_Token,
-    G_Note_Token,
     A_Note_Token,
-    B_Note_Token,
-    C_Sharp_Note_Token,
     Force_Octave_Token,
-    D_Sharp_Note_Token,
-    F_Sharp_Note_Token,
-    G_Sharp_Note_Token,
-    A_Sharp_Note_Token,
 )
-
-
-NOTE_CLASSES = {
-    # Flats.
-    Pitch.CF: B_Note_Token,
-    Pitch.DF: C_Sharp_Note_Token,
-    Pitch.EF: D_Sharp_Note_Token,
-    Pitch.FF: E_Note_Token,
-    Pitch.GF: F_Sharp_Note_Token,
-    Pitch.AF: G_Sharp_Note_Token,
-    Pitch.BF: A_Sharp_Note_Token,
-    # Naturals.
-    Pitch.C: C_Note_Token,
-    Pitch.D: D_Note_Token,
-    Pitch.E: E_Note_Token,
-    Pitch.F: F_Note_Token,
-    Pitch.G: G_Note_Token,
-    Pitch.A: A_Note_Token,
-    Pitch.B: B_Note_Token,
-    # Sharps.
-    Pitch.CS: C_Sharp_Note_Token,
-    Pitch.DS: D_Sharp_Note_Token,
-    Pitch.ES: F_Note_Token,
-    Pitch.FS: F_Sharp_Note_Token,
-    Pitch.GS: G_Sharp_Note_Token,
-    Pitch.AS: A_Sharp_Note_Token,
-    Pitch.BS: C_Note_Token,
-}
 
 
 class Symphony_Parser:
@@ -68,50 +30,54 @@ class Symphony_Parser:
         pass
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
+        """Reads a file and parses it into a matrix of tokens line by line."""
         with open(file_path, "r") as f:
             lines = f.readlines()
 
         matrix = []
         for line in lines:
-            raw_strip = line.strip()
-            if raw_strip.startswith("//"):
-                # Skip full-line comments.
+            # Skip full-line comments as they don't count towards the matrix.
+            if line.strip().startswith("//"):
                 continue
 
-            clean_line = line.split("//")[0].strip()
-            if not clean_line:
-                # Empty lines translate to empty tokens.
-                # No instructions, but affects timing, since each row is one beat.
-                matrix.append([Empty_Token()])
-                continue
-
-            # Label line.
-            if clean_line.startswith(":") and clean_line.endswith(":"):
-                label_name = clean_line.strip(":")
-                matrix.append([Label_Token(label_name)])
-                continue
-
-            # This regex finds all [macro instructions] OR notes/segments separated by semicolons.
-            # It captures anything inside [] OR anything between start/semicolon/end.
-            segments = re.findall(r"\[[^\]]+\]|[^;]+", clean_line)
-
-            line_tokens = []
-            for segment in segments:
-                seg_strip = segment.strip()
-                if not seg_strip:
-                    continue
-                token = self._parse_single_instruction(seg_strip)
-                if token is not None:
-                    line_tokens.append(token)
-
-            if line_tokens:
-                matrix.append(line_tokens)
+            tokens = self.parse_line(line)
+            if tokens:
+                matrix.append(tokens)
 
         return matrix
 
-    def _parse_single_instruction(self, text: str) -> Union[Base_Token, None]:
+    def parse_line(self, line: str) -> List[Base_Token]:
+        """Parses a single line of text into a list of Base_Tokens."""
+        raw_strip = line.strip()
+
+        # Handle the logic of empty lines (timing beats).
+        clean_line = line.split("//")[0].strip()
+        if not clean_line:
+            # Empty lines translate to empty tokens.
+            # No instructions, but affects timing, since each row is one beat.
+            return [Empty_Token()]
+
+        # Label line.
+        if clean_line.startswith(":") and clean_line.endswith(":"):
+            label_name = clean_line.strip(":")
+            return [Label_Token(label_name)]
+
+        # This regex finds all [macro instructions] OR notes/segments separated by semicolons.
+        segments = re.findall(r"\[[^\]]+\]|[^;]+", clean_line)
+
+        line_tokens = []
+        for segment in segments:
+            token = self.parse_single_instruction(segment)
+            if token is not None:
+                line_tokens.append(token)
+
+        return line_tokens
+
+    def parse_single_instruction(self, text: str) -> Union[Base_Token, None]:
         """Parses a single block, distinguishing between [macros] and notes."""
         text = text.strip()
+        if not text:
+            return None
 
         # --- 1. Handle Macros (Surrounded By []) ---
         if text.startswith("[") and text.endswith("]"):

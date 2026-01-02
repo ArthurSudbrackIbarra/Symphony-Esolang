@@ -1,0 +1,73 @@
+from engine.tokens import (
+    Pitch,
+    C_Note_Token,
+    C_Sharp_Note_Token,
+    D_Note_Token,
+    D_Sharp_Note_Token,
+    E_Note_Token,
+    F_Note_Token,
+    F_Sharp_Note_Token,
+    G_Note_Token,
+    G_Sharp_Note_Token,
+    A_Note_Token,
+    A_Sharp_Note_Token,
+    B_Note_Token,
+)
+
+# Maps pitch enums to MIDI note numbers.
+PITCH_MAP = {
+    Pitch.CF: 11,
+    Pitch.C: 0,
+    Pitch.CS: 1,
+    Pitch.DF: 1,
+    Pitch.D: 2,
+    Pitch.DS: 3,
+    Pitch.EF: 3,
+    Pitch.E: 4,
+    Pitch.ES: 5,
+    Pitch.FF: 4,
+    Pitch.F: 5,
+    Pitch.FS: 6,
+    Pitch.GF: 6,
+    Pitch.G: 7,
+    Pitch.GS: 8,
+    Pitch.AF: 8,
+    Pitch.A: 9,
+    Pitch.AS: 10,
+    Pitch.BF: 10,
+    Pitch.B: 11,
+    Pitch.BS: 0,
+}
+
+# List of pitch names for reference.
+PITCH_NAMES = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
+
+# Maps pitch enums to their corresponding Note Token classes.
+NOTE_CLASSES = {
+    # Flats.
+    Pitch.CF: B_Note_Token,
+    Pitch.DF: C_Sharp_Note_Token,
+    Pitch.EF: D_Sharp_Note_Token,
+    Pitch.FF: E_Note_Token,
+    Pitch.GF: F_Sharp_Note_Token,
+    Pitch.AF: G_Sharp_Note_Token,
+    Pitch.BF: A_Sharp_Note_Token,
+
+    # Naturals.
+    Pitch.C: C_Note_Token,
+    Pitch.D: D_Note_Token,
+    Pitch.E: E_Note_Token,
+    Pitch.F: F_Note_Token,
+    Pitch.G: G_Note_Token,
+    Pitch.A: A_Note_Token,
+    Pitch.B: B_Note_Token,
+
+    # Sharps.
+    Pitch.CS: C_Sharp_Note_Token,
+    Pitch.DS: D_Sharp_Note_Token,
+    Pitch.ES: F_Note_Token,
+    Pitch.FS: F_Sharp_Note_Token,
+    Pitch.GS: G_Sharp_Note_Token,
+    Pitch.AS: A_Sharp_Note_Token,
+    Pitch.BS: C_Note_Token,
+}
