@@ -360,7 +360,7 @@ class Symphony_Stack:
                 self.push(val)
                 if p:
                     print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+                        f"Note C ({display_v}, {display_d}): pushed {val} to stack")
 
             elif v_type == 1:
                 # Staccato: Push zero point one.
@@ -369,7 +369,7 @@ class Symphony_Stack:
                 self.push(val)
                 if p:
                     print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+                        f"Note C ({display_v}, {display_d}): pushed {val} to stack")
 
             elif v_type == 2:
                 # Staccato: Push ten.
@@ -378,7 +378,7 @@ class Symphony_Stack:
                 self.push(val)
                 if p:
                     print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+                        f"Note C ({display_v}, {display_d}): pushed {val} to stack")
 
             elif v_type == 3:
                 # Staccato: Push one.
@@ -387,7 +387,7 @@ class Symphony_Stack:
                 self.push(val)
                 if p:
                     print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+                        f"Note C ({display_v}, {display_d}): pushed {val} to stack")
 
             elif v_type == 4:
                 # Staccato: Push the value of PI.
@@ -396,7 +396,7 @@ class Symphony_Stack:
                 self.push(val)
                 if p:
                     print(
-                        f"Note C ({display_v}, {display_d}): Pushed {val} to stack")
+                        f"Note C ({display_v}, {display_d}): pushed {val} to stack")
 
         # --- NOTE D: THE ARTISAN (Basic Arithmetic) ---
         # Note D performs mathematical operations between two numbers.
@@ -537,19 +537,16 @@ class Symphony_Stack:
 
         # --- NOTE F: THE VOICE (Input/Output) ---
         # Note F handles input and output operations (I/O).
-        elif isinstance(token, F_Note_Token) or isinstance(token, F_Sharp_Note_Token):
+        elif isinstance(token, (F_Note_Token, F_Sharp_Note_Token)):
             if v_type == 0:
                 # Staccato: Read single digit (0-9).
                 # Tenuto: Read single ASCII character.
                 if not is_long:
-                    print("\n[Input Digit 0-9]: ", end="", flush=True)
-                    inp = sys.stdin.read(1)
-                    val = float(inp)
+                    inp = input("\n[Input Digit 0-9]: ").strip()
+                    val = float(inp[0]) if inp else 0.0
                 else:
-                    print("\n[Input ASCII Char]: ", end="", flush=True)
-                    char = sys.stdin.read(1)
-                    val = float(ord(char)) if char else 0.0
-
+                    inp = input("\n[Input ASCII Char]: ")
+                    val = float(ord(inp[0])) if inp else 0.0
                 self.push(val)
                 if p:
                     print(f"Note F ({display_v}, {display_d}): captured {val}")
@@ -558,8 +555,11 @@ class Symphony_Stack:
                 # Staccato: Read a full floating point number.
                 # Tenuto: Print top value as Fixed-Point (2 decimal places).
                 if not is_long:
-                    print("\n[Input Number]: ", end="", flush=True)
-                    val = float(sys.stdin.readline().strip())
+                    inp = input("\n[Input Number]: ").strip()
+                    try:
+                        val = float(inp)
+                    except ValueError:
+                        val = 0.0
                     self.push(val)
                     msg = f"captured {val}"
                 else:
@@ -568,7 +568,7 @@ class Symphony_Stack:
                     print(output, end=" ", flush=True)
                     msg = f"outputted {output}"
                 if p:
-                    print(f"Note F ({display_v}, {display_d}): {msg}")
+                    print(f"\nNote F ({display_v}, {display_d}): {msg}")
 
             elif v_type == 2:
                 # Staccato: Print a Space (" ").
@@ -578,21 +578,25 @@ class Symphony_Stack:
                 if p:
                     label = "space" if not is_long else "newline"
                     print(
-                        f"Note F ({display_v}, {display_d}): outputted {label}")
+                        f"\nNote F ({display_v}, {display_d}): outputted {label}")
 
             elif v_type == 3:
-                # Staccato: Print as ASCII character (The most common for strings).
-                # Tenuto: Print as raw number (The most common for results).
+                # Staccato: Print as ASCII character.
+                # Tenuto: Print as raw number.
                 val = self.pop()
                 if not is_long:
-                    output = chr(int(val))
+                    try:
+                        output = chr(int(val))
+                    except (ValueError, OverflowError):
+                        output = "?"
                     print(output, end="", flush=True)
                 else:
                     output = str(val)
                     print(output, end=" ", flush=True)
                 if p:
+                    # Added a space before 'outputted' for cleaner debug logs
                     print(
-                        f"\nNote F ({display_v}, {display_d}): outputting {output}")
+                        f"\nNote F ({display_v}, {display_d}): outputted {output}")
 
             elif v_type == 4:
                 # Staccato: Print as Hexadecimal.
@@ -602,7 +606,7 @@ class Symphony_Stack:
                 print(output, end=" ", flush=True)
                 if p:
                     print(
-                        f"\nNote F ({display_v}, {display_d}): outputting {output}")
+                        f"\nNote F ({display_v}, {display_d}): outputted {output}")
 
         # --- NOTE G: THE CONDUCTOR (Stack Management) ---
         # Note G manipulates the order and size of the stack.

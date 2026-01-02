@@ -37,7 +37,7 @@ c5 v105 d500 // Full Specification: Note C, Octave 5, Velocity 105, Duration 500
 **Default Parameters:**
 If parameters are not explicitly defined, Symphony assumes the following:
 
-- **Default Velocity:** `110` (Mezzo-Forte / Level 4).
+- **Default Velocity:** `120` (Mezzo-Forte / Level 4).
 - **Default Duration:** `500ms` (Staccato).
 
 ## 🎵 Performance Parameters
