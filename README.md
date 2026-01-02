@@ -132,7 +132,7 @@ With **7 notes**, **5 velocity levels**, and **2 duration types**, the language 
 
 In Symphony, the **Pitch** (C-B) determines the category, while **Velocity** and **Duration** determine the specific operation.
 
-### Note C: The Foundation (Constants)
+### Note C/C#: The Foundation (Constants)
 
 Used to push primitive numbers onto the stack.
 
@@ -144,7 +144,7 @@ Used to push primitive numbers onto the stack.
 | **mf**   | **Push 1.0**      | **Push 0.0**         |
 | ff       | Push PI (3.14159) | Push Euler (2.71828) |
 
-### Note D: The Artisan (Arithmetic)
+### Note D/D#: The Artisan (Arithmetic)
 
 Performs math between the top two elements (let **a** be the second element and **b** be the top element).
 
@@ -168,7 +168,7 @@ Transforms single values or performs integer bitwise operations.
 | **mf**   | **Absolute Value** | **Negate Sign (val \* -1)** |
 | ff       | Square Root        | Natural Log (ln)            |
 
-### Note F: The Voice (I/O)
+### Note F/F#: The Voice (I/O)
 
 Handles all input and output operations.
 
@@ -180,7 +180,7 @@ Handles all input and output operations.
 | **mf**   | **Print as ASCII Char** | **Print as Raw Number**        |
 | ff       | Print as Hexadecimal    | Print as Binary                |
 
-### Note G: The Conductor (Stack Management)
+### Note G/G#: The Conductor (Stack Management)
 
 Manipulates the order and state of the data stack.
 
@@ -192,7 +192,7 @@ Manipulates the order and state of the data stack.
 | **mf**   | **Duplicate Top Element**     | **Drop Top Element**     |
 | ff       | Tuck (Copy Top Below 2nd)     | Roll (Bottom to Top)     |
 
-### Note A: The Navigator (Control Flow)
+### Note A/A#: The Navigator (Control Flow)
 
 Handles conditional jumps to labels. Let **a** be the second element and **b** be the top element.
 
@@ -297,10 +297,10 @@ uv sync
 
 ### 3. Executing a Performance
 
-To run the engine and execute a `.symphony` file, use the `uv run` command. You should point it to the main entry script:
+To run the engine, use the `uv run` command. You should point it to the main entry script:
 
 ```bash
-uv run .\src\engine\main.py
+uv run ./src/engine/main.py
 ```
 
 You'll have access to multiple options, including running a specific Symphony file, converting MIDI files to Symphony format, and additional features.
