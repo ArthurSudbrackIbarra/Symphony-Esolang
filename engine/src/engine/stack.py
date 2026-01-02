@@ -123,6 +123,13 @@ class Symphony_Stack:
 
     def run(self, matrix: List[List[Base_Token]]) -> None:
         """Executes the Symphony score matrix."""
+        # Check for [start] token.
+        if not any(
+            any(isinstance(token, Start_Token) for token in row) for row in matrix
+        ):
+            raise ValueError(
+                "Symphony Error: No [start] instruction found in the score.")
+
         # 1. Map labels.
         for row_idx, row in enumerate(matrix):
             for token in row:
@@ -144,15 +151,18 @@ class Symphony_Stack:
                 # Execute logic and get any extra wait beats from macros.
                 extra_wait, extra_beats = self.execute_line(row)
 
-                # Calculate timing.
-                # Every line counts as 1 beat, plus whatever [wait] or [wait-beat] added.
-                total_line_beats = 1.0 + extra_beats
-                expected_elapsed_seconds += extra_wait + total_line_beats * (
-                    60.0 / self.bpm
-                )
+                # Only count time if performance has started.
+                # Performance starts after [start] (Start_Token) is encountered.
+                if self.has_started:
+                    # Calculate timing.
+                    # Every line counts as 1 beat, plus whatever [wait] or [wait-beat] added.
+                    total_line_beats = 1.0 + extra_beats
+                    expected_elapsed_seconds += extra_wait + total_line_beats * (
+                        60.0 / self.bpm
+                    )
 
-                # Precise sync.
-                self._precise_wait(start_time, expected_elapsed_seconds)
+                    # Precise sync.
+                    self._precise_wait(start_time, expected_elapsed_seconds)
 
                 self.instruction_pointer += 1
         except KeyboardInterrupt:
@@ -163,9 +173,9 @@ class Symphony_Stack:
     def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
         """Processes a full line of tokens then waits for the beat."""
 
-        # Do not play audio until Start_Token is encountered.
+        # Do not play audio if performance has not started.
         if self.has_started:
-            # A. Trigger all audio in the row simultaneously.
+            # Trigger all audio in the row simultaneously.
             notes_to_play = [
                 t for t in row if isinstance(t, Base_Note_Token) and not t.mute
             ]
@@ -204,7 +214,7 @@ class Symphony_Stack:
         extra_wait = 0.0
         extra_beats = 0.0
 
-        # B. Process all instructions in the row sequentially (no delay between them).
+        # Process all instructions in the row sequentially (no delay between them).
         for token in row:
             if self.print_config.tokens:
                 print(f"Processing Token: {token}")
@@ -293,7 +303,7 @@ class Symphony_Stack:
                 if not token.ignore_instruction:
                     self._process_note_instruction(token)
 
-        # C. Return any extra wait info.
+        # Return any extra wait info.
         return extra_wait, extra_beats
 
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
