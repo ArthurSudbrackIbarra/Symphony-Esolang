@@ -64,14 +64,14 @@ class Symphony_Audio:
 
                 note_num = (octave + 1) * 12 + PITCH_MAP[token.pitch]
 
-                # Send note_on.
+                # Send note on.
                 self.player.note_on(note_num, velocity)
 
                 # Increment active count for this note number.
                 self._active_notes[note_num] = self._active_notes.get(
                     note_num, 0) + 1
 
-                # Schedule note_off.
+                # Schedule note off.
                 stop_at = now + (duration_ms / 1000.0)
                 heapq.heappush(self._off_queue, (stop_at, note_num))
 

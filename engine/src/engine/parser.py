@@ -145,10 +145,6 @@ class Symphony_Parser:
         accidental = note_match.group(2)
         octave = int(note_match.group(3)) if note_match.group(3) else None
 
-        print("DEBUG: note_letter =", note_letter)
-        print("DEBUG: accidental =", accidental)
-        print("DEBUG: octave =", octave)
-
         # 2. Build the pitch string.
         if accidental == "#":
             pitch_str = f"{note_letter}S"

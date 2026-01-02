@@ -45,21 +45,29 @@ class Symphony_Stack_Print_Config:
         self.stack = stack
 
 
+DEFAULT_PRINT_CONFIG = Symphony_Stack_Print_Config()
+DEFAULT_BPM = 120
+DEFAULT_NOTE_OCTAVE = 3
+DEFAULT_NOTE_DURATION_MS = 500
+DEFAULT_NOTE_VELOCITY = 120
+
+
 class Symphony_Stack:
     """Implements the stack-based execution engine for Symphony."""
 
     def __init__(
-        self, print_config: Symphony_Stack_Print_Config = Symphony_Stack_Print_Config()
+        self, print_config: Symphony_Stack_Print_Config = DEFAULT_PRINT_CONFIG
     ):
         self._data_stack: List[float] = []
         self.instruction_pointer: int = 0
         self.labels: Dict[str, int] = {}
         self.audio_player = Symphony_Audio()
         self.print_config = print_config
-        self.bpm = 120
-        self.default_octave = 3
-        self.default_duration = 500
-        self.default_velocity = 120
+        self.has_started = False
+        self.bpm = DEFAULT_BPM
+        self.default_octave = DEFAULT_NOTE_OCTAVE
+        self.default_duration = DEFAULT_NOTE_DURATION_MS
+        self.default_velocity = DEFAULT_NOTE_VELOCITY
         self.forced_octave = None
         self.forced_duration = None
         self.forced_velocity = None
@@ -99,7 +107,22 @@ class Symphony_Stack:
             # This consumes CPU but hits the microsecond mark perfectly.
             pass
 
+    def reset(self):
+        """Resets the stack and execution state."""
+        self._data_stack.clear()
+        self.instruction_pointer = 0
+        self.labels.clear()
+        self.has_started = False
+        self.bpm = DEFAULT_BPM
+        self.default_octave = DEFAULT_NOTE_OCTAVE
+        self.default_duration = DEFAULT_NOTE_DURATION_MS
+        self.default_velocity = DEFAULT_NOTE_VELOCITY
+        self.forced_octave = None
+        self.forced_duration = None
+        self.forced_velocity = None
+
     def run(self, matrix: List[List[Base_Token]]) -> None:
+        """Executes the Symphony score matrix."""
         # 1. Map labels.
         for row_idx, row in enumerate(matrix):
             for token in row:
@@ -140,40 +163,42 @@ class Symphony_Stack:
     def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
         """Processes a full line of tokens then waits for the beat."""
 
-        # A. Trigger all audio in the row simultaneously.
-        notes_to_play = [
-            t for t in row if isinstance(t, Base_Note_Token) and not t.mute
-        ]
+        # Do not play audio until Start_Token is encountered.
+        if self.has_started:
+            # A. Trigger all audio in the row simultaneously.
+            notes_to_play = [
+                t for t in row if isinstance(t, Base_Note_Token) and not t.mute
+            ]
 
-        # Update note parameters based on forced/default settings.
-        for note in notes_to_play:
-            if self.forced_octave is not None:
-                note.octave = self.forced_octave
-            else:
-                note.octave = (
-                    note.octave if note.octave is not None else self.default_octave
-                )
+            # Update note parameters based on forced/default settings.
+            for note in notes_to_play:
+                if self.forced_octave is not None:
+                    note.octave = self.forced_octave
+                else:
+                    note.octave = (
+                        note.octave if note.octave is not None else self.default_octave
+                    )
 
-            if self.forced_duration is not None:
-                note.duration_ms = self.forced_duration
-            else:
-                note.duration_ms = (
-                    note.duration_ms
-                    if note.duration_ms is not None
-                    else self.default_duration
-                )
+                if self.forced_duration is not None:
+                    note.duration_ms = self.forced_duration
+                else:
+                    note.duration_ms = (
+                        note.duration_ms
+                        if note.duration_ms is not None
+                        else self.default_duration
+                    )
 
-            if self.forced_velocity is not None:
-                note.velocity = self.forced_velocity
-            else:
-                note.velocity = (
-                    note.velocity
-                    if note.velocity is not None
-                    else self.default_velocity
-                )
+                if self.forced_velocity is not None:
+                    note.velocity = self.forced_velocity
+                else:
+                    note.velocity = (
+                        note.velocity
+                        if note.velocity is not None
+                        else self.default_velocity
+                    )
 
-        if notes_to_play:
-            self.audio_player.play(notes_to_play)
+            if notes_to_play:
+                self.audio_player.play(notes_to_play)
 
         p = self.print_config.instructions
         extra_wait = 0.0
@@ -184,12 +209,19 @@ class Symphony_Stack:
             if self.print_config.tokens:
                 print(f"Processing Token: {token}")
 
-            # Handle instructions.
-            if isinstance(token, Start_Token):
-                if p:
-                    print("--- Performance Started ---")
+            # Check for Start_Token first.
+            if not self.has_started:
+                if isinstance(token, Start_Token):
+                    self.has_started = True
+                    if p:
+                        print("--- Performance Started ---")
 
-            elif isinstance(token, End_Token):
+                # Ignore all other tokens until Start_Token is found.
+                continue
+
+            # Handle other instructions.
+            if isinstance(token, End_Token):
+                self.has_started = False
                 self.instruction_pointer = 999999
                 if p:
                     print("--- Performance Ended ---")

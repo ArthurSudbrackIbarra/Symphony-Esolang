@@ -18,7 +18,9 @@ class Symphony_Midi_Manager:
 
     # --- Common Utility Methods ---
 
-    def _format_note_string(self, note_num: int, velocity: int, duration_ms: int) -> str:
+    def _format_note_string(
+        self, note_num: int, velocity: int, duration_ms: int
+    ) -> str:
         """Standardizes the symphony note string format used by both modes."""
         pitch = PITCH_NAMES[note_num % 12]
         octave = (note_num // 12) - 1
@@ -51,22 +53,30 @@ class Symphony_Midi_Manager:
 
                 if msg.type == "note_on" and msg.velocity > 0:
                     active_notes[(msg.note, msg.channel)] = (
-                        abs_tick, msg.velocity, current_orig_bpm)
+                        abs_tick,
+                        msg.velocity,
+                        current_orig_bpm,
+                    )
 
-                elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
+                elif msg.type == "note_off" or (
+                    msg.type == "note_on" and msg.velocity == 0
+                ):
                     key = (msg.note, msg.channel)
                     if key in active_notes:
                         start_tick, velocity, start_bpm = active_notes.pop(key)
                         duration_ticks = abs_tick - start_tick
-                        duration_ms = (duration_ticks * 60000) / \
-                            (start_bpm * ticks_per_beat)
+                        duration_ms = (duration_ticks * 60000) / (
+                            start_bpm * ticks_per_beat
+                        )
 
-                        final_notes.append({
-                            "start_tick": start_tick,
-                            "note": msg.note,
-                            "velocity": velocity,
-                            "duration": duration_ms,
-                        })
+                        final_notes.append(
+                            {
+                                "start_tick": start_tick,
+                                "note": msg.note,
+                                "velocity": velocity,
+                                "duration": duration_ms,
+                            }
+                        )
 
         # Pass 2: Map to the symphony line matrix.
         beat_map = {}
@@ -113,11 +123,15 @@ class Symphony_Midi_Manager:
 
     # --- Method 2: Live MIDI Input ---
 
-    def listen(self, callback: Callable[[str], None], device_id: Union[int, None] = None):
+    def listen(
+        self, callback: Callable[[str], None], device_id: Union[int, None] = None
+    ):
         """Polls the MIDI device and triggers the callback with Symphony instructions."""
         pygame.midi.init()
 
-        device_id = device_id if device_id is not None else pygame.midi.get_default_input_id()
+        device_id = (
+            device_id if device_id is not None else pygame.midi.get_default_input_id()
+        )
         if device_id == -1:
             raise IOError("No MIDI input devices found.")
 
@@ -141,7 +155,8 @@ class Symphony_Midi_Manager:
                         if status == 144 and velocity > 0:
                             delta = current_time - self.last_event_time
                             beats_to_wait = round(
-                                delta * (self.bpm / 60) * self.resolution)
+                                delta * (self.bpm / 60) * self.resolution
+                            )
 
                             if beats_to_wait > 0:
                                 callback(f"[wait-beat {beats_to_wait}]")
@@ -158,7 +173,8 @@ class Symphony_Midi_Manager:
                                     current_time - start_time) * 1000
 
                                 instruction = self._format_note_string(
-                                    note, on_velocity, duration_ms)
+                                    note, on_velocity, duration_ms
+                                )
                                 callback(instruction)
 
                 # Small sleep to prevent CPU overload.
