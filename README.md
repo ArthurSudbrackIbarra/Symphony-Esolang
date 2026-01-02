@@ -2,11 +2,11 @@
 
 **Where Code is Performance.**
 
-Symphony is a stack-based esoteric programming language where the source code is a musical score. Instead of writing logic that executes instantly, you write a performance. As the audio plays, each note triggers its mapped instruction, meaning your programming logic flows at the exact same pace as the music.
+Symphony is an interpreted stack-based esoteric programming language where the source code is a musical score. Instead of writing logic that executes instantly, you write a performance. As the audio plays, each note triggers its mapped instruction, meaning your programming logic flows at the exact same pace as the music.
 
 <p align="center">
   <!-- Add your app screenshot or logo here -->
-  <img src="readme/symphony-logo.png" alt="Scripts Creator Showcase" width="100%" />
+  <img src="readme/symphony-logo.png" alt="Scripts Creator Showcase" width="70%" />
 </p>
 
 ## 🎹 The Symphony "Score"
@@ -19,6 +19,7 @@ Each line represents a musical event. You can control how a note is treated usin
 
 ```text
 // This is a .symphony file!
+
 [start]      // Macro: The execution start point.
 
 a            // Plays Note A (default octave, velocity, and duration).
@@ -78,12 +79,12 @@ b  // Beat 2: Play B.
 c  // Beat 4: Play C.
 ```
 
-### Chords (Simultaneous Execution)
+### Chords & Multi-Layering (Simultaneous Execution)
 
-To play multiple notes at the same time and execute their instructions simultaneously, use the **semicolon (`;`)**. This allows you to build musical chords that perform complex stack operations in a single beat.
+To play multiple notes at the same time and execute their instructions simultaneously, use the **semicolon (`;`)**. This is the key to building complex logic and rich musical textures in a single beat.
 
 ```text
-c; e v120; g;             // A C-Major chord (3 notes played and 3 instructions executed).
+c; e; g;                  // A C-Major chord (3 notes played and 3 instructions executed).
 
 [set-bpm 140]; e5; g5; b5 // Set tempo and play a chord on the same beat.
 ```
@@ -103,7 +104,7 @@ c; e; g;    // Some musical logic...
 
 ### Jumping (The Navigator)
 
-To move the execution pointer to a label, use **Note A**. As seen in the instruction set, Note A provides various conditions for jumping (Jump if Zero, Jump if Positive, etc.).
+To move the execution pointer to a label, use **Note A**. As seen in the [instruction set](#-the-instruction-set), Note A provides various conditions for jumping (Jump if Zero, Jump if Positive, etc.).
 
 To perform an **Unconditional Jump**, use Note A with **Mezzo-Forte (mf)** velocity and **Staccato** duration (default settings).
 
@@ -229,8 +230,6 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 
 Understood! I've updated the syntax for the "Force" macros to follow the `on <val>` or `off` pattern. This makes the macros much more readable as toggle switches.
 
----
-
 ### Instrument & Pitch Settings
 
 - **`[set-instrument <id>]`**: Changes the MIDI instrument (General MIDI ID).
@@ -260,3 +259,48 @@ c; e; g;                // These will all play and execute at velocity 115.
 a; b; c;
 [force-duration off]
 ```
+
+This section provides clear instructions for setting up the environment and performing a Symphony score.
+
+## 🚀 Running Your Symphony
+
+Since Symphony is an interpreted language, you need to set up the engine environment before you can "perform" your code. The engine is built with **Python 3.13** and uses **uv** for high-performance dependency management.
+
+### 1. Prerequisites
+
+Ensure you have the following installed:
+
+- **Python 3.13** (or later).
+- **uv** (A fast Python package installer and resolver).
+
+If you don't have `uv` yet, you can install it via pip:
+
+```bash
+pip install uv
+```
+
+> For more details on uv, visit the [official documentation](https://docs.astral.sh/uv/).
+
+### 2. Environment Setup
+
+Navigate to the engine directory. Note that the structure contains a nested engine folder; ensure you are in the **root** engine directory:
+
+```bash
+cd ./engine
+```
+
+Once inside, synchronize the environment and install all necessary dependencies using:
+
+```bash
+uv sync
+```
+
+### 3. Executing a Performance
+
+To run the engine and execute a `.symphony` file, use the `uv run` command. You should point it to the main entry script:
+
+```bash
+uv run .\src\engine\main.py
+```
+
+You'll have access to multiple options, including running a specific Symphony file, converting MIDI files to Symphony format, and additional features.

@@ -37,10 +37,6 @@ class Symphony_Parser:
 
         matrix = []
         for line in lines:
-            # Skip full-line comments as they don't count towards the matrix.
-            if line.strip().startswith("//"):
-                continue
-
             tokens = self.parse_line(line)
             if tokens:
                 matrix.append(tokens)
