@@ -9,11 +9,16 @@ from engine.tokens import (
     Label_Token,
     Base_Note_Token,
     C_Note_Token,
+    C_Sharp_Note_Token,
     D_Note_Token,
+    D_Sharp_Note_Token,
     E_Note_Token,
     F_Note_Token,
+    F_Sharp_Note_Token,
     G_Note_Token,
+    G_Sharp_Note_Token,
     A_Note_Token,
+    A_Sharp_Note_Token,
     B_Note_Token,
     Force_Duration_Token,
     Force_Octave_Token,
@@ -128,7 +133,8 @@ class Symphony_Stack:
             any(isinstance(token, Start_Token) for token in row) for row in matrix
         ):
             raise ValueError(
-                "Symphony Error: No [start] instruction found in the score.")
+                "Symphony Error: No [start] instruction found in the score."
+            )
 
         # 1. Map labels.
         for row_idx, row in enumerate(matrix):
@@ -232,7 +238,8 @@ class Symphony_Stack:
             # Handle other instructions.
             if isinstance(token, End_Token):
                 self.has_started = False
-                self.instruction_pointer = 999999
+                # Force end of performance.
+                self.instruction_pointer = sys.maxsize
                 if p:
                     print("--- Performance Ended ---")
 
@@ -345,7 +352,7 @@ class Symphony_Stack:
 
         # --- NOTE C: THE FOUNDATION (Constants) ---
         # Note C pushes primitive numbers to the stack.
-        if isinstance(token, C_Note_Token):
+        if isinstance(token, C_Note_Token) or isinstance(token, C_Sharp_Note_Token):
             if v_type == 0:
                 # Staccato: Push negative one.
                 # Tenuto: Push negative zero point one.
@@ -393,7 +400,7 @@ class Symphony_Stack:
 
         # --- NOTE D: THE ARTISAN (Basic Arithmetic) ---
         # Note D performs mathematical operations between two numbers.
-        elif isinstance(token, D_Note_Token):
+        elif isinstance(token, D_Note_Token) or isinstance(token, D_Sharp_Note_Token):
             if v_type == 0:
                 # Staccato: Increment top value by 1.
                 # Tenuto: Decrement top value by 1.
@@ -530,7 +537,7 @@ class Symphony_Stack:
 
         # --- NOTE F: THE VOICE (Input/Output) ---
         # Note F handles input and output operations (I/O).
-        elif isinstance(token, F_Note_Token):
+        elif isinstance(token, F_Note_Token) or isinstance(token, F_Sharp_Note_Token):
             if v_type == 0:
                 # Staccato: Read single digit (0-9).
                 # Tenuto: Read single ASCII character.
@@ -599,7 +606,7 @@ class Symphony_Stack:
 
         # --- NOTE G: THE CONDUCTOR (Stack Management) ---
         # Note G manipulates the order and size of the stack.
-        elif isinstance(token, G_Note_Token):
+        elif isinstance(token, G_Note_Token) or isinstance(token, G_Sharp_Note_Token):
             if v_type == 0:
                 # Staccato: Clear the entire stack.
                 # Tenuto: Drop the top two elements.
@@ -678,7 +685,7 @@ class Symphony_Stack:
 
         # --- NOTE A: THE NAVIGATOR (Control Flow) ---
         # Note A jumps to labels or halts the performance.
-        elif isinstance(token, A_Note_Token):
+        elif isinstance(token, A_Note_Token) or isinstance(token, A_Sharp_Note_Token):
             target = token.target_label
             should_jump = False
             jump_type = ""

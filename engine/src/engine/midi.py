@@ -19,12 +19,13 @@ class Symphony_Midi_Manager:
     # --- Common Utility Methods ---
 
     def _format_note_string(
-        self, note_num: int, velocity: int, duration_ms: int
+        self, note_num: int, velocity: int, duration_ms: int, ignore_instructions=True
     ) -> str:
         """Standardizes the symphony note string format used by both modes."""
         pitch = PITCH_NAMES[note_num % 12]
         octave = (note_num // 12) - 1
-        return f"_{pitch}{octave} v{velocity} d{max(round(duration_ms), 1)}"
+        prefix = "_" if ignore_instructions else ""
+        return f"{prefix}{pitch}{octave} v{velocity} d{max(round(duration_ms), 1)}"
 
     # --- Method 1: MIDI File Conversion (Logic Preserved) ---
 

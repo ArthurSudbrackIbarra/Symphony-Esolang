@@ -19,6 +19,7 @@ from engine.tokens import (
     Force_Duration_Token,
     Force_Velocity_Token,
     A_Note_Token,
+    A_Sharp_Note_Token,
     Force_Octave_Token,
 )
 
@@ -48,8 +49,6 @@ class Symphony_Parser:
 
     def parse_line(self, line: str) -> List[Base_Token]:
         """Parses a single line of text into a list of Base_Tokens."""
-        raw_strip = line.strip()
-
         # Handle the logic of empty lines (timing beats).
         clean_line = line.split("//")[0].strip()
         if not clean_line:
@@ -172,9 +171,11 @@ class Symphony_Parser:
         config = Base_Note_Token_Config(
             octave, duration, velocity, ignore, mute)
 
-        # Special case for A note to handle target label.
-        # (A is the jump instruction).
+        # Special case for A or A# notes to handle target label.
+        # (They are the only notes that can be used as jump instructions).
         if pitch == Pitch.A:
             return A_Note_Token(config, target_label)
+        if pitch == Pitch.AS:
+            return A_Sharp_Note_Token(config, target_label)
 
         return NOTE_CLASSES[pitch](config)

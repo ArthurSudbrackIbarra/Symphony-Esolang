@@ -96,42 +96,42 @@ class C_Note_Token(Base_Note_Token):
 
 
 class C_Sharp_Note_Token(Base_Note_Token):
-    """No Instruction Yet."""
+    """Push Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.CS, config)
 
 
 class D_Note_Token(Base_Note_Token):
-    """Increment/Add/Multiply Instruction."""
+    """Arithmetic Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.D, config)
 
 
 class D_Sharp_Note_Token(Base_Note_Token):
-    """No Instruction Yet."""
+    """Arithmetic Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.DS, config)
 
 
 class E_Note_Token(Base_Note_Token):
-    """Decrement/Subtract/Divide Instruction."""
+    """Transform Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.E, config)
 
 
 class F_Note_Token(Base_Note_Token):
-    """Output Instruction."""
+    """Input/Output Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.F, config)
 
 
 class F_Sharp_Note_Token(Base_Note_Token):
-    """No Instruction Yet."""
+    """Input/Output Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.FS, config)
@@ -145,7 +145,7 @@ class G_Note_Token(Base_Note_Token):
 
 
 class G_Sharp_Note_Token(Base_Note_Token):
-    """No Instruction Yet."""
+    """Manipulate Stack Instruction."""
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.GS, config)
@@ -163,10 +163,14 @@ class A_Note_Token(Base_Note_Token):
 
 
 class A_Sharp_Note_Token(Base_Note_Token):
-    """No Instruction Yet."""
+    """Jump Instruction."""
 
-    def __init__(self, config: Base_Note_Token_Config):
+    def __init__(self, config: Base_Note_Token_Config, target_label: Union[str, None]):
         super().__init__(Pitch.AS, config)
+        self.target_label = target_label
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"
 
 
 class B_Note_Token(Base_Note_Token):
@@ -174,6 +178,14 @@ class B_Note_Token(Base_Note_Token):
 
     def __init__(self, config: Base_Note_Token_Config):
         super().__init__(Pitch.B, config)
+
+
+# Empty Token.
+class Empty_Token(Base_Token):
+    """Empty Instruction, Does Nothing."""
+
+    def __init__(self):
+        super().__init__(is_macro=False)
 
 
 # === Non-Note Tokens (Macros) ===
@@ -240,13 +252,6 @@ class Set_Instrument_Token(Base_Token):
 
     def __repr__(self):
         return f"{self.__class__.__name__}(InstrumentID={self.instrument_id})"
-
-
-class Empty_Token(Base_Token):
-    """Empty Instruction, Does Nothing."""
-
-    def __init__(self):
-        super().__init__(is_macro=False)
 
 
 class Wait_Token(Base_Token):
