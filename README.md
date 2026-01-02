@@ -228,8 +228,6 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[wait-beat <count>]`**: Pauses the performance for a specific number of beats (relative to the current BPM).
 - **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., `[set-bpm 120]`).
 
-Understood! I've updated the syntax for the "Force" macros to follow the `on <val>` or `off` pattern. This makes the macros much more readable as toggle switches.
-
 ### Instrument & Pitch Settings
 
 - **`[set-instrument <id>]`**: Changes the MIDI instrument (General MIDI ID).

@@ -1,0 +1,38 @@
+{
+  "name": "symphony-esolang",
+  "displayName": "Symphony Esolang",
+  "description": "Syntax highlighting for the Symphony musical programming language.",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "symphony",
+        "aliases": [
+          "Symphony",
+          "symphony"
+        ],
+        "extensions": [
+          ".symphony"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/symphony.png",
+          "dark": "./icons/symphony.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "symphony",
+        "scopeName": "source.symphony",
+        "path": "./syntaxes/symphony.tmLanguage.json"
+      }
+    ]
+  }
+}
