@@ -1,0 +1,91 @@
+// Classic 'Hello, World!' program in Symphony.
+// ASCII values for 'Hello, World!' are:
+// H: 72
+// e: 101
+// l: 108
+// l: 108
+// o: 111
+// ,: 44
+//  : 32
+// W: 87
+// o: 111
+// r: 114
+// l: 108
+// d: 100
+// !: 33
+
+[start]
+[set-bpm 260]
+c v90
+c v90
+c v90
+c v90
+c v90
+c v90
+c v90
+c
+c
+d
+d
+d
+d
+d
+d
+d
+d
+f // Prints 'H' (72).
+g v30
+c
+c v90
+c v90
+d v60
+d
+g
+f // Prints 'e' (101).
+c
+c
+c
+c
+c
+c
+c
+d
+d
+d
+d
+d
+d
+d
+g
+g
+f // Prints 'l' (108).
+f // Prints 'l' (108).
+c
+c
+c
+d
+d
+d
+g
+f // Prints 'o' (111).
+c v30
+d
+c
+c
+d
+g v90
+d v60 d1000
+c v90
+g v90
+d d1000
+d v30 d1000
+g
+f // Prints ',' (44).
+f v90 // Prints ' ' (32).
+c
+c
+d
+d v60
+d v30 d1000
+g
+f // Prints 'W' (87).

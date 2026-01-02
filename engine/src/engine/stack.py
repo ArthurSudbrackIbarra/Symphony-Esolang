@@ -415,7 +415,7 @@ class Symphony_Stack:
             elif v_type == 1:
                 # Staccato: Multiply top two elements.
                 # Tenuto: Divide top two elements.
-                b, a = self.pop(), self.pop()
+                a, b = self.pop(), self.pop()
                 res = a * b if not is_long else a / b
                 self.push(res)
                 if p:
@@ -426,7 +426,7 @@ class Symphony_Stack:
             elif v_type == 2:
                 # Staccato: Perform Root (a^(1/b)).
                 # Tenuto: Perform Power (a^b).
-                b, a = self.pop(), self.pop()
+                a, b = self.pop(), self.pop()
                 res = a ** (1 / b) if not is_long else a ** b
                 self.push(res)
                 if p:
@@ -437,7 +437,7 @@ class Symphony_Stack:
             elif v_type == 3:
                 # Staccato: Add top two elements (The most common operation).
                 # Tenuto: Subtract top two elements (a - b).
-                b, a = self.pop(), self.pop()
+                a, b = self.pop(), self.pop()
                 res = a + b if not is_long else a - b
                 self.push(res)
                 if p:
@@ -448,7 +448,7 @@ class Symphony_Stack:
             elif v_type == 4:
                 # Staccato: Modulo Division (a % b).
                 # Tenuto: Floor Division (a // b).
-                b, a = self.pop(), self.pop()
+                a, b = self.pop(), self.pop()
                 res = a % b if not is_long else a // b
                 self.push(res)
                 if p:
@@ -477,7 +477,7 @@ class Symphony_Stack:
             elif v_type == 1:
                 # Staccato: Bitwise AND.
                 # Tenuto: Bitwise OR.
-                b, a = int(self.pop()), int(self.pop())
+                a, b = int(self.pop()), int(self.pop())
                 if not is_long:
                     res = a & b
                     op = "AND"
@@ -494,7 +494,7 @@ class Symphony_Stack:
                 # Staccato: Bitwise XOR.
                 # Tenuto: Bitwise NOT.
                 if not is_long:
-                    b, a = int(self.pop()), int(self.pop())
+                    a, b = int(self.pop()), int(self.pop())
                     res = a ^ b
                     msg = f"bitwise XOR on {a}, {b} result {res}"
                 else:
@@ -711,7 +711,7 @@ class Symphony_Stack:
             elif v_type == 2:
                 # Staccato: Jump if top two are equal (a == b).
                 # Tenuto: Jump if top two are unequal (a != b).
-                b, a = self.pop(), self.pop()
+                a, b = self.pop(), self.pop()
                 should_jump = a == b if not is_long else a != b
                 jump_type = "equality" if not is_long else "inequality"
 
@@ -749,7 +749,7 @@ class Symphony_Stack:
             elif v_type == 4:
                 # Staccato: Jump if a > b.
                 # Tenuto: Jump if a < b.
-                b, a = self.pop(), self.pop()
+                a, b = self.pop(), self.pop()
                 should_jump = a > b if not is_long else a < b
                 jump_type = f"comparison: {a} {'greater than' if not is_long else 'less than'} {b}"
 
@@ -774,7 +774,7 @@ class Symphony_Stack:
         # --- NOTE B: THE CRITIC (Logic/Comparison) ---
         # Note B compares values and pushes 1.0 (True) or 0.0 (False) onto the stack.
         elif isinstance(token, B_Note_Token):
-            b, a = self.pop(), self.pop()
+            a, b = self.pop(), self.pop()
             res = False
             op = ""
 
