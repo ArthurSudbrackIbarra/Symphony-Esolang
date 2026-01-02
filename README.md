@@ -6,7 +6,7 @@ Annotations:
 
 ===
 
-Note,Velocity,Staccato (Short < 500ms),Tenuto (Long ≥ 500ms)
+Note,Velocity,Staccato (Short < 1000ms),Tenuto (Long ≥ 1000ms)
 C,v1: Pianissimo,Push 0.,Push -1.
 ,v2: Piano,Push 1.,Push 2.
 ,v3: Mezzo,Push 10.,Push 16 (Hex base).
