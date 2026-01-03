@@ -7,7 +7,7 @@
       "name": "comment.line.double-slash.symphony"
     },
     {
-      "comment": "Macros with Parameter Splitting",
+      "comment": "Macros",
       "match": "(\\[)([a-zA-Z0-9_-]+)(?:\\s+([^\\]]+))?(\\])",
       "captures": {
         "1": { "name": "punctuation.definition.bracket.symphony" },
@@ -17,7 +17,7 @@
       }
     },
     {
-      "comment": "Labels (Unique color for :chorus:)",
+      "comment": "Labels",
       "match": ":[a-zA-Z0-9_-]+:",
       "name": "support.class.label.symphony"
     },
@@ -27,12 +27,12 @@
       "name": "constant.numeric.velocity.symphony"
     },
     {
-      "comment": "Duration Parameter",
-      "match": "\\bd\\d+\\b",
+      "comment": "Duration Parameter (Requires 2+ digits to avoid note D conflict, not perfect but works in most cases, since durations 0-9 are uncommon)",
+      "match": "\\bd\\d{2,}\\b",
       "name": "constant.numeric.duration.symphony"
     },
     {
-      "comment": "Notes: Prefix stays distinct, Note+Octave are grouped",
+      "comment": "Notes",
       "match": "\\b(_!|!|_)?([a-gA-G](?:#|b)?\\d*)\\b",
       "captures": {
         "1": { "name": "keyword.operator.prefix.symphony" },

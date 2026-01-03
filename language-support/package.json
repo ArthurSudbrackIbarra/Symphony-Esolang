@@ -33,6 +33,12 @@
         "scopeName": "source.symphony",
         "path": "./syntaxes/symphony.tmLanguage.json"
       }
+    ],
+    "snippets": [
+      {
+        "language": "symphony",
+        "path": "./snippets/symphony.code-snippets"
+      }
     ]
   }
 }
