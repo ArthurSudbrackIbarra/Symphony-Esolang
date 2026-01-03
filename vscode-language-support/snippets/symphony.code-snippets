@@ -74,39 +74,109 @@
     "body": [":${1:label}:"],
     "description": ":<label>: - Defines a jump target for Note A commands."
   },
+  "Note C♭: Critic": {
+    "prefix": "note-c-flat",
+    "body": ["cb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note B (Logic)."
+  },
   "Note C: Constants": {
     "prefix": "note-c",
     "body": ["c${1:4} v${2:110} d${3:500}"],
     "description": "Note C (Constants) | Staccato (d < 1000ms) / Tenuto (d >= 1000ms): [v91-120: 1.0 / 0.0] • [v0-30: -1.0 / -0.1] • [v31-60: 0.1 / 0.01] • [v61-90: 10.0 / 100.0] • [v121-127: PI / Euler]"
+  },
+  "Note C#: Constants": {
+    "prefix": "note-c-sharp",
+    "body": ["c#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note C (Constants)."
+  },
+  "Note D♭: Arithmetic": {
+    "prefix": "note-d-flat",
+    "body": ["db${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note C# and C (Constants)."
   },
   "Note D: Arithmetic": {
     "prefix": "note-d",
     "body": ["d${1:4} v${2:110} d${3:500}"],
     "description": "Note D (Arithmetic) | Staccato (d < 1000ms) / Tenuto (d >= 1000ms): [v91-120: Add / Sub] • [v0-30: Inc / Dec] • [v31-60: Mul / Div] • [v61-90: Root / Power] • [v121-127: Mod / Floor Div]"
   },
+  "Note D#: Arithmetic": {
+    "prefix": "note-d-sharp",
+    "body": ["d#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note D (Arithmetic)."
+  },
+  "Note E♭: Arithmetic": {
+    "prefix": "note-e-flat",
+    "body": ["eb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note D# and D (Arithmetic)."
+  },
   "Note E: Transformers": {
     "prefix": "note-e",
     "body": ["e${1:4} v${2:110} d${3:500}"],
     "description": "Note E (Unary/Bit) | Staccato (d < 1000ms) / Tenuto (d >= 1000ms): [v91-120: Abs / Neg] • [v0-30: Floor / Ceil] • [v31-60: AND / OR] • [v61-90: XOR / NOT] • [v121-127: Sqrt / Log]"
+  },
+  "Note E#: Voice (I/O)": {
+    "prefix": "note-e-sharp",
+    "body": ["e#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note F (I/O)."
+  },
+  "Note F♭: Transformers": {
+    "prefix": "note-f-flat",
+    "body": ["fb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note E (Unary/Bit)."
   },
   "Note F: Voice (I/O)": {
     "prefix": "note-f",
     "body": ["f${1:4} v${2:110} d${3:500}"],
     "description": "Note F (I/O) | Staccato (d < 1000ms) / Tenuto (d >= 1000ms): [v91-120: ASCII / Num] • [v0-30: Read Dig / Read Char] • [v31-60: Read Float / Print Fixed] • [v61-90: Space / Newline] • [v121-127: Hex / Binary]"
   },
+  "Note F#: Voice (I/O)": {
+    "prefix": "note-f-sharp",
+    "body": ["f#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note F (I/O)."
+  },
+  "Note G♭: Voice (I/O)": {
+    "prefix": "note-g-flat",
+    "body": ["gb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note F# and F (I/O)."
+  },
   "Note G: Conductor": {
     "prefix": "note-g",
     "body": ["g${1:4} v${2:110} d${3:500}"],
     "description": "Note G (Stack) | Staccato (d < 1000ms) / Tenuto (d >= 1000ms): [v91-120: Dup / Drop] • [v0-30: Clear / Drop 2] • [v31-60: Rotate / Nip] • [v61-90: Swap / Over] • [v121-127: Tuck / Roll]"
+  },
+  "Note G#: Conductor": {
+    "prefix": "note-g-sharp",
+    "body": ["g#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note G (Stack)."
+  },
+  "Note A♭: Conductor": {
+    "prefix": "note-a-flat",
+    "body": ["ab${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note G# and G (Stack)."
   },
   "Note A: Navigator": {
     "prefix": "note-a",
     "body": ["a${1:4} v${2:110} d${3:500} :${4:target}:"],
     "description": "Note A (Flow) | Staccato (d < 1000ms) / Tenuto (d >= 1000ms): [v91-120: Jump / Jump Prev] • [v0-30: If val == 0 / If val != 0] • [v31-60: If val > 0 / If val < 0] • [v61-90: If a == b / If a != b] • [v121-127: If a > b / If a < b]"
   },
+  "Note A#: Navigator": {
+    "prefix": "note-a-sharp",
+    "body": ["a#${1:4} v${2:110} d${3:500} :${4:target}:"],
+    "description": "Same instructions as Note A (Flow)."
+  },
+  "Note B♭: Navigator": {
+    "prefix": "note-b-flat",
+    "body": ["bb${1:4} v${2:110} d${3:500} :${4:target}:"],
+    "description": "Same instructions as Note A# and A (Flow)."
+  },
   "Note B: Critic": {
     "prefix": "note-b",
     "body": ["b${1:4} v${2:110} d${3:500}"],
     "description": "Note B (Logic) | Staccato (d < 1000ms) / Tenuto (d >= 1000ms): [v91-120: a == b / a != b] • [v0-30: Prox / Prec] • [v31-60: a < b / a <= b] • [v61-90: a > b / a >= b] • [v121-127: AND / OR]"
+  },
+  "Note B#: Constants": {
+    "prefix": "note-b-sharp",
+    "body": ["b#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note C (Constants)."
   }
 }

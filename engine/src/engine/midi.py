@@ -125,10 +125,18 @@ class Symphony_Midi_Manager:
     # --- Method 2: Live MIDI Input ---
 
     def listen(
-        self, callback: Callable[[str], None], device_id: Union[int, None] = None
+        self, on_instruction: Callable[[str], None], on_interrupt: Callable[[], None], device_id: Union[int, None] = None
     ):
         """Polls the MIDI device and triggers the callback with Symphony instructions."""
         pygame.midi.init()
+
+        # Print available devices.
+        print("Available MIDI Input Devices:")
+        for i in range(pygame.midi.get_count()):
+            info = pygame.midi.get_device_info(i)
+            interf, name, is_input, is_output, opened = info
+            if is_input:
+                print(f"ID {i}: {name.decode()} (Interface: {interf.decode()})")
 
         device_id = (
             device_id if device_id is not None else pygame.midi.get_default_input_id()
@@ -160,7 +168,7 @@ class Symphony_Midi_Manager:
                             )
 
                             if beats_to_wait > 0:
-                                callback(f"[wait-beat {beats_to_wait}]")
+                                on_instruction(f"[wait-beat {beats_to_wait}]")
 
                             self.active_notes[note] = (current_time, velocity)
                             self.last_event_time = current_time
@@ -176,7 +184,7 @@ class Symphony_Midi_Manager:
                                 instruction = self._format_note_string(
                                     note, on_velocity, duration_ms
                                 )
-                                callback(instruction)
+                                on_instruction(instruction)
 
                 # Small sleep to prevent CPU overload.
                 time.sleep(0.001)
@@ -185,3 +193,4 @@ class Symphony_Midi_Manager:
         finally:
             input_device.close()
             pygame.midi.quit()
+            on_interrupt()

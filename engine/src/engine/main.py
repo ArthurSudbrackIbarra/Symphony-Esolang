@@ -1,3 +1,5 @@
+import os
+from engine.tokens import Wait_Beat_Token
 from engine.parser import Symphony_Parser
 from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
 from engine.midi import Symphony_Midi_Manager
@@ -51,10 +53,55 @@ def main():
         print(token)
 
     elif option == "4":
-        # More tests...
+        parser = Symphony_Parser()
         midi_manager = Symphony_Midi_Manager()
-        def callback(instr): return print(f"Received instruction: {instr}")
-        midi_manager.listen(callback)
+
+        # Matrix to hold rows of instructions.
+        recording_matrix = [[]]
+
+        print("\nRecording started... Press Ctrl + C to stop and save.")
+
+        def on_instruction(instr):
+            token = parser.parse_single_instruction(instr)
+
+            # Add instruction to the current line.
+            recording_matrix[-1].append(instr)
+
+            if isinstance(token, Wait_Beat_Token):
+                print(f"Beat recorded: {instr} (moving to next line)")
+                recording_matrix.append([])
+            else:
+                print(f"Instruction recorded: {instr}")
+
+        def save_recording():
+            print("\n\nRecording stopped. Saving file...")
+
+            os.makedirs("recordings", exist_ok=True)
+
+            # Generate filename with timestamp to avoid overwriting.
+            import datetime
+            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            file_path = f"recordings/session_{timestamp}.symphony"
+
+            with open(file_path, "w") as f:
+                f.write(f"// Recorded Live Session: {timestamp}\n[start]\n\n")
+
+                for row in recording_matrix:
+                    if row:
+                        # Join multiple instructions on the same beat with a semicolon.
+                        line_content = "; ".join(row)
+                        f.write(line_content + "\n")
+
+                f.write("\n[end]")
+
+            print(f"Successfully saved to: {file_path}")
+
+        # Start listening...
+        # The manager handles the internal loop and triggers save_recording on Ctrl + C.
+        midi_manager.listen(
+            on_instruction=on_instruction,
+            on_interrupt=save_recording
+        )
 
     else:
         print("Invalid option. Please enter 1 or 2.")

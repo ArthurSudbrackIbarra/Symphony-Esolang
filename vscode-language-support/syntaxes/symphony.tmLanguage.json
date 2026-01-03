@@ -22,21 +22,25 @@
       "name": "support.class.label.symphony"
     },
     {
-      "comment": "Velocity Parameter",
-      "match": "\\bv\\d+\\b",
-      "name": "constant.numeric.velocity.symphony"
-    },
-    {
-      "comment": "Duration Parameter (Requires 2+ digits to avoid note D conflict, not perfect but works in most cases, since durations 0-9 are uncommon)",
-      "match": "\\bd\\d{2,}\\b",
-      "name": "constant.numeric.duration.symphony"
-    },
-    {
-      "comment": "Notes",
-      "match": "\\b(_!|!|_)?([a-gA-G](?:#|b)?\\d*)\\b",
+      "comment": "Note Anchor (Starts at line-start or after semicolon)",
+      "match": "(?:^|(?<=;))\\s*((?:_!|!|_)?)([a-gA-G][#b]?\\d*)(?![a-zA-Z0-9])",
       "captures": {
         "1": { "name": "keyword.operator.prefix.symphony" },
         "2": { "name": "variable.language.note.symphony" }
+      }
+    },
+    {
+      "comment": "Velocity Parameter (Only after a space in the middle of a statement)",
+      "match": "(?<!^|;|;\\s)\\s+(v\\d+)\\b",
+      "captures": {
+        "1": { "name": "constant.numeric.velocity.symphony" }
+      }
+    },
+    {
+      "comment": "Duration Parameter (Only after a space in the middle of a statement)",
+      "match": "(?<!^|;|;\\s)\\s+(d\\d+)\\b",
+      "captures": {
+        "1": { "name": "constant.numeric.duration.symphony" }
       }
     },
     {

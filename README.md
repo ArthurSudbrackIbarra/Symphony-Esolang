@@ -6,7 +6,7 @@ Symphony is an interpreted stack-based esoteric programming language where the s
 
 <p align="center">
   <!-- Add your app screenshot or logo here -->
-  <img src="readme/symphony-logo.png" alt="Scripts Creator Showcase" width="70%" />
+  <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
 </p>
 
 ## 🎹 The Symphony "Score"
@@ -281,21 +281,15 @@ pip install uv
 
 ### 2. Environment Setup
 
-Navigate to the engine directory. Note that the structure contains a nested engine folder; ensure you are in the **root** engine directory:
+Navigate to the engine directory (ensure you are in the **root** engine directory):
 
 ```bash
 cd ./engine
 ```
 
-Once inside, synchronize the environment and install all necessary dependencies using:
-
-```bash
-uv sync
-```
-
 ### 3. Executing a Performance
 
-To run the engine, use the `uv run` command. You should point it to the main entry script:
+You can run the engine directly using `uv run`. This command will automatically create a virtual environment and install all required dependencies:
 
 ```bash
 uv run ./src/engine/main.py
