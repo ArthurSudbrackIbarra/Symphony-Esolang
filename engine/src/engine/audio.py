@@ -9,6 +9,7 @@ from engine.tokens import Base_Note_Token
 
 # ! Requires pygame.midi.init() to be called beforehand.
 
+
 class Symphony_Audio:
     """Handles MIDI audio playback using pygame.midi."""
 
@@ -70,8 +71,7 @@ class Symphony_Audio:
                 self.player.note_on(note_num, velocity)
 
                 # Increment active count for this note number.
-                self._active_notes[note_num] = self._active_notes.get(
-                    note_num, 0) + 1
+                self._active_notes[note_num] = self._active_notes.get(note_num, 0) + 1
 
                 # Schedule note off.
                 stop_at = now + (duration_ms / 1000.0)

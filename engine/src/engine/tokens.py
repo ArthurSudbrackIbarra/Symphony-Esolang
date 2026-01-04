@@ -74,8 +74,7 @@ class Base_Note_Token(Base_Token):
 
         velocity = config.velocity
         if velocity is not None and (velocity < 0 or velocity > 127):
-            raise ValueError(
-                f"Invalid velocity {velocity}. Must be between 0 and 127.")
+            raise ValueError(f"Invalid velocity {velocity}. Must be between 0 and 127.")
         self.velocity = velocity
 
         self.ignore_instruction = config.ignore_instruction
@@ -306,8 +305,7 @@ class Set_Default_Velocity_Token(Base_Token):
         super().__init__(is_macro=True)
 
         if velocity < 0 or velocity > 127:
-            raise ValueError(
-                f"Invalid velocity {velocity}. Must be between 0 and 127.")
+            raise ValueError(f"Invalid velocity {velocity}. Must be between 0 and 127.")
 
         self.velocity = velocity
 
@@ -323,8 +321,7 @@ class Force_Velocity_Token(Base_Token):
         self.enable = enable
 
         if velocity is not None and (velocity < 0 or velocity > 127):
-            raise ValueError(
-                f"Invalid velocity {velocity}. Must be between 0 and 127.")
+            raise ValueError(f"Invalid velocity {velocity}. Must be between 0 and 127.")
 
         self.velocity = velocity
 

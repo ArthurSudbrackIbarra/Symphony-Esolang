@@ -9,6 +9,7 @@ from engine.constants import PITCH_NAMES
 
 # ! Requires pygame.midi.init() to be called beforehand.
 
+
 class Symphony_Midi_Manager:
     def __init__(self):
         # Configuration.
@@ -22,7 +23,12 @@ class Symphony_Midi_Manager:
     # --- Common Utility Methods ---
 
     def _format_note_string(
-        self, note_num: int, velocity: int, duration_ms: int, ignore_instructions: bool, mute: bool
+        self,
+        note_num: int,
+        velocity: int,
+        duration_ms: int,
+        ignore_instructions: bool,
+        mute: bool,
     ) -> str:
         """Formats a note into Symphony text format."""
         pitch = PITCH_NAMES[note_num % 12]
@@ -54,8 +60,7 @@ class Symphony_Midi_Manager:
                 abs_tick += msg.time
                 if msg.type == "set_tempo":
                     current_orig_bpm = mido.tempo2bpm(msg.tempo)
-                    new_high_bpm = math.floor(
-                        current_orig_bpm * self.resolution)
+                    new_high_bpm = math.floor(current_orig_bpm * self.resolution)
                     line_idx = round(abs_tick / ticks_per_line)
                     tempo_changes.append((line_idx, new_high_bpm))
 
@@ -91,7 +96,8 @@ class Symphony_Midi_Manager:
         for n in final_notes:
             line_idx = round(n["start_tick"] / ticks_per_line)
             note_str = self._format_note_string(
-                n["note"], n["velocity"], n["duration"], True, False)
+                n["note"], n["velocity"], n["duration"], True, False
+            )
 
             if line_idx not in beat_map:
                 beat_map[line_idx] = []
@@ -150,7 +156,7 @@ class Symphony_Midi_Manager:
         save_path: Union[str, None] = None,
     ):
         """
-        Polls MIDI device. 
+        Polls MIDI device.
         - Streams live notes to on_instruction (no wait macros).
         - Saves a high-fidelity Symphony file by recording to a temp MIDI first.
         """
@@ -161,7 +167,7 @@ class Symphony_Midi_Manager:
 
         tpb = mid.ticks_per_beat
         tempo = mido.bpm2tempo(self.bpm)
-        track.append(mido.MetaMessage('set_tempo', tempo=tempo))
+        track.append(mido.MetaMessage("set_tempo", tempo=tempo))
 
         last_midi_event_timestamp = pygame.midi.time()
 
@@ -169,7 +175,9 @@ class Symphony_Midi_Manager:
             return round(mido.second2tick(ms / 1000, tpb, tempo))
 
         # --- Device Setup ---
-        device_id = device_id if device_id is not None else pygame.midi.get_default_input_id()
+        device_id = (
+            device_id if device_id is not None else pygame.midi.get_default_input_id()
+        )
         if device_id == -1:
             raise IOError("No MIDI input devices found.")
         input_device = pygame.midi.Input(device_id)
@@ -187,33 +195,38 @@ class Symphony_Midi_Manager:
                         time_diff_midi = timestamp - last_midi_event_timestamp  # type: ignore
                         ticks = ms_to_ticks(time_diff_midi)
 
-                        is_note_on = (status == 144 and velocity > 0)
-                        is_note_off = (status == 128 or (
-                            status == 144 and velocity == 0))
+                        is_note_on = status == 144 and velocity > 0
+                        is_note_off = status == 128 or (status == 144 and velocity == 0)
 
                         if is_note_on:
                             # 1. Track for Symphony.
                             self.active_notes[note] = (timestamp, velocity)
 
                             # 2. Add to MIDI recording.
-                            track.append(mido.Message(
-                                'note_on', note=note, velocity=velocity, time=ticks))
+                            track.append(
+                                mido.Message(
+                                    "note_on", note=note, velocity=velocity, time=ticks
+                                )
+                            )
                             last_midi_event_timestamp = timestamp
 
                         elif is_note_off:
                             if note in self.active_notes:
-                                start_time, on_velocity = self.active_notes.pop(
-                                    note)
+                                start_time, on_velocity = self.active_notes.pop(note)
                                 duration_ms = timestamp - start_time
 
                                 # Send note instruction immediately via callback.
                                 instruction = self._format_note_string(
-                                    note, on_velocity, duration_ms, False, True)
+                                    note, on_velocity, duration_ms, False, True
+                                )
                                 on_instruction(instruction)
 
                                 # Add to MIDI recording.
-                                track.append(mido.Message(
-                                    'note_off', note=note, velocity=0, time=ticks))
+                                track.append(
+                                    mido.Message(
+                                        "note_off", note=note, velocity=0, time=ticks
+                                    )
+                                )
                                 last_midi_event_timestamp = timestamp
 
         except KeyboardInterrupt:
@@ -225,12 +238,14 @@ class Symphony_Midi_Manager:
             # --- Post-Processing: MIDI to Symphony ---
             if save_path:
                 choice = input("\nSave recording? (y/n): ").strip().lower()
-                if choice != 'y':
+                if choice != "y":
                     print("Recording discarded.")
                     return
 
                 # 1. Create a temporary MIDI file.
-                with tempfile.NamedTemporaryFile(suffix=".mid", delete=False) as tmp_midi:
+                with tempfile.NamedTemporaryFile(
+                    suffix=".mid", delete=False
+                ) as tmp_midi:
                     temp_midi_path = tmp_midi.name
                     mid.save(temp_midi_path)
 

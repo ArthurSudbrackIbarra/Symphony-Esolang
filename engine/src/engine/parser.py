@@ -164,8 +164,7 @@ class Symphony_Parser:
             elif p_lower.startswith(":") and p_lower.endswith(":"):
                 target_label = p.strip(":")
 
-        config = Base_Note_Token_Config(
-            octave, duration, velocity, ignore, mute)
+        config = Base_Note_Token_Config(octave, duration, velocity, ignore, mute)
 
         # Special case for A or A# notes to handle target label.
         # (They are the only notes that can be used as jump instructions).

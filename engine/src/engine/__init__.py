@@ -1,2 +1,2 @@
 def main() -> None:
-    print("Hello from engine2!")
+    print("Hello from engine!")
