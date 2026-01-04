@@ -127,6 +127,10 @@ class Symphony_Stack:
         self.forced_duration = None
         self.forced_velocity = None
 
+    def set_print_config(self, config: Symphony_Stack_Print_Config):
+        """Updates the print configuration."""
+        self.print_config = config
+
     def _apply_note_defaults(self, note: Base_Note_Token):
         """Helper to apply forced or default values to a note token."""
         # Octave.

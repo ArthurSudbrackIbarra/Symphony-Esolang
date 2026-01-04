@@ -1,0 +1,7 @@
+{
+  "stack_printing": {
+    "tokens": false,
+    "instructions": true,
+    "stack": false
+  }
+}
