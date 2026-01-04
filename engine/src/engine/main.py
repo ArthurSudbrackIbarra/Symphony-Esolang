@@ -73,9 +73,9 @@ def execute_symphony_file(parser: Symphony_Parser, stack: Symphony_Stack, file_p
     """Parses and runs a symphony file."""
     try:
         print(f"\n🎵 Loading score: {file_path}\n")
-        score_matrix = parser.parse_file(file_path)
+        score = parser.parse_file(file_path)
         stack.reset()
-        stack.run(score_matrix)
+        stack.run_score(score)
     except FileNotFoundError:
         print(f"Error: The file '{file_path}' was not found.")
     except Exception as e:
@@ -209,9 +209,7 @@ def main():
                     token = parser.parse_single_instruction(instr)
                     if token is not None:
                         try:
-                            # Always add a Start_Token before the instruction token.
-                            # This sets the entry point for the stack.
-                            stack.run([[Start_Token()], [token]])
+                            stack.run_single_instruction(token)
                         except Exception as e:
                             print(f"[Runtime Error]: {e}")
 

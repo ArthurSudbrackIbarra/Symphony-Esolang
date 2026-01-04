@@ -127,192 +127,199 @@ class Symphony_Stack:
         self.forced_duration = None
         self.forced_velocity = None
 
-    def run(self, matrix: List[List[Base_Token]]) -> None:
-        """Executes the Symphony score matrix."""
-        self.audio_player
-
-        # Check for [start] token.
-        if not any(
-            any(isinstance(token, Start_Token) for token in row) for row in matrix
-        ):
-            raise ValueError(
-                "Symphony Error: No [start] instruction found in the score."
+    def _apply_note_defaults(self, note: Base_Note_Token):
+        """Helper to apply forced or default values to a note token."""
+        # Octave.
+        if self.forced_octave is not None:
+            note.octave = self.forced_octave
+        else:
+            note.octave = (
+                note.octave if note.octave is not None else self.default_octave
             )
 
-        # 1. Map labels.
+        # Duration.
+        if self.forced_duration is not None:
+            note.duration_ms = self.forced_duration
+        else:
+            note.duration_ms = (
+                note.duration_ms
+                if note.duration_ms is not None
+                else self.default_duration
+            )
+
+        # Velocity.
+        if self.forced_velocity is not None:
+            note.velocity = self.forced_velocity
+        else:
+            note.velocity = (
+                note.velocity
+                if note.velocity is not None
+                else self.default_velocity
+            )
+
+    def _dispatch_instruction(self, token: Base_Token) -> Tuple[float, float]:
+        """
+        Executes the logic of a single token. 
+        Returns (added_wait_seconds, added_wait_beats).
+        Does NOT handle Start/End tokens or audio playback.
+        """
+        p = self.print_config.instructions
+        
+        # --- Settings & configuration ---
+        if isinstance(token, Set_BPM_Token):
+            self.bpm = token.bpm
+            if p: print(f"BPM Set To: {token.bpm}")
+
+        elif isinstance(token, Set_Instrument_Token):
+            self.audio_player.set_instrument(token.instrument_id)
+            if p: print(f"Instrument Set To ID: {token.instrument_id}")
+
+        elif isinstance(token, Set_Default_Octave_Token):
+            self.default_octave = token.octave
+            if p: print(f"Default Octave Set To: {token.octave}")
+
+        elif isinstance(token, Set_Default_Duration_Token):
+            self.default_duration = token.duration_ms
+            if p: print(f"Default Duration Set To: {token.duration_ms} Milliseconds")
+
+        elif isinstance(token, Set_Default_Velocity_Token):
+            self.default_velocity = token.velocity
+            if p: print(f"Default Velocity Set To: {token.velocity}")
+
+        # --- Forces ---
+        elif isinstance(token, Force_Octave_Token):
+            self.forced_octave = token.octave
+            if p: print(f"Force Octave {'On: ' + str(token.octave) if token.enable else 'Off'}")
+
+        elif isinstance(token, Force_Duration_Token):
+            self.forced_duration = token.duration_ms
+            if p: print(f"Force Duration {'On: ' + str(token.duration_ms) if token.enable else 'Off'}")
+
+        elif isinstance(token, Force_Velocity_Token):
+            self.forced_velocity = token.velocity
+            if p: print(f"Force Velocity {'On: ' + str(token.velocity) if token.enable else 'Off'}")
+
+        # --- Timing ---
+        elif isinstance(token, Wait_Token):
+            if p: print(f"Added Wait: {token.duration_ms} Milliseconds")
+            return token.duration_ms / 1000.0, 0.0
+
+        elif isinstance(token, Wait_Beat_Token):
+            if p: print(f"Added Wait: {token.beat_count} Beat(s)")
+            return 0.0, token.beat_count
+
+        # --- Logic (Notes C-B) ---
+        elif isinstance(token, Base_Note_Token):
+            if not token.ignore_instruction:
+                self._process_note_instruction(token)
+        
+        return 0.0, 0.0
+    
+    def run_single_instruction(self, token: Base_Token):
+        """
+        Runs a single token immediately. 
+        Ideal for REPL, Live Coding, or MIDI input.
+        """
+        if self.print_config.tokens:
+            print(f"Processing Live Token: {token}")
+
+        # 1. Handle Audio immediately (if it's a note)
+        if isinstance(token, Base_Note_Token) and not token.mute:
+            self._apply_note_defaults(token)
+            self.audio_player.play([token])
+
+        # 2. Execute Logic
+        # We ignore the returned wait times in live mode (or you could time.sleep them)
+        try:
+            self._dispatch_instruction(token)
+        except Exception as e:
+            print(f"Runtime Error: {e}")
+
+    def run_score(self, matrix: List[List[Base_Token]]) -> None:
+        """Executes a full Symphony score matrix."""
+        
+        # Check for [start] token.
+        if not any(any(isinstance(token, Start_Token) for token in row) for row in matrix):
+            raise ValueError("Symphony Error: No [start] instruction found.")
+
+        # Map labels.
+        self.labels.clear()
         for row_idx, row in enumerate(matrix):
             for token in row:
                 if isinstance(token, Label_Token):
                     self.labels[token.label_name] = row_idx
 
-        # 2. Performance loop.
+        # Performance loop.
         start_time = time.perf_counter()
         expected_elapsed_seconds = 0.0
+        self.instruction_pointer = 0
+        
         try:
             while self.instruction_pointer < len(matrix):
+                # Stack printing,
                 if self.print_config.stack:
-                    print(
-                        f"Stack State: {self._data_stack}, Pointer: {self.instruction_pointer}"
-                    )
+                    print(f"Stack: {self._data_stack} | IP: {self.instruction_pointer}")
 
                 row = matrix[self.instruction_pointer]
-
-                # Execute logic and get any extra wait beats from macros.
+                
+                # Execute the line.
                 extra_wait, extra_beats = self.execute_line(row)
 
-                # Only count time if performance has started.
-                # Performance starts after [start] (Start_Token) is encountered.
                 if self.has_started:
-                    # Calculate timing.
                     # Every line counts as 1 beat, plus whatever [wait] or [wait-beat] added.
                     total_line_beats = 1.0 + extra_beats
-                    expected_elapsed_seconds += extra_wait + total_line_beats * (
-                        60.0 / self.bpm
-                    )
-
-                    # Precise sync.
+                    expected_elapsed_seconds += extra_wait + total_line_beats * (60.0 / self.bpm)
                     self._precise_wait(start_time, expected_elapsed_seconds)
 
                 self.instruction_pointer += 1
+
         except KeyboardInterrupt:
             print("--- Performance Interrupted ---")
 
     def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
-        """Processes a full line of tokens then waits for the beat."""
+        """Processes a full line of tokens in Score Mode."""
+        p = self.print_config.instructions
+        total_wait = 0.0
+        total_beats = 0.0
 
-        # Do not play audio if performance has not started.
+        # 1. Batch audio processing.
         if self.has_started:
-            # Trigger all audio in the row simultaneously.
-            notes_to_play = [
-                t for t in row if isinstance(t, Base_Note_Token) and not t.mute
-            ]
-
-            # Update note parameters based on forced/default settings.
+            notes_to_play = [t for t in row if isinstance(t, Base_Note_Token) and not t.mute]
             for note in notes_to_play:
-                if self.forced_octave is not None:
-                    note.octave = self.forced_octave
-                else:
-                    note.octave = (
-                        note.octave if note.octave is not None else self.default_octave
-                    )
-
-                if self.forced_duration is not None:
-                    note.duration_ms = self.forced_duration
-                else:
-                    note.duration_ms = (
-                        note.duration_ms
-                        if note.duration_ms is not None
-                        else self.default_duration
-                    )
-
-                if self.forced_velocity is not None:
-                    note.velocity = self.forced_velocity
-                else:
-                    note.velocity = (
-                        note.velocity
-                        if note.velocity is not None
-                        else self.default_velocity
-                    )
-
+                self._apply_note_defaults(note)
+            
             if notes_to_play:
                 self.audio_player.play(notes_to_play)
 
-        p = self.print_config.instructions
-        extra_wait = 0.0
-        extra_beats = 0.0
-
-        # Process all instructions in the row sequentially (no delay between them).
+        # 2. Sequential logic processing.
         for token in row:
             if self.print_config.tokens:
                 print(f"Processing Token: {token}")
 
-            # Check for Start_Token first.
-            if not self.has_started:
-                if isinstance(token, Start_Token):
+            # Handle Flow Control (Start/End) explicitly here.
+            if isinstance(token, Start_Token):
+                if not self.has_started:
                     self.has_started = True
-                    if p:
-                        print("--- Performance Started ---")
+                    if p: print("--- Performance Started ---")
+                # Done with this token.
+                continue 
 
-                # Ignore all other tokens until Start_Token is found.
-                continue
+            if not self.has_started:
+                # Skip everything else if not started.
+                continue 
 
-            # Handle other instructions.
             if isinstance(token, End_Token):
                 self.has_started = False
-                # Force end of performance.
                 self.instruction_pointer = sys.maxsize
-                if p:
-                    print("--- Performance Ended ---")
+                if p: print("--- Performance Ended ---")
+                return 0.0, 0.0
 
-            elif isinstance(token, Set_BPM_Token):
-                self.bpm = token.bpm
-                if p:
-                    print(f"BPM Set To: {token.bpm}")
+            # 3. Handle everything else via the shared dispatcher.
+            w_s, w_b = self._dispatch_instruction(token)
+            total_wait += w_s
+            total_beats += w_b
 
-            elif isinstance(token, Set_Instrument_Token):
-                self.audio_player.set_instrument(token.instrument_id)
-                if p:
-                    print(f"Instrument Set To ID: {token.instrument_id}")
-
-            elif isinstance(token, Wait_Token):
-                extra_wait += token.duration_ms / 1000.0
-                if p:
-                    print(f"Added Wait: {token.duration_ms} Milliseconds")
-
-            elif isinstance(token, Wait_Beat_Token):
-                extra_beats += token.beat_count
-                if p:
-                    print(
-                        f"Added Wait: {token.beat_count} Beat(s) = {token.beat_count * bpm_to_millis(self.bpm)} Milliseconds"
-                    )
-
-            elif isinstance(token, Set_Default_Octave_Token):
-                self.default_octave = token.octave
-                if p:
-                    print(f"Default Octave Set To: {token.octave}")
-
-            elif isinstance(token, Set_Default_Duration_Token):
-                self.default_duration = token.duration_ms
-                if p:
-                    print(
-                        f"Default Duration Set To: {token.duration_ms} Milliseconds")
-
-            elif isinstance(token, Set_Default_Velocity_Token):
-                self.default_velocity = token.velocity
-                if p:
-                    print(f"Default Velocity Set To: {token.velocity}")
-
-            elif isinstance(token, Force_Octave_Token):
-                self.forced_octave = token.octave
-                if p:
-                    if token.enable:
-                        print(f"Force Octave On: {token.octave}")
-                    else:
-                        print("Force Octave Off")
-
-            elif isinstance(token, Force_Duration_Token):
-                self.forced_duration = token.duration_ms
-                if p:
-                    if token.enable:
-                        print(
-                            f"Force Duration On: {token.duration_ms} Milliseconds")
-                    else:
-                        print("Force Duration Off")
-
-            elif isinstance(token, Force_Velocity_Token):
-                self.forced_velocity = token.velocity
-                if p:
-                    if token.enable:
-                        print(f"Force Velocity On: {token.velocity}")
-                    else:
-                        print("Force Velocity Off")
-
-            elif isinstance(token, Base_Note_Token):
-                if not token.ignore_instruction:
-                    self._process_note_instruction(token)
-
-        # Return any extra wait info.
-        return extra_wait, extra_beats
+        return total_wait, total_beats
 
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Logic for notes C through B based on Pitch, Velocity, and Duration."""
