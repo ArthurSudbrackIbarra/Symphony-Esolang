@@ -63,11 +63,12 @@ class Symphony_Stack:
     def __init__(
         self, print_config: Symphony_Stack_Print_Config = DEFAULT_PRINT_CONFIG
     ):
+        self.print_config = print_config
+        self.audio_player = Symphony_Audio()
+
         self._data_stack: List[float] = []
         self.instruction_pointer: int = 0
         self.labels: Dict[str, int] = {}
-        self.audio_player = Symphony_Audio()
-        self.print_config = print_config
         self.has_started = False
         self.bpm = DEFAULT_BPM
         self.default_octave = DEFAULT_NOTE_OCTAVE
@@ -128,6 +129,8 @@ class Symphony_Stack:
 
     def run(self, matrix: List[List[Base_Token]]) -> None:
         """Executes the Symphony score matrix."""
+        self.audio_player
+
         # Check for [start] token.
         if not any(
             any(isinstance(token, Start_Token) for token in row) for row in matrix
@@ -173,8 +176,6 @@ class Symphony_Stack:
                 self.instruction_pointer += 1
         except KeyboardInterrupt:
             print("--- Performance Interrupted ---")
-        finally:
-            self.shutdown()
 
     def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
         """Processes a full line of tokens then waits for the beat."""
@@ -837,8 +838,8 @@ class Symphony_Stack:
                     f"Note B ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
                 )
 
-    def shutdown(self) -> None:
-        # print("--- Finalizing Audio ---")
+    def close_audio(self) -> None:
+        """Cleans up audio resources."""
+        # Wait a moment to ensure all audio has finished.
         time.sleep(1.0)
         self.audio_player.close()
-        # print("--- Concert Ended ---")

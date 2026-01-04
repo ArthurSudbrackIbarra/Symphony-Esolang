@@ -3,9 +3,11 @@ import tempfile
 import mido
 import math
 import pygame.midi
-from typing import Union, Callable
+from typing import Union, Callable, List, Tuple
 from engine.constants import PITCH_NAMES
 
+
+# ! Requires pygame.midi.init() to be called beforehand.
 
 class Symphony_Midi_Manager:
     def __init__(self):
@@ -20,12 +22,16 @@ class Symphony_Midi_Manager:
     # --- Common Utility Methods ---
 
     def _format_note_string(
-        self, note_num: int, velocity: int, duration_ms: int, ignore_instructions=True
+        self, note_num: int, velocity: int, duration_ms: int, ignore_instructions: bool, mute: bool
     ) -> str:
-        """Standardizes the symphony note string format used by both modes."""
+        """Formats a note into Symphony text format."""
         pitch = PITCH_NAMES[note_num % 12]
         octave = (note_num // 12) - 1
-        prefix = "_" if ignore_instructions else ""
+        prefix = ""
+        if ignore_instructions:
+            prefix += "_"
+        if mute:
+            prefix += "!"
         return f"{prefix}{pitch}{octave} v{velocity} d{max(round(duration_ms), 1)}"
 
     # --- Method 1: MIDI File Conversion (Logic Preserved) ---
@@ -85,7 +91,7 @@ class Symphony_Midi_Manager:
         for n in final_notes:
             line_idx = round(n["start_tick"] / ticks_per_line)
             note_str = self._format_note_string(
-                n["note"], n["velocity"], n["duration"])
+                n["note"], n["velocity"], n["duration"], True, False)
 
             if line_idx not in beat_map:
                 beat_map[line_idx] = []
@@ -123,6 +129,17 @@ class Symphony_Midi_Manager:
 
         print(f"Conversion complete! Saved to: {output_path}")
 
+    def list_midi_inputs(self) -> List[Tuple[int, str]]:
+        """Lists available MIDI input devices."""
+        device_count = pygame.midi.get_count()
+        inputs = []
+        for i in range(device_count):
+            info = pygame.midi.get_device_info(i)
+            interf, name, is_input, is_output, opened = info
+            if is_input:
+                inputs.append((i, name.decode()))
+        return inputs
+
     # --- Method 2: Live MIDI Input ---
 
     def listen(
@@ -137,8 +154,6 @@ class Symphony_Midi_Manager:
         - Streams live notes to on_instruction (no wait macros).
         - Saves a high-fidelity Symphony file by recording to a temp MIDI first.
         """
-        pygame.midi.init()
-
         # --- MIDI Recording Initialization ---
         mid = mido.MidiFile()
         track = mido.MidiTrack()
@@ -159,9 +174,6 @@ class Symphony_Midi_Manager:
             raise IOError("No MIDI input devices found.")
         input_device = pygame.midi.Input(device_id)
 
-        print(
-            f"Live Recording: {pygame.midi.get_device_info(device_id)[1].decode()}")
-
         try:
             while True:
                 if input_device.poll():
@@ -171,7 +183,7 @@ class Symphony_Midi_Manager:
                         data, timestamp = event
                         status, note, velocity, _ = data  # type: ignore
 
-                        # Calculate MIDI Delta.
+                        # Calculate MIDI delta.
                         time_diff_midi = timestamp - last_midi_event_timestamp  # type: ignore
                         ticks = ms_to_ticks(time_diff_midi)
 
@@ -180,7 +192,7 @@ class Symphony_Midi_Manager:
                             status == 144 and velocity == 0))
 
                         if is_note_on:
-                            # 1. Track for Symphony (Live callback only, no wait logic).
+                            # 1. Track for Symphony.
                             self.active_notes[note] = (timestamp, velocity)
 
                             # 2. Add to MIDI recording.
@@ -196,7 +208,7 @@ class Symphony_Midi_Manager:
 
                                 # Send note instruction immediately via callback.
                                 instruction = self._format_note_string(
-                                    note, on_velocity, duration_ms)
+                                    note, on_velocity, duration_ms, False, True)
                                 on_instruction(instruction)
 
                                 # Add to MIDI recording.
@@ -205,13 +217,18 @@ class Symphony_Midi_Manager:
                                 last_midi_event_timestamp = timestamp
 
         except KeyboardInterrupt:
-            print("Recording finished.")
+            # Handle graceful shutdown.
+            pass
         finally:
             input_device.close()
-            pygame.midi.quit()
 
             # --- Post-Processing: MIDI to Symphony ---
             if save_path:
+                choice = input("\nSave recording? (y/n): ").strip().lower()
+                if choice != 'y':
+                    print("Recording discarded.")
+                    return
+
                 # 1. Create a temporary MIDI file.
                 with tempfile.NamedTemporaryFile(suffix=".mid", delete=False) as tmp_midi:
                     temp_midi_path = tmp_midi.name

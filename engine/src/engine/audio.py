@@ -1,20 +1,22 @@
-import pygame.midi
 import threading
 import time
 import heapq
+import pygame.midi
 from typing import List, Union, Tuple, Dict
 from engine.constants import PITCH_MAP
 from engine.tokens import Base_Note_Token
 
 
+# ! Requires pygame.midi.init() to be called beforehand.
+
 class Symphony_Audio:
     """Handles MIDI audio playback using pygame.midi."""
 
     def __init__(self, instrument_id: int = 0):
-        pygame.midi.init()
         port = pygame.midi.get_default_output_id()
         if port == -1:
             raise Exception("No MIDI output device found.")
+
         self.player = pygame.midi.Output(port)
         self.player.set_instrument(instrument_id)
 
@@ -78,7 +80,6 @@ class Symphony_Audio:
     def close(self):
         # Before closing, wait until the queue is actually empty.
         # This prevents notes at the end of the song from being cut off.
-        # print("Waiting for final notes to fade...")
         while True:
             with self._lock:
                 if not self._off_queue:
@@ -88,4 +89,3 @@ class Symphony_Audio:
         self._running = False
         self._scheduler_thread.join(timeout=1.0)
         self.player.close()
-        pygame.midi.quit()
