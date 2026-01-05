@@ -23,7 +23,7 @@ PROGRAM_SAMPLES_DIR = os.path.abspath(
     os.path.join(script_dir, "..", "..", "samples", "programs")
 )
 
-# dedicated user files/directories.
+# Dedicated user files/directories.
 USER_CONFIG_FILE = os.path.abspath(
     os.path.join(script_dir, "..", "..", "user", "config", "config.json")
 )

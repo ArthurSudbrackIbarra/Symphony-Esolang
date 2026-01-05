@@ -37,7 +37,7 @@ c5 v105 d500 // Full Specification: Note C, Octave 5, Velocity 105, Duration 500
 **Default Parameters:**
 If parameters are not explicitly defined, Symphony assumes the following:
 
-- **Default Velocity:** `120` (Mezzo-Forte / Level 4).
+- **Default Velocity:** `85` (Mezzo-Piano / Level 3).
 - **Default Duration:** `500ms` (Staccato).
 
 ## 🎵 Performance Parameters
@@ -48,20 +48,20 @@ Your logic is determined by the **3D Mapping** of a note: its **Pitch**, **Veloc
 
 Velocity (0–127) represents how hard a note is struck. In Symphony, this directly affects the **audio volume** and determines which of the 5 instruction categories is used.
 
-| Level | Label                | MIDI Range   | Description                   |
-| ----- | -------------------- | ------------ | ----------------------------- |
-| **1** | **Pianissimo (pp)**  | 0 - 30       | Very Soft Volume              |
-| **2** | **Piano (p)**        | 31 - 60      | Soft Volume                   |
-| **3** | **Mezzo-Piano (mp)** | 61 - 90      | Moderate Volume               |
-| **4** | **Mezzo-Forte (mf)** | **91 - 120** | **Standard Volume (Default)** |
-| **5** | **Fortissimo (ff)**  | 121 - 127    | Maximum Volume                |
+| Level | Label                | MIDI Range  | Description                   |
+| ----- | -------------------- | ----------- | ----------------------------- |
+| **1** | **Pianissimo (pp)**  | 0 - 40      | Very Soft Volume              |
+| **2** | **Piano (p)**        | 41 - 65     | Soft Volume                   |
+| **3** | **Mezzo-Piano (mp)** | **66 - 85** | **Standard Volume (Default)** |
+| **4** | **Mezzo-Forte (mf)** | 86 - 100    | Moderately Loud Volume        |
+| **5** | **Fortissimo (ff)**  | 101 - 127   | Very Loud Volume              |
 
 ### 2. Duration (Articulation)
 
 The duration of a note determines its "Articulation," splitting every velocity level into two possible instructions:
 
-- **Staccato (Short):** Any note with a duration `< 1000ms` **(Default)**.
-- **Tenuto (Long):** Any note with a duration `≥ 1000ms`.
+- **Staccato (Short):** Any note with a duration `< 600ms` **(Default)**.
+- **Tenuto (Long):** Any note with a duration `≥ 600ms`.
 
 ## ⏳ Rhythm & Simultaneity
 
@@ -106,7 +106,7 @@ c; e; g;    // Some musical logic...
 
 To move the execution pointer to a label, use **Note A**. As seen in the [instruction set](#-the-instruction-set), Note A provides various conditions for jumping (Jump if Zero, Jump if Positive, etc.).
 
-To perform an **Unconditional Jump**, use Note A with **Mezzo-Forte (mf)** velocity and **Staccato** duration (default settings).
+To perform an **Unconditional Jump**, use Note A with **Mezzo-Piano (mp) (66-85)** velocity and **Staccato** duration (default settings).
 
 ```text
 :verse:
@@ -124,6 +124,8 @@ a :verse:
 2. **Targeting:** The label name must follow the Note A definition on the same line.
 3. **Logical Flow:** If the jump condition is met (or is unconditional), the "performer" moves back or forward to that line in the score and continues playing from there.
 
+> **Note:** **A#** and **B♭** notes can also be used for jumps.
+
 ### Summary of Instruction Mapping
 
 With **7 notes**, **5 velocity levels**, and **2 duration types**, the language provides **70 unique instructions** to manipulate the stack.
@@ -132,7 +134,7 @@ With **7 notes**, **5 velocity levels**, and **2 duration types**, the language 
 
 In Symphony, the **Pitch** (C-B) determines the category, while **Velocity** and **Duration** determine the specific operation.
 
-### Note C/C#: The Foundation (Constants)
+### Notes C/C#/B#: The Foundation (Constants)
 
 Used to push primitive numbers onto the stack.
 
@@ -140,11 +142,11 @@ Used to push primitive numbers onto the stack.
 | -------- | ----------------- | -------------------- |
 | pp       | Push -1.0         | Push -0.1            |
 | p        | Push 0.1          | Push 0.01            |
-| mp       | Push 10.0         | Push 100.0           |
-| **mf**   | **Push 1.0**      | **Push 0.0**         |
+| **mp**   | **Push 1.0**      | **Push 0.0**         |
+| mf       | Push 10.0         | Push 100.0           |
 | ff       | Push PI (3.14159) | Push Euler (2.71828) |
 
-### Note D/D#: The Artisan (Arithmetic)
+### Notes D/D#/E♭: The Artisan (Arithmetic)
 
 Performs math between the top two elements (let **a** be the second element and **b** be the top element).
 
@@ -152,11 +154,11 @@ Performs math between the top two elements (let **a** be the second element and 
 | -------- | ---------------------------- | --------------------------- |
 | pp       | Increment (val + 1)          | Decrement (val - 1)         |
 | p        | Multiply (a \* b)            | Divide (a / b)              |
-| mp       | Root (a to the power of 1/b) | Power (a to the power of b) |
-| **mf**   | **Add (a + b)**              | **Subtract (a - b)**        |
+| **mp**   | **Add (a + b)**              | **Subtract (a - b)**        |
+| mf       | Root (a to the power of 1/b) | Power (a to the power of b) |
 | ff       | Modulo (a % b)               | Floor Division (a // b)     |
 
-### Note E: The Transformer (Bitwise & Unary)
+### Notes E/F♭: The Transformer (Bitwise & Unary)
 
 Transforms single values or performs integer bitwise operations.
 
@@ -164,11 +166,11 @@ Transforms single values or performs integer bitwise operations.
 | -------- | ------------------ | --------------------------- |
 | pp       | Floor (Round Down) | Ceil (Round Up)             |
 | p        | Bitwise AND        | Bitwise OR                  |
-| mp       | Bitwise XOR        | Bitwise NOT                 |
-| **mf**   | **Absolute Value** | **Negate Sign (val \* -1)** |
+| **mp**   | **Absolute Value** | **Negate Sign (val \* -1)** |
+| mf       | Bitwise XOR        | Bitwise NOT                 |
 | ff       | Square Root        | Natural Log (ln)            |
 
-### Note F/F#: The Voice (I/O)
+### Notes F/F#/G♭: The Voice (I/O)
 
 Handles all input and output operations.
 
@@ -176,11 +178,11 @@ Handles all input and output operations.
 | -------- | ----------------------- | ------------------------------ |
 | pp       | Read Digit (0-9)        | Read ASCII Char                |
 | p        | Read Floating Point     | Print Fixed-Point (2 decimals) |
-| mp       | Print Space (" ")       | Print Newline ("\n")           |
-| **mf**   | **Print as ASCII Char** | **Print as Raw Number**        |
+| **mp**   | **Print as ASCII Char** | **Print as Raw Number**        |
+| mf       | Print Space (" ")       | Print Newline ("\n")           |
 | ff       | Print as Hexadecimal    | Print as Binary                |
 
-### Note G/G#: The Conductor (Stack Management)
+### Notes G/G#/A♭: The Conductor (Stack Management)
 
 Manipulates the order and state of the data stack.
 
@@ -188,11 +190,11 @@ Manipulates the order and state of the data stack.
 | -------- | ----------------------------- | ------------------------ |
 | pp       | Clear Stack                   | Drop Top 2 Elements      |
 | p        | Rotate Top 3 (a b c -> b c a) | Nip (Remove 2nd Element) |
-| mp       | Swap Top 2 Elements           | Over (Copy 2nd to Top)   |
-| **mf**   | **Duplicate Top Element**     | **Drop Top Element**     |
+| **mp**   | **Duplicate Top Element**     | **Drop Top Element**     |
+| mf       | Swap Top 2 Elements           | Over (Copy 2nd to Top)   |
 | ff       | Tuck (Copy Top Below 2nd)     | Roll (Bottom to Top)     |
 
-### Note A/A#: The Navigator (Control Flow)
+### Notes A/A#/B♭: The Navigator (Control Flow)
 
 Handles conditional jumps to labels. Let **a** be the second element and **b** be the top element.
 
@@ -200,11 +202,11 @@ Handles conditional jumps to labels. Let **a** be the second element and **b** b
 | -------- | ---------------------- | -------------------------- |
 | pp       | Jump if Zero           | Jump if Not Zero           |
 | p        | Jump if Positive (> 0) | Jump if Negative (< 0)     |
-| mp       | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
-| **mf**   | **Unconditional Jump** | **Jump to Previous Label** |
+| **mp**   | **Unconditional Jump** | **Jump to Previous Label** |
+| mf       | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
 | ff       | Jump if a > b          | Jump if a < b              |
 
-### Note B: The Critic (Logic)
+### Notes B/C♭: The Critic (Logic)
 
 Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a** (2nd) and **b** (top).
 
@@ -212,8 +214,8 @@ Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a
 | -------- | ---------------------- | ------------------------- |
 | pp       | Proximity (Within 1.0) | Precision (Within 0.01)   |
 | p        | Less Than (a < b)      | Less or Equal (a <= b)    |
-| mp       | Greater Than (a > b)   | Greater or Equal (a >= b) |
-| **mf**   | **Equality (a == b)**  | **Inequality (a != b)**   |
+| **mp**   | **Equality (a == b)**  | **Inequality (a != b)**   |
+| mf       | Greater Than (a > b)   | Greater or Equal (a >= b) |
 | ff       | Logical AND            | Logical OR                |
 
 ## Macros
@@ -240,7 +242,7 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 Force macros are powerful tools that allow you to change the logic of a song without rewriting the individual notes. Once a "Force" macro is active, **every note that follows** will use that specific value for both its audio volume and its instruction logic.
 
 - **`[set-default-velocity <val>]`**: Sets the velocity used when `v` is not specified.
-- **`[force-velocity on <val>]`**: Forces all notes to a specific velocity (0–127). This is useful for keeping a song at a consistent volume or locking the program into a specific logic level (like **mf**).
+- **`[force-velocity on <val>]`**: Forces all notes to a specific velocity (0–127). This is useful for keeping a song at a consistent volume or locking the program into a specific logic level.
 - **`[force-velocity off]`**: Returns velocity control to the individual notes.
 - **`[force-duration on <ms>]`**: Forces all notes to a specific duration. This effectively locks the instruction set into either **Staccato** or **Tenuto** for the entire performance.
 - **`[force-duration off]`**: Returns duration control to the individual notes.
@@ -248,12 +250,12 @@ Force macros are powerful tools that allow you to change the logic of a song wit
 ```text
 [set-bpm 140]
 [set-instrument 1]      // Grand Piano.
-[force-velocity on 115] // Lock everything to Mezzo-Forte logic.
+[force-velocity on 115] // Lock everything to Fortissimo velocity logic.
 
 c; e; g;                // These will all play and execute at velocity 115.
 [force-velocity off]    // Return to normal note-based behavior.
 
-[force-duration on 2000] // Lock everything to Tenuto (Long) instructions.
+[force-duration on 2000] // Lock everything to Tenuto (long) instructions.
 a; b; c;
 [force-duration off]
 ```

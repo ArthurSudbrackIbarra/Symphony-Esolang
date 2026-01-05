@@ -54,7 +54,7 @@ DEFAULT_PRINT_CONFIG = Symphony_Stack_Print_Config()
 DEFAULT_BPM = 120
 DEFAULT_NOTE_OCTAVE = 3
 DEFAULT_NOTE_DURATION_MS = 500
-DEFAULT_NOTE_VELOCITY = 120
+DEFAULT_NOTE_VELOCITY = 85
 
 
 class Symphony_Stack:
@@ -239,19 +239,23 @@ class Symphony_Stack:
         Ideal for REPL, Live Coding, or MIDI input.
         """
         if self.print_config.tokens:
-            print(f"Processing Live Token: {token}")
+            print(f"Processing Token: {token}")
 
-        # 1. Handle Audio immediately (if it's a note)
+        # 1. Handle Audio immediately (if it's a note).
         if isinstance(token, Base_Note_Token) and not token.mute:
             self._apply_note_defaults(token)
             self.audio_player.play([token])
 
-        # 2. Execute Logic
-        # We ignore the returned wait times in live mode (or you could time.sleep them)
+        # 2. Execute logic.
+        # We ignore the returned wait times in live mode (or you could time.sleep them).
         try:
             self._dispatch_instruction(token)
         except Exception as e:
             print(f"Runtime Error: {e}")
+
+        # 3. Print stack state.
+        if self.print_config.stack:
+            print(f"Stack: {self._data_stack} | IP: {self.instruction_pointer}")
 
     def run_score(self, matrix: List[List[Base_Token]]) -> None:
         """Executes a full Symphony score matrix."""
@@ -358,17 +362,17 @@ class Symphony_Stack:
             else self.default_duration
         )
 
-        if raw_v <= 30:
+        if raw_v <= 40:
             v_label = "Pianissimo"
             v_type = 0
-        elif raw_v <= 60:
+        elif raw_v <= 65:
             v_label = "Piano"
             v_type = 1
-        elif raw_v <= 90:
+        elif raw_v <= 85:
+            # Default.
             v_label = "Mezzo-Piano"
             v_type = 2
-        elif raw_v <= 120:
-            # Default.
+        elif raw_v <= 100:
             v_label = "Mezzo-Forte"
             v_type = 3
         else:
@@ -378,7 +382,7 @@ class Symphony_Stack:
         p = self.print_config.instructions
 
         # Classify duration as Staccato (short) or Tenuto (long).
-        is_long = raw_d >= 1000
+        is_long = raw_d >= 600
         display_d = (
             f"Duration=Tenuto({raw_d})" if is_long else f"Duration=Staccato({raw_d})"
         )
@@ -404,17 +408,17 @@ class Symphony_Stack:
                     print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
 
             elif v_type == 2:
-                # Staccato: Push ten.
-                # Tenuto: Push one hundred.
-                val = 10.0 if not is_long else 100.0
+                # Staccato: Push one.
+                # Tenuto: Push zero.
+                val = 1.0 if not is_long else 0.0
                 self.push(val)
                 if p:
                     print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
 
             elif v_type == 3:
-                # Staccato: Push one.
-                # Tenuto: Push zero.
-                val = 1.0 if not is_long else 0.0
+                # Staccato: Push ten.
+                # Tenuto: Push one hundred.
+                val = 10.0 if not is_long else 100.0
                 self.push(val)
                 if p:
                     print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
@@ -453,17 +457,6 @@ class Symphony_Stack:
                     )
 
             elif v_type == 2:
-                # Staccato: Perform Root (a^(1/b)).
-                # Tenuto: Perform Power (a^b).
-                a, b = self.pop(), self.pop()
-                res = a ** (1 / b) if not is_long else a ** b
-                self.push(res)
-                if p:
-                    print(
-                        f"Note D ({display_v}, {display_d}): {'root' if not is_long else 'power'} {a} and {b} result {res}"
-                    )
-
-            elif v_type == 3:
                 # Staccato: Add top two elements (The most common operation).
                 # Tenuto: Subtract top two elements (a - b).
                 a, b = self.pop(), self.pop()
@@ -472,6 +465,17 @@ class Symphony_Stack:
                 if p:
                     print(
                         f"Note D ({display_v}, {display_d}): {'added' if not is_long else 'subtracted'} {a} and {b} result {res}"
+                    )
+
+            elif v_type == 3:
+                # Staccato: Perform Root (a^(1/b)).
+                # Tenuto: Perform Power (a^b).
+                a, b = self.pop(), self.pop()
+                res = a ** (1 / b) if not is_long else a ** b
+                self.push(res)
+                if p:
+                    print(
+                        f"Note D ({display_v}, {display_d}): {'root' if not is_long else 'power'} {a} and {b} result {res}"
                     )
 
             elif v_type == 4:
@@ -519,6 +523,20 @@ class Symphony_Stack:
                     )
 
             elif v_type == 2:
+                # Staccato: Absolute value (The most common transformation).
+                # Tenuto: Negate sign (val * -1).
+                val = self.pop()
+                if not is_long:
+                    res = abs(val)
+                    op = "absolute value"
+                else:
+                    res = -val
+                    op = "negated"
+                self.push(res)
+                if p:
+                    print(f"Note E ({display_v}, {display_d}): {op} of {val} is {res}")
+
+            elif v_type == 3:
                 # Staccato: Bitwise XOR.
                 # Tenuto: Bitwise NOT.
                 if not is_long:
@@ -532,20 +550,6 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(f"Note E ({display_v}, {display_d}): {msg}")
-
-            elif v_type == 3:
-                # Staccato: Absolute value (The most common transformation).
-                # Tenuto: Negate sign (val * -1).
-                val = self.pop()
-                if not is_long:
-                    res = abs(val)
-                    op = "absolute value"
-                else:
-                    res = -val
-                    op = "negated"
-                self.push(res)
-                if p:
-                    print(f"Note E ({display_v}, {display_d}): {op} of {val} is {res}")
 
             elif v_type == 4:
                 # Staccato: Square root.
@@ -597,15 +601,6 @@ class Symphony_Stack:
                     print(f"\nNote F ({display_v}, {display_d}): {msg}")
 
             elif v_type == 2:
-                # Staccato: Print a Space (" ").
-                # Tenuto: Print a Newline ("\n").
-                output = " " if not is_long else "\n"
-                print(output, end="", flush=True)
-                if p:
-                    label = "space" if not is_long else "newline"
-                    print(f"\nNote F ({display_v}, {display_d}): outputted {label}")
-
-            elif v_type == 3:
                 # Staccato: Print as ASCII character.
                 # Tenuto: Print as raw number.
                 val = self.pop()
@@ -621,6 +616,15 @@ class Symphony_Stack:
                 if p:
                     # Added a space before 'outputted' for cleaner debug logs
                     print(f"\nNote F ({display_v}, {display_d}): outputted {output}")
+
+            elif v_type == 3:
+                # Staccato: Print a Space (" ").
+                # Tenuto: Print a Newline ("\n").
+                output = " " if not is_long else "\n"
+                print(output, end="", flush=True)
+                if p:
+                    label = "space" if not is_long else "newline"
+                    print(f"\nNote F ({display_v}, {display_d}): outputted {label}")
 
             elif v_type == 4:
                 # Staccato: Print as Hexadecimal.
@@ -665,6 +669,19 @@ class Symphony_Stack:
                     print(f"Note G ({display_v}, {display_d}): {msg}")
 
             elif v_type == 2:
+                # Staccato: Duplicate top element (The most common management op).
+                # Tenuto: Drop top element.
+                if not is_long:
+                    val = self._data_stack[-1]
+                    self.push(val)
+                    msg = f"duplicated {val}"
+                else:
+                    val = self.pop()
+                    msg = f"dropped {val}"
+                if p:
+                    print(f"Note G ({display_v}, {display_d}): {msg}")
+
+            elif v_type == 3:
                 # Staccato: Swap top two elements.
                 # Tenuto: Over (Copy 2nd element to top).
                 if not is_long:
@@ -677,19 +694,6 @@ class Symphony_Stack:
                     val = self._data_stack[-2]
                     self.push(val)
                     msg = f"copied {val} to top (Over)"
-                if p:
-                    print(f"Note G ({display_v}, {display_d}): {msg}")
-
-            elif v_type == 3:
-                # Staccato: Duplicate top element (The most common management op).
-                # Tenuto: Drop top element.
-                if not is_long:
-                    val = self._data_stack[-1]
-                    self.push(val)
-                    msg = f"duplicated {val}"
-                else:
-                    val = self.pop()
-                    msg = f"dropped {val}"
                 if p:
                     print(f"Note G ({display_v}, {display_d}): {msg}")
 
@@ -732,13 +736,6 @@ class Symphony_Stack:
                 jump_type = "positive" if not is_long else "negative"
 
             elif v_type == 2:
-                # Staccato: Jump if top two are equal (a == b).
-                # Tenuto: Jump if top two are unequal (a != b).
-                a, b = self.pop(), self.pop()
-                should_jump = a == b if not is_long else a != b
-                jump_type = "equality" if not is_long else "inequality"
-
-            elif v_type == 3:
                 # Staccato: Unconditional jump (The most common flow change).
                 # Tenuto: Jump to previous label.
                 if not is_long:
@@ -768,6 +765,13 @@ class Symphony_Stack:
 
                     # Skip the rest since we already jumped.
                     return
+                
+            elif v_type == 3:
+                # Staccato: Jump if top two are equal (a == b).
+                # Tenuto: Jump if top two are unequal (a != b).
+                a, b = self.pop(), self.pop()
+                should_jump = a == b if not is_long else a != b
+                jump_type = "equality" if not is_long else "inequality"
 
             elif v_type == 4:
                 # Staccato: Jump if a > b.
@@ -823,16 +827,6 @@ class Symphony_Stack:
                     op = "<="
 
             elif v_type == 2:
-                # Staccato: Greater than.
-                # Tenuto: Greater than or equal.
-                if not is_long:
-                    res = a > b
-                    op = ">"
-                else:
-                    res = a >= b
-                    op = ">="
-
-            elif v_type == 3:
                 # Staccato: Equality.
                 # Tenuto: Inequality.
                 if not is_long:
@@ -841,6 +835,16 @@ class Symphony_Stack:
                 else:
                     res = a != b
                     op = "!="
+
+            elif v_type == 3:
+                # Staccato: Greater than.
+                # Tenuto: Greater than or equal.
+                if not is_long:
+                    res = a > b
+                    op = ">"
+                else:
+                    res = a >= b
+                    op = ">="
 
             elif v_type == 4:
                 # Staccato: Logical AND (Both are non-zero).
