@@ -230,7 +230,7 @@ class Symphony_Midi_Manager:
                                 last_midi_event_timestamp = timestamp
 
         except KeyboardInterrupt:
-            # Handle graceful shutdown.
+            # We catch it here so the 'finally' block can run safely.
             pass
         finally:
             input_device.close()

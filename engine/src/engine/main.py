@@ -1,4 +1,9 @@
 import os
+
+# Suppress the pygame support prompt for cleaner console output.
+# (It wouldn't be shown anyway because of the clear_screen calls).
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "hide"
+
 import sys
 import json
 from datetime import datetime
@@ -11,9 +16,6 @@ from engine.midi import Symphony_Midi_Manager
 # --- Path constants ---
 # Get the directory of this python file to anchor our relative paths.
 script_dir = os.path.dirname(os.path.abspath(__file__))
-
-# Get current working directory for user file resolution.
-user_cwd = os.getcwd()
 
 # Define standard directories.
 MUSIC_SAMPLES_DIR = os.path.abspath(
@@ -44,7 +46,18 @@ def clear_screen():
 
 def print_header():
     print("🎼 SYMPHONY ESOLANG ENGINE")
-    print("Where Code is a Performance\n")
+    print("Where code is a performance.\n")
+
+
+# Global flag to track if the stack's audio player needs refreshing.
+# (e.g., When pygame.midi has been quit, the existing player becomes invalid).
+must_refresh_stack_audio = False
+
+
+def ensure_pygame_midi_initialized():
+    """Ensures that pygame.midi is initialized."""
+    if not pygame.midi.get_init():
+        pygame.midi.init()
 
 
 def load_user_config():
@@ -85,21 +98,25 @@ def list_files(
     if not os.path.exists(directory_path):
         os.makedirs(directory_path, exist_ok=True)
 
-    files = [f for f in os.listdir(directory_path) if f.endswith(extension)]
+    files = [
+        f for f in os.listdir(directory_path) if f.lower().endswith(extension.lower())
+    ]
 
     if not files:
         print(f"\n[!] {no_files_message}")
         input("\nPress enter to go back...")
         return None
 
-    print(f"\n--- Available {extension} Files ---")
+    clear_screen()
+    print(f"AVAILABLE {extension.upper()} FILES:\n")
+
     for idx, f in enumerate(files):
         print(f"{idx + 1}. {f}")
 
     while True:
         selection = input(f"\nEnter the number (or 'c' to cancel): ").strip()
 
-        if selection == "c":
+        if selection.lower() == "c":
             return None
 
         try:
@@ -117,9 +134,20 @@ def execute_symphony_file(
 ):
     """Parses and runs a symphony file."""
     try:
-        print(f"\n🎵 Loading score: {file_path}\n")
+        clear_screen()
+        print(f"🎵 Loading score: {file_path}\n")
+
         score = parser.parse_file(file_path)
+
+        # Refresh stack audio player if needed.
+        global must_refresh_stack_audio
+        if must_refresh_stack_audio:
+            stack.refresh_audio_player()
+            must_refresh_stack_audio = False
+
+        # Reset the stack before running.
         stack.reset()
+
         stack.run_score(score)
     except FileNotFoundError:
         print(f"Error: The file '{file_path}' was not found.")
@@ -129,12 +157,12 @@ def execute_symphony_file(
 
 def main():
     # --- Initialization ---
-    pygame.midi.init()
-
-    parser = Symphony_Parser()
+    ensure_pygame_midi_initialized()
 
     user_config = load_user_config()
     stack_config = user_config.get("stack_printing", {})
+
+    parser = Symphony_Parser()
 
     stack = Symphony_Stack(
         Symphony_Stack_Print_Config(
@@ -151,7 +179,6 @@ def main():
             clear_screen()
             print_header()
 
-            print("MAIN MENU:\n")
             print("1. Run your .symphony files")
             print("2. Run sample files (music / programs)")
             print("3. Run a recording")
@@ -164,6 +191,8 @@ def main():
 
             # --- Option 1: Run local user file ---
             if choice == "1":
+                ensure_pygame_midi_initialized()
+
                 selected_file = list_files(
                     USER_SYMPHONY_DIR,
                     ".symphony",
@@ -171,11 +200,14 @@ def main():
                 )
                 if selected_file:
                     execute_symphony_file(parser, stack, selected_file)
-                    input("\nPress Enter to continue...")
+                    input("\nPress enter to return to menu...")
 
             # --- Option 2: Run samples ---
             elif choice == "2":
-                print("\n--- Sample Categories ---")
+                ensure_pygame_midi_initialized()
+
+                clear_screen()
+                print("SAMPLE CATEGORIES:\n")
                 print("1. Music Examples")
                 print("2. Program Examples")
                 sub_choice = input("\nSelect category (or 'c' to cancel): ").strip()
@@ -194,10 +226,12 @@ def main():
                     )
                     if selected_file:
                         execute_symphony_file(parser, stack, selected_file)
-                        input("\nPress Enter to continue...")
+                        input("\nPress enter to return to menu...")
 
             # --- Option 3: Run recording ---
             elif choice == "3":
+                ensure_pygame_midi_initialized()
+
                 selected_file = list_files(
                     USER_RECORDINGS_DIR,
                     ".symphony",
@@ -205,10 +239,12 @@ def main():
                 )
                 if selected_file:
                     execute_symphony_file(parser, stack, selected_file)
-                    input("\nPress Enter to continue...")
+                    input("\nPress enter to return to menu...")
 
             # --- Option 4: MIDI to symphony ---
             elif choice == "4":
+                ensure_pygame_midi_initialized()
+
                 selected_midi = list_files(
                     USER_MIDI_INPUT_DIR,
                     ".mid",
@@ -217,7 +253,7 @@ def main():
 
                 if selected_midi:
                     output_name = input(
-                        "\nEnter a name for the output .symphony file: "
+                        "Enter a name for the output .symphony file: "
                     ).strip()
                     if not output_name.endswith(".symphony"):
                         output_name += ".symphony"
@@ -230,73 +266,98 @@ def main():
                     except Exception as e:
                         print(f"[Error] Conversion failed: {e}")
 
-                    input("\nPress Enter to continue...")
+                    input("\nPress enter to return to menu...")
 
             # --- Option 5: Real-time MIDI ---
             elif choice == "5":
-                devices = midi_manager.list_midi_inputs()
-
-                if not devices:
-                    print("\n[!] No MIDI input devices found.")
-                    input("\nPress Enter to return...")
-                    continue
-
-                print("\n--- Available Devices: ---")
-                for idx, name in devices:
-                    print(f"{idx}: {name}")
+                ensure_pygame_midi_initialized()
 
                 try:
-                    device_id_input = input(
-                        "\nEnter Device ID (or 'c' to cancel): "
-                    ).strip()
-                    if device_id_input == "c":
+                    devices = midi_manager.list_midi_inputs()
+
+                    if not devices:
+                        print("\n[!] No MIDI input devices found.")
+                        input("\nPress enter to return to menu...")
+                        # The 'finally' block will run automatically here.
                         continue
-                    device_id = int(device_id_input)
-                    if device_id <= 0 or device_id > len(devices):
-                        raise ValueError
-                except ValueError:
-                    print("Invalid ID.")
-                    input("\nPress Enter to return...")
-                    continue
 
-                def on_instruction(instr):
-                    token = parser.parse_single_instruction(instr)
-                    if token is not None:
-                        # Special helper note: Reset stack on high C (C8).
-                        if isinstance(token, C_Note_Token) and token.octave == 8:
-                            stack.reset()
-                            print("\n[C8 Played - Stack Reset]\n")
-                        else:
-                            try:
-                                stack.run_single_instruction(token)
-                            except Exception as e:
-                                print(f"[Runtime Error]: {e}")
+                    clear_screen()
+                    print("AVAILABLE DEVICES:\n")
 
-                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                save_filename = f"live_{timestamp}.symphony"
-                save_path = os.path.join(USER_RECORDINGS_DIR, save_filename)
+                    for idx, name in devices:
+                        print(f"{idx}: {name}")
 
-                os.makedirs(USER_RECORDINGS_DIR, exist_ok=True)
+                    device_id_input = input(
+                        "\nEnter the device ID (or 'c' to cancel): "
+                    ).strip()
+                    if device_id_input.lower() == "c":
+                        # The 'finally' block will run automatically here.
+                        continue
 
-                print(f"\n🔴 Listening on device {device_id}...")
-                print(
-                    "Play C8 to reset the stack if you mess up during the performance (it happens to all musicians!)."
-                )
-                print("Press Ctrl + C to stop and save.\n")
+                    valid_ids = [d[0] for d in devices]
+                    try:
+                        device_id = int(device_id_input)
+                    except ValueError:
+                        device_id = None
 
-                # Reset stack before starting.
-                stack.reset()
+                    if device_id not in valid_ids:
+                        print("Invalid device ID.")
+                        input("\nPress enter to return to menu...")
+                        continue
 
-                try:
+                    def on_instruction(instr):
+                        token = parser.parse_single_instruction(instr)
+                        if token is not None:
+                            # Special helper note: reset stack on high C (C8).
+                            if isinstance(token, C_Note_Token) and token.octave == 8:
+                                stack.reset()
+                                print("\n[C8 Played - Stack Reset]\n")
+                            else:
+                                # Extra safe try-except to avoid breaking the listening loop.
+                                # (Should not be needed normally, as the stack already handles errors).
+                                try:
+                                    stack.run_single_instruction(token)
+                                except Exception as e:
+                                    print(f"[Runtime Error]: {e}")
+
+                    # Prepare paths.
+                    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                    save_filename = f"live_{timestamp}.symphony"
+                    save_path = os.path.join(USER_RECORDINGS_DIR, save_filename)
+                    os.makedirs(USER_RECORDINGS_DIR, exist_ok=True)
+
+                    clear_screen()
+                    print(f"🔴 Listening on device {device_id}...\n")
+                    print(
+                        "Play C8 to reset the stack if you mess up during the performance (it happens to all musicians!)."
+                    )
+                    print("Press Ctrl + C to stop.")
+
+                    # Reset the stack before starting.
+                    stack.reset()
+
+                    # Start listening.
                     midi_manager.listen(
                         device_id=device_id,
                         on_instruction=on_instruction,
                         save_path=save_path,
                     )
-                except KeyboardInterrupt:
-                    print(f"\nPerformance stopped. Saved as {save_filename}")
 
-                input("\nPress Enter to return...")
+                    input("\nPress enter to return to menu...")
+
+                except Exception as e:
+                    print(f"MIDI Error: {e}")
+                    input("\nPress enter to return to menu...")
+
+                finally:
+                    # Always quit MIDI when leaving this block.
+                    # This avoids "PortMidi: Invalid device ID" errors later.
+                    pygame.midi.quit()
+
+                    # Always refresh the stack's audio player after quitting MIDI.
+                    # This avoids "PortMidi: Bad pointer" or "Invalid device ID" errors later.
+                    global must_refresh_stack_audio
+                    must_refresh_stack_audio = True
 
             elif choice == "6":
                 user_config = load_user_config()
@@ -354,16 +415,13 @@ def main():
 
             else:
                 print("Invalid option. Please try again.")
-                input("\nPress Enter to continue...")
-
-    except KeyboardInterrupt:
-        print("\n\nSymphony Engine terminated by user. Goodbye!")
-
+                input("\nPress enter to continue...")
+    except (KeyboardInterrupt, EOFError):
+        print("\n\nExiting Symphony. Goodbye!")
     finally:
         # Cleanup.
-        stack.close_audio()
+        stack.close_audio_player()
         pygame.midi.quit()
-
         sys.exit(0)
 
 

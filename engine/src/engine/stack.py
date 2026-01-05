@@ -84,7 +84,7 @@ class Symphony_Stack:
     def pop(self):
         if not self.is_empty():
             return self._data_stack.pop()
-        raise IndexError("Symphony Error: The stack is empty!")
+        raise IndexError("The stack is empty!")
 
     def is_empty(self):
         return len(self._data_stack) == 0
@@ -264,7 +264,7 @@ class Symphony_Stack:
         if not any(
             any(isinstance(token, Start_Token) for token in row) for row in matrix
         ):
-            raise ValueError("Symphony Error: No [start] instruction found.")
+            raise ValueError("No [start] instruction found.")
 
         # Map labels.
         self.labels.clear()
@@ -765,7 +765,7 @@ class Symphony_Stack:
 
                     # Skip the rest since we already jumped.
                     return
-                
+
             elif v_type == 3:
                 # Staccato: Jump if top two are equal (a == b).
                 # Tenuto: Jump if top two are unequal (a != b).
@@ -864,8 +864,10 @@ class Symphony_Stack:
                     f"Note B ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
                 )
 
-    def close_audio(self) -> None:
+    def refresh_audio_player(self) -> None:
+        """Refreshes audio resources (e.g., after a device change)."""
+        self.audio_player.refresh_audio_player()
+
+    def close_audio_player(self) -> None:
         """Cleans up audio resources."""
-        # Wait a moment to ensure all audio has finished.
-        time.sleep(1.0)
-        self.audio_player.close()
+        self.audio_player.close_audio_player()

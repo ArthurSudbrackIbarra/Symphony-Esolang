@@ -14,12 +14,8 @@ class Symphony_Audio:
     """Handles MIDI audio playback using pygame.midi."""
 
     def __init__(self, instrument_id: int = 0):
-        port = pygame.midi.get_default_output_id()
-        if port == -1:
-            raise Exception("No MIDI output device found.")
-
-        self.player = pygame.midi.Output(port)
-        self.player.set_instrument(instrument_id)
+        self.instrument_id = instrument_id
+        self.player = self._create_audio_player(instrument_id)
 
         self._off_queue: List[Tuple[float, int]] = []
         self._active_notes: Dict[int, int] = {}
@@ -31,7 +27,19 @@ class Symphony_Audio:
         )
         self._scheduler_thread.start()
 
+    def _create_audio_player(self, instrument_id: int) -> pygame.midi.Output:
+        """Creates and returns a MIDI output player."""
+        port = pygame.midi.get_default_output_id()
+        if port == -1:
+            raise Exception("No MIDI output device found.")
+
+        player = pygame.midi.Output(port)
+        player.set_instrument(instrument_id)
+
+        return player
+
     def _scheduler_loop(self):
+        """Background thread loop to handle scheduled note offs."""
         while self._running:
             now = time.perf_counter()
             with self._lock:
@@ -50,9 +58,11 @@ class Symphony_Audio:
             time.sleep(0.001)
 
     def set_instrument(self, instrument_id: int):
+        """Sets the MIDI instrument."""
         self.player.set_instrument(instrument_id)
 
     def play(self, input_data: Union[Base_Note_Token, List[Base_Note_Token]]):
+        """Plays one or more notes based on the provided token(s)."""
         tokens = input_data if isinstance(input_data, list) else [input_data]
         now = time.perf_counter()
 
@@ -77,7 +87,14 @@ class Symphony_Audio:
                 stop_at = now + (duration_ms / 1000.0)
                 heapq.heappush(self._off_queue, (stop_at, note_num))
 
-    def close(self):
+    def refresh_audio_player(self):
+        """Refreshes the MIDI player (e.g., after device changes)."""
+        with self._lock:
+            self.player.close()
+            self.player = self._create_audio_player(self.instrument_id)
+
+    def close_audio_player(self):
+        """Cleans up audio resources."""
         # Before closing, wait until the queue is actually empty.
         # This prevents notes at the end of the song from being cut off.
         while True:
