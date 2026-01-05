@@ -76,7 +76,8 @@ Symphony uses a line-based rhythmic system based on the **BPM** (Beats Per Minut
 a  // Beat 1: Play A.
 b  // Beat 2: Play B.
    // Beat 3: Rest (Silence).
-c  // Beat 4: Play C.
+   // Beat 4: Another Rest.
+c  // Beat 5: Play C.
 ```
 
 ### Chords & Multi-Layering (Simultaneous Execution)
