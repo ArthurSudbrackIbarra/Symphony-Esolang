@@ -1,4 +1,4 @@
-# Python-generated files
+# Python-generated files.
 __pycache__/
 *.py[oc]
 build/
@@ -6,10 +6,10 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
+# Virtual environments.
 .venv
 
-# Symphony User Files
+# Symphony user files.
 user/midi/*.mid
 user/recordings/*.symphony
 user/symphony/*.symphony

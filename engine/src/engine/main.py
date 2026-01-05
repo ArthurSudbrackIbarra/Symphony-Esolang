@@ -49,11 +49,6 @@ def print_header():
     print("Where code is a performance.\n")
 
 
-# Global flag to track if the stack's audio player needs refreshing.
-# (e.g., When pygame.midi has been quit, the existing player becomes invalid).
-must_refresh_stack_audio = False
-
-
 def ensure_pygame_midi_initialized():
     """Ensures that pygame.midi is initialized."""
     if not pygame.midi.get_init():
@@ -136,18 +131,8 @@ def execute_symphony_file(
     try:
         clear_screen()
         print(f"🎵 Loading score: {file_path}\n")
-
         score = parser.parse_file(file_path)
-
-        # Refresh stack audio player if needed.
-        global must_refresh_stack_audio
-        if must_refresh_stack_audio:
-            stack.refresh_audio_player()
-            must_refresh_stack_audio = False
-
-        # Reset the stack before running.
         stack.reset()
-
         stack.run_score(score)
     except FileNotFoundError:
         print(f"Error: The file '{file_path}' was not found.")
@@ -285,7 +270,7 @@ def main():
                     print("AVAILABLE DEVICES:\n")
 
                     for idx, name in devices:
-                        print(f"{idx}: {name}")
+                        print(f"ID: {idx} - {name}")
 
                     device_id_input = input(
                         "\nEnter the device ID (or 'c' to cancel): "
@@ -346,8 +331,10 @@ def main():
                     input("\nPress enter to return to menu...")
 
                 except Exception as e:
-                    print(f"\nMIDI Error: {e}")
-                    input("\nPress enter to return to menu...")
+                    if isinstance(e, (KeyboardInterrupt, EOFError)):
+                        print("\n\n[!] Stopped listening to MIDI input.")
+                    else:
+                        print(f"\nMIDI Error: {e}")
 
                 finally:
                     # Always quit MIDI when leaving this block.
@@ -356,8 +343,8 @@ def main():
 
                     # Always refresh the stack's audio player after quitting MIDI.
                     # This avoids "PortMidi: Bad pointer" or "Invalid device ID" errors later.
-                    global must_refresh_stack_audio
-                    must_refresh_stack_audio = True
+                    pygame.midi.init()
+                    stack.refresh_audio_player()
 
             elif choice == "6":
                 user_config = load_user_config()

@@ -1,7 +1,7 @@
 // Classic 'Hello, World!' program in Symphony.
 
 [start]
-[set-bpm 160]
+[set-bpm 200]
 
 // --- PART 1: "Hello, " ---
 
