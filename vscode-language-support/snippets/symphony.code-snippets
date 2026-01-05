@@ -59,6 +59,11 @@
     "body": ["[force-velocity off]"],
     "description": "[force-velocity off] - Returns velocity control to individual notes."
   },
+  "Set Default Duration": {
+    "prefix": "set-default-duration",
+    "body": ["[set-default-duration ${1:500}]"],
+    "description": "[set-default-duration <ms>] - Sets duration for notes without a 'd' param."
+  },
   "Force Duration On": {
     "prefix": "force-duration-on",
     "body": ["[force-duration on ${1:1500}]"],
