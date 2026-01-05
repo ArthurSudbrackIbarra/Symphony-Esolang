@@ -346,7 +346,7 @@ def main():
                     input("\nPress enter to return to menu...")
 
                 except Exception as e:
-                    print(f"MIDI Error: {e}")
+                    print(f"\nMIDI Error: {e}")
                     input("\nPress enter to return to menu...")
 
                 finally:

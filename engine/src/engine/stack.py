@@ -354,13 +354,11 @@ class Symphony_Stack:
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Logic for notes C through B based on Pitch, Velocity, and Duration."""
 
-        # Determine raw velocity and duration based on defaults or forced values.
-        raw_v = token.velocity if token.velocity is not None else self.default_velocity
-        raw_d = (
-            token.duration_ms
-            if token.duration_ms is not None
-            else self.default_duration
-        )
+        # By this time, all defaults/forces have been applied.
+        # token.octave, token.velocity, token.duration_ms are all set.
+        raw_o = token.octave
+        raw_v = token.velocity
+        raw_d = token.duration_ms
 
         if raw_v <= 40:
             v_label = "Pianissimo"
@@ -380,6 +378,7 @@ class Symphony_Stack:
             v_type = 4
 
         p = self.print_config.instructions
+        note_prefix = f"Note {token.pitch.value}{raw_o}"
 
         # Classify duration as Staccato (short) or Tenuto (long).
         is_long = raw_d >= 600
@@ -397,7 +396,9 @@ class Symphony_Stack:
                 val = -1.0 if not is_long else -0.1
                 self.push(val)
                 if p:
-                    print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): pushed {val} to stack"
+                    )
 
             elif v_type == 1:
                 # Staccato: Push zero point one.
@@ -405,7 +406,9 @@ class Symphony_Stack:
                 val = 0.1 if not is_long else 0.01
                 self.push(val)
                 if p:
-                    print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): pushed {val} to stack"
+                    )
 
             elif v_type == 2:
                 # Staccato: Push one.
@@ -413,7 +416,9 @@ class Symphony_Stack:
                 val = 1.0 if not is_long else 0.0
                 self.push(val)
                 if p:
-                    print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): pushed {val} to stack"
+                    )
 
             elif v_type == 3:
                 # Staccato: Push ten.
@@ -421,7 +426,9 @@ class Symphony_Stack:
                 val = 10.0 if not is_long else 100.0
                 self.push(val)
                 if p:
-                    print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): pushed {val} to stack"
+                    )
 
             elif v_type == 4:
                 # Staccato: Push the value of PI.
@@ -429,7 +436,9 @@ class Symphony_Stack:
                 val = 3.14159 if not is_long else 2.71828
                 self.push(val)
                 if p:
-                    print(f"Note C ({display_v}, {display_d}): pushed {val} to stack")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): pushed {val} to stack"
+                    )
 
         # --- NOTE D: THE ARTISAN (Basic Arithmetic) ---
         # Note D performs mathematical operations between two numbers.
@@ -442,7 +451,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note D ({display_v}, {display_d}): {'incremented' if not is_long else 'decremented'} {val} to {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'incremented' if not is_long else 'decremented'} {val} to {res}"
                     )
 
             elif v_type == 1:
@@ -453,7 +462,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note D ({display_v}, {display_d}): {'multiplied' if not is_long else 'divided'} {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'multiplied' if not is_long else 'divided'} {a} and {b} result {res}"
                     )
 
             elif v_type == 2:
@@ -464,7 +473,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note D ({display_v}, {display_d}): {'added' if not is_long else 'subtracted'} {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'added' if not is_long else 'subtracted'} {a} and {b} result {res}"
                     )
 
             elif v_type == 3:
@@ -475,7 +484,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note D ({display_v}, {display_d}): {'root' if not is_long else 'power'} {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'root' if not is_long else 'power'} {a} and {b} result {res}"
                     )
 
             elif v_type == 4:
@@ -486,7 +495,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note D ({display_v}, {display_d}): {'modulo' if not is_long else 'floor'} division of {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'modulo' if not is_long else 'floor'} division of {a} and {b} result {res}"
                     )
 
         # --- NOTE E: THE TRANSFORMER (Bitwise & Unary) ---
@@ -504,7 +513,9 @@ class Symphony_Stack:
                     op = "ceiled"
                 self.push(res)
                 if p:
-                    print(f"Note E ({display_v}, {display_d}): {op} {val} to {res}")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): {op} {val} to {res}"
+                    )
 
             elif v_type == 1:
                 # Staccato: Bitwise AND.
@@ -519,7 +530,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"Note E ({display_v}, {display_d}): bitwise {op} on {a}, {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): bitwise {op} on {a}, {b} result {res}"
                     )
 
             elif v_type == 2:
@@ -534,7 +545,9 @@ class Symphony_Stack:
                     op = "negated"
                 self.push(res)
                 if p:
-                    print(f"Note E ({display_v}, {display_d}): {op} of {val} is {res}")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): {op} of {val} is {res}"
+                    )
 
             elif v_type == 3:
                 # Staccato: Bitwise XOR.
@@ -549,7 +562,7 @@ class Symphony_Stack:
                     msg = f"bitwise NOT on {a} result {res}"
                 self.push(res)
                 if p:
-                    print(f"Note E ({display_v}, {display_d}): {msg}")
+                    print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
             elif v_type == 4:
                 # Staccato: Square root.
@@ -563,7 +576,9 @@ class Symphony_Stack:
                     op = "natural log"
                 self.push(res)
                 if p:
-                    print(f"Note E ({display_v}, {display_d}): {op} of {val} is {res}")
+                    print(
+                        f"{note_prefix} ({display_v}, {display_d}): {op} of {val} is {res}"
+                    )
 
         # --- NOTE F: THE VOICE (Input/Output) ---
         # Note F handles input and output operations (I/O).
@@ -579,7 +594,7 @@ class Symphony_Stack:
                     val = float(ord(inp[0])) if inp else 0.0
                 self.push(val)
                 if p:
-                    print(f"Note F ({display_v}, {display_d}): captured {val}")
+                    print(f"{note_prefix} ({display_v}, {display_d}): captured {val}")
 
             elif v_type == 1:
                 # Staccato: Read a full floating point number.
@@ -598,7 +613,7 @@ class Symphony_Stack:
                     print(output, end=" ", flush=True)
                     msg = f"outputted {output}"
                 if p:
-                    print(f"\nNote F ({display_v}, {display_d}): {msg}")
+                    print(f"\n{note_prefix} ({display_v}, {display_d}): {msg}")
 
             elif v_type == 2:
                 # Staccato: Print as ASCII character.
@@ -615,7 +630,9 @@ class Symphony_Stack:
                     print(output, end=" ", flush=True)
                 if p:
                     # Added a space before 'outputted' for cleaner debug logs
-                    print(f"\nNote F ({display_v}, {display_d}): outputted {output}")
+                    print(
+                        f"\n{note_prefix} ({display_v}, {display_d}): outputted {output}"
+                    )
 
             elif v_type == 3:
                 # Staccato: Print a Space (" ").
@@ -624,7 +641,9 @@ class Symphony_Stack:
                 print(output, end="", flush=True)
                 if p:
                     label = "space" if not is_long else "newline"
-                    print(f"\nNote F ({display_v}, {display_d}): outputted {label}")
+                    print(
+                        f"\n{note_prefix} ({display_v}, {display_d}): outputted {label}"
+                    )
 
             elif v_type == 4:
                 # Staccato: Print as Hexadecimal.
@@ -633,7 +652,9 @@ class Symphony_Stack:
                 output = hex(val) if not is_long else bin(val)
                 print(output, end=" ", flush=True)
                 if p:
-                    print(f"\nNote F ({display_v}, {display_d}): outputted {output}")
+                    print(
+                        f"\n{note_prefix} ({display_v}, {display_d}): outputted {output}"
+                    )
 
         # --- NOTE G: THE CONDUCTOR (Stack Management) ---
         # Note G manipulates the order and size of the stack.
@@ -649,7 +670,7 @@ class Symphony_Stack:
                     self.pop()
                     msg = "dropped top two elements"
                 if p:
-                    print(f"Note G ({display_v}, {display_d}): {msg}")
+                    print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
             elif v_type == 1:
                 # Staccato: Rotate top three (a b c -> b c a).
@@ -666,7 +687,7 @@ class Symphony_Stack:
                     self.push(top)
                     msg = "nipped (removed second element)"
                 if p:
-                    print(f"Note G ({display_v}, {display_d}): {msg}")
+                    print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
             elif v_type == 2:
                 # Staccato: Duplicate top element (The most common management op).
@@ -679,7 +700,7 @@ class Symphony_Stack:
                     val = self.pop()
                     msg = f"dropped {val}"
                 if p:
-                    print(f"Note G ({display_v}, {display_d}): {msg}")
+                    print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
             elif v_type == 3:
                 # Staccato: Swap top two elements.
@@ -695,7 +716,7 @@ class Symphony_Stack:
                     self.push(val)
                     msg = f"copied {val} to top (Over)"
                 if p:
-                    print(f"Note G ({display_v}, {display_d}): {msg}")
+                    print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
             elif v_type == 4:
                 # Staccato: Tuck (Copy top and insert below 2nd: a b -> a b a).
@@ -712,7 +733,7 @@ class Symphony_Stack:
                     self.push(val)
                     msg = "moved stack bottom to top"
                 if p:
-                    print(f"Note G ({display_v}, {display_d}): {msg}")
+                    print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
         # --- NOTE A: THE NAVIGATOR (Control Flow) ---
         # Note A jumps to labels or halts the performance.
@@ -755,12 +776,12 @@ class Symphony_Stack:
                         self.instruction_pointer = prev_label_ip - 1
                         if p:
                             print(
-                                f"Note A ({display_v}, {display_d}): jumped to previous label '{prev_label_name}'"
+                                f"{note_prefix} ({display_v}, {display_d}): jumped to previous label '{prev_label_name}'"
                             )
                     else:
                         if p:
                             print(
-                                f"Note A ({display_v}, {display_d}): no previous label found, no jump performed"
+                                f"{note_prefix} ({display_v}, {display_d}): no previous label found, no jump performed"
                             )
 
                     # Skip the rest since we already jumped.
@@ -785,17 +806,17 @@ class Symphony_Stack:
                     self.instruction_pointer = self.labels[target] - 1
                 if p:
                     print(
-                        f"Note A ({display_v}, {display_d}): jump to '{target}' ({jump_type}) result: {should_jump}"
+                        f"{note_prefix} ({display_v}, {display_d}): jump to '{target}' ({jump_type}) result: {should_jump}"
                     )
             else:
                 if p:
                     if target is None:
                         print(
-                            f"Note A ({display_v}, {display_d}): no target label specified"
+                            f"{note_prefix} ({display_v}, {display_d}): no target label specified"
                         )
                     else:
                         print(
-                            f"Note A ({display_v}, {display_d}): label '{target}' not found"
+                            f"{note_prefix} ({display_v}, {display_d}): label '{target}' not found"
                         )
 
         # --- NOTE B: THE CRITIC (Logic/Comparison) ---
@@ -861,7 +882,7 @@ class Symphony_Stack:
             self.push(result_val)
             if p:
                 print(
-                    f"Note B ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
+                    f"{note_prefix} ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
                 )
 
     def refresh_audio_player(self) -> None:
