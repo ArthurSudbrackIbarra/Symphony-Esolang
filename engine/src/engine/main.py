@@ -332,7 +332,7 @@ def main():
 
                 except Exception as e:
                     if isinstance(e, (KeyboardInterrupt, EOFError)):
-                        print("\n\n[!] Stopped listening to MIDI input.")
+                        print("\n[!] Stopped listening to MIDI input.")
                     else:
                         print(f"\nMIDI Error: {e}")
 

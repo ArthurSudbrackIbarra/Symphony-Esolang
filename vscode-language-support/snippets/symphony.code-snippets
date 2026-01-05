@@ -82,7 +82,7 @@
   "Note C: Constants": {
     "prefix": "note-c",
     "body": ["c${1:4} v${2:110} d${3:500}"],
-    "description": "Note C (Constants) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: 1.0 / 0.0] • [v0-40: -1.0 / -0.1] • [v41-65: 0.1 / 0.01] • [v91-105: 10.0 / 100.0] • [v106-127: PI / Euler]"
+    "description": "Note C (Constants) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: 1.0 / 0.0] • [v0-40: -1.0 / -0.1] • [v41-65: 0.1 / 0.01] • [v91-110: 10.0 / 100.0] • [v111-127: PI / Euler]"
   },
   "Note C#: Constants": {
     "prefix": "note-c-sharp",
@@ -97,7 +97,7 @@
   "Note D: Arithmetic": {
     "prefix": "note-d",
     "body": ["d${1:4} v${2:110} d${3:500}"],
-    "description": "Note D (Arithmetic) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Add / Sub] • [v0-40: Inc / Dec] • [v41-65: Mul / Div] • [v91-105: Root / Power] • [v106-127: Mod / Floor Div]"
+    "description": "Note D (Arithmetic) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Add / Sub] • [v0-40: Inc / Dec] • [v41-65: Mul / Div] • [v91-110: Root / Power] • [v111-127: Mod / Floor Div]"
   },
   "Note D#: Arithmetic": {
     "prefix": "note-d-sharp",
@@ -112,7 +112,7 @@
   "Note E: Transformers": {
     "prefix": "note-e",
     "body": ["e${1:4} v${2:110} d${3:500}"],
-    "description": "Note E (Unary/Bit) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Abs / Neg] • [v0-40: Floor / Ceil] • [v41-65: AND / OR] • [v91-105: XOR / NOT] • [v106-127: Sqrt / Log]"
+    "description": "Note E (Unary/Bit) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Abs / Neg] • [v0-40: Floor / Ceil] • [v41-65: AND / OR] • [v91-110: XOR / NOT] • [v111-127: Sqrt / Log]"
   },
   "Note E#: Voice (I/O)": {
     "prefix": "note-e-sharp",
@@ -127,7 +127,7 @@
   "Note F: Voice (I/O)": {
     "prefix": "note-f",
     "body": ["f${1:4} v${2:110} d${3:500}"],
-    "description": "Note F (I/O) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: ASCII / Num] • [v0-40: Read Dig / Read Char] • [v41-65: Read Float / Print Fixed] • [v91-105: Space / Newline] • [v106-127: Hex / Binary]"
+    "description": "Note F (I/O) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: ASCII / Num] • [v0-40: Read Dig / Read Char] • [v41-65: Read Float / Print Fixed] • [v91-110: Space / Newline] • [v111-127: Hex / Binary]"
   },
   "Note F#: Voice (I/O)": {
     "prefix": "note-f-sharp",
@@ -142,7 +142,7 @@
   "Note G: Conductor": {
     "prefix": "note-g",
     "body": ["g${1:4} v${2:110} d${3:500}"],
-    "description": "Note G (Stack) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Dup / Drop] • [v0-40: Clear / Drop 2] • [v41-65: Rotate / Nip] • [v91-105: Swap / Over] • [v106-127: Tuck / Roll]"
+    "description": "Note G (Stack) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Dup / Drop] • [v0-40: Clear / Drop 2] • [v41-65: Rotate / Nip] • [v91-110: Swap / Over] • [v111-127: Tuck / Roll]"
   },
   "Note G#: Conductor": {
     "prefix": "note-g-sharp",
@@ -157,7 +157,7 @@
   "Note A: Navigator": {
     "prefix": "note-a",
     "body": ["a${1:4} v${2:110} d${3:500} :${4:target}:"],
-    "description": "Note A (Flow) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Jump / Jump Prev] • [v0-40: If val == 0 / If val != 0] • [v41-65: If val > 0 / If val < 0] • [v91-105: If a == b / If a != b] • [v106-127: If a > b / If a < b]"
+    "description": "Note A (Flow) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Jump / Jump Prev] • [v0-40: If val == 0 / If val != 0] • [v41-65: If val > 0 / If val < 0] • [v91-110: If a == b / If a != b] • [v111-127: If a > b / If a < b]"
   },
   "Note A#: Navigator": {
     "prefix": "note-a-sharp",
@@ -172,7 +172,7 @@
   "Note B: Critic": {
     "prefix": "note-b",
     "body": ["b${1:4} v${2:110} d${3:500}"],
-    "description": "Note B (Logic) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: a == b / a != b] • [v0-40: Prox / Prec] • [v41-65: a < b / a <= b] • [v91-105: a > b / a >= b] • [v106-127: AND / OR]"
+    "description": "Note B (Logic) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: a == b / a != b] • [v0-40: Prox / Prec] • [v41-65: a < b / a <= b] • [v91-110: a > b / a >= b] • [v111-127: AND / OR]"
   },
   "Note B#: Constants": {
     "prefix": "note-b-sharp",

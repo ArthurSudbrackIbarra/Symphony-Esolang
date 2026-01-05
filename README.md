@@ -53,8 +53,8 @@ Velocity (0–127) represents how hard a note is struck. In Symphony, this direc
 | **1** | **Pianissimo (pp)**  | 0-40       | Very Soft Volume              |
 | **2** | **Piano (p)**        | 41-65      | Soft Volume                   |
 | **3** | **Mezzo-Piano (mp)** | **66-90**  | **Standard Volume (Default)** |
-| **4** | **Mezzo-Forte (mf)** | 91-105     | Moderately Loud Volume        |
-| **5** | **Fortissimo (ff)**  | 106-127    | Very Loud Volume              |
+| **4** | **Mezzo-Forte (mf)** | 91-110     | Moderately Loud Volume        |
+| **5** | **Fortissimo (ff)**  | 111-127    | Very Loud Volume              |
 
 ### 2. Duration (Articulation)
 
@@ -143,8 +143,8 @@ Used to push primitive numbers onto the stack.
 | 0-40            | Push -1.0         | Push -0.1            |
 | 41-65           | Push 0.1          | Push 0.01            |
 | **66-90**       | **Push 1.0**      | **Push 0.0**         |
-| 91-105          | Push 10.0         | Push 100.0           |
-| 106-127         | Push PI (3.14159) | Push Euler (2.71828) |
+| 91-110          | Push 10.0         | Push 100.0           |
+| 111-127         | Push PI (3.14159) | Push Euler (2.71828) |
 
 ### Notes D/D#/E♭: The Artisan (Arithmetic)
 
@@ -155,8 +155,8 @@ Performs math between the top two elements (let **a** be the second element and 
 | 0-40            | Increment (val + 1)          | Decrement (val - 1)         |
 | 41-65           | Multiply (a \* b)            | Divide (a / b)              |
 | **66-90**       | **Add (a + b)**              | **Subtract (a - b)**        |
-| 91-105          | Root (a to the power of 1/b) | Power (a to the power of b) |
-| 106-127         | Modulo (a % b)               | Floor Division (a // b)     |
+| 91-110          | Root (a to the power of 1/b) | Power (a to the power of b) |
+| 111-127         | Modulo (a % b)               | Floor Division (a // b)     |
 
 ### Notes E/F♭: The Transformer (Bitwise & Unary)
 
@@ -167,7 +167,7 @@ Transforms single values or performs integer bitwise operations.
 | 0-40            | Floor (Round Down) | Ceil (Round Up)             |
 | 41-65           | Bitwise AND        | Bitwise OR                  |
 | **66-90**       | **Absolute Value** | **Negate Sign (val \* -1)** |
-| 91-105          | Bitwise XOR        | Bitwise NOT                 |
+| 91-110          | Bitwise XOR        | Bitwise NOT                 |
 | 105-127         | Square Root        | Natural Log (ln)            |
 
 ### Notes F/F#/G♭: The Voice (I/O)
@@ -179,8 +179,8 @@ Handles all input and output operations.
 | 0-40            | Read Digit (0-9)        | Read ASCII Char                |
 | 41-65           | Read Floating Point     | Print Fixed-Point (2 decimals) |
 | **66-90**       | **Print as ASCII Char** | **Print as Raw Number**        |
-| 91-105          | Print Space (" ")       | Print Newline ("\n")           |
-| 106-127         | Print as Hexadecimal    | Print as Binary                |
+| 91-110          | Print Space (" ")       | Print Newline ("\n")           |
+| 111-127         | Print as Hexadecimal    | Print as Binary                |
 
 ### Notes G/G#/A♭: The Conductor (Stack Management)
 
@@ -191,8 +191,8 @@ Manipulates the order and state of the data stack.
 | 0-40            | Clear Stack                   | Drop Top 2 Elements      |
 | 41-65           | Rotate Top 3 (a b c -> b c a) | Nip (Remove 2nd Element) |
 | **66-90**       | **Duplicate Top Element**     | **Drop Top Element**     |
-| 91-105          | Swap Top 2 Elements           | Over (Copy 2nd to Top)   |
-| 106-127         | Tuck (Copy Top Below 2nd)     | Roll (Bottom to Top)     |
+| 91-110          | Swap Top 2 Elements           | Over (Copy 2nd to Top)   |
+| 111-127         | Tuck (Copy Top Below 2nd)     | Roll (Bottom to Top)     |
 
 ### Notes A/A#/B♭: The Navigator (Control Flow)
 
@@ -203,8 +203,8 @@ Handles conditional jumps to labels. Let **a** be the second element and **b** b
 | 0-40            | Jump if Zero           | Jump if Not Zero           |
 | 41-65           | Jump if Positive (> 0) | Jump if Negative (< 0)     |
 | **66-90**       | **Unconditional Jump** | **Jump to Previous Label** |
-| 91-105          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
-| 106-127         | Jump if a > b          | Jump if a < b              |
+| 91-110          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
+| 111-127         | Jump if a > b          | Jump if a < b              |
 
 ### Notes B/C♭: The Critic (Logic)
 
@@ -215,8 +215,8 @@ Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a
 | 0-40            | Proximity (Within 1.0) | Precision (Within 0.01)   |
 | 41-65           | Less Than (a < b)      | Less or Equal (a <= b)    |
 | **66-90**       | **Equality (a == b)**  | **Inequality (a != b)**   |
-| 91-105          | Greater Than (a > b)   | Greater or Equal (a >= b) |
-| 106-127         | Logical AND            | Logical OR                |
+| 91-110          | Greater Than (a > b)   | Greater or Equal (a >= b) |
+| 111-127         | Logical AND            | Logical OR                |
 
 ## Macros
 
@@ -250,9 +250,9 @@ Force macros are powerful tools that allow you to change the logic of a song wit
 ```text
 [set-bpm 140]
 [set-instrument 1]      // Grand Piano.
-[force-velocity on 115] // Lock everything to Fortissimo velocity logic.
+[force-velocity on 120] // Lock everything to Fortissimo velocity logic.
 
-c; e; g;                // These will all play and execute at velocity 115.
+c; e; g;                // These will all play and execute at velocity 120.
 [force-velocity off]    // Return to normal note-based behavior.
 
 [force-duration on 2000] // Lock everything to Tenuto (long) instructions.
