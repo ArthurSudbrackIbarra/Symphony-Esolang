@@ -366,7 +366,7 @@ class Symphony_Stack:
         elif raw_v <= 65:
             v_label = "Piano"
             v_type = 1
-        elif raw_v <= 85:
+        elif raw_v <= 90:
             # Default.
             v_label = "Mezzo-Piano"
             v_type = 2

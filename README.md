@@ -52,8 +52,8 @@ Velocity (0–127) represents how hard a note is struck. In Symphony, this direc
 | ----- | -------------------- | ---------- | ----------------------------- |
 | **1** | **Pianissimo (pp)**  | 0-40       | Very Soft Volume              |
 | **2** | **Piano (p)**        | 41-65      | Soft Volume                   |
-| **3** | **Mezzo-Piano (mp)** | **66-85**  | **Standard Volume (Default)** |
-| **4** | **Mezzo-Forte (mf)** | 86-105     | Moderately Loud Volume        |
+| **3** | **Mezzo-Piano (mp)** | **66-90**  | **Standard Volume (Default)** |
+| **4** | **Mezzo-Forte (mf)** | 91-105     | Moderately Loud Volume        |
 | **5** | **Fortissimo (ff)**  | 106-127    | Very Loud Volume              |
 
 ### 2. Duration (Articulation)
@@ -106,7 +106,7 @@ c; e; g;    // Some musical logic...
 
 To move the execution pointer to a label, use **Note A**. As seen in the [instruction set](#-the-instruction-set), Note A provides various conditions for jumping (Jump if Zero, Jump if Positive, etc.).
 
-To perform an **Unconditional Jump**, use Note A with **Mezzo-Piano (mp) (66-85)** velocity and **Staccato** duration (default settings).
+To perform an **Unconditional Jump**, use Note A with **Mezzo-Piano (mp) (66-90)** velocity and **Staccato** duration (default settings).
 
 ```text
 :verse:
@@ -142,8 +142,8 @@ Used to push primitive numbers onto the stack.
 | --------------- | ----------------- | -------------------- |
 | 0-40            | Push -1.0         | Push -0.1            |
 | 41-65           | Push 0.1          | Push 0.01            |
-| **66-85**       | **Push 1.0**      | **Push 0.0**         |
-| 86-105          | Push 10.0         | Push 100.0           |
+| **66-90**       | **Push 1.0**      | **Push 0.0**         |
+| 91-105          | Push 10.0         | Push 100.0           |
 | 106-127         | Push PI (3.14159) | Push Euler (2.71828) |
 
 ### Notes D/D#/E♭: The Artisan (Arithmetic)
@@ -154,8 +154,8 @@ Performs math between the top two elements (let **a** be the second element and 
 | --------------- | ---------------------------- | --------------------------- |
 | 0-40            | Increment (val + 1)          | Decrement (val - 1)         |
 | 41-65           | Multiply (a \* b)            | Divide (a / b)              |
-| **66-85**       | **Add (a + b)**              | **Subtract (a - b)**        |
-| 86-105          | Root (a to the power of 1/b) | Power (a to the power of b) |
+| **66-90**       | **Add (a + b)**              | **Subtract (a - b)**        |
+| 91-105          | Root (a to the power of 1/b) | Power (a to the power of b) |
 | 106-127         | Modulo (a % b)               | Floor Division (a // b)     |
 
 ### Notes E/F♭: The Transformer (Bitwise & Unary)
@@ -166,8 +166,8 @@ Transforms single values or performs integer bitwise operations.
 | --------------- | ------------------ | --------------------------- |
 | 0-40            | Floor (Round Down) | Ceil (Round Up)             |
 | 41-65           | Bitwise AND        | Bitwise OR                  |
-| **66-85**       | **Absolute Value** | **Negate Sign (val \* -1)** |
-| 86-105          | Bitwise XOR        | Bitwise NOT                 |
+| **66-90**       | **Absolute Value** | **Negate Sign (val \* -1)** |
+| 91-105          | Bitwise XOR        | Bitwise NOT                 |
 | 105-127         | Square Root        | Natural Log (ln)            |
 
 ### Notes F/F#/G♭: The Voice (I/O)
@@ -178,8 +178,8 @@ Handles all input and output operations.
 | --------------- | ----------------------- | ------------------------------ |
 | 0-40            | Read Digit (0-9)        | Read ASCII Char                |
 | 41-65           | Read Floating Point     | Print Fixed-Point (2 decimals) |
-| **66-85**       | **Print as ASCII Char** | **Print as Raw Number**        |
-| 86-105          | Print Space (" ")       | Print Newline ("\n")           |
+| **66-90**       | **Print as ASCII Char** | **Print as Raw Number**        |
+| 91-105          | Print Space (" ")       | Print Newline ("\n")           |
 | 106-127         | Print as Hexadecimal    | Print as Binary                |
 
 ### Notes G/G#/A♭: The Conductor (Stack Management)
@@ -190,8 +190,8 @@ Manipulates the order and state of the data stack.
 | --------------- | ----------------------------- | ------------------------ |
 | 0-40            | Clear Stack                   | Drop Top 2 Elements      |
 | 41-65           | Rotate Top 3 (a b c -> b c a) | Nip (Remove 2nd Element) |
-| **66-85**       | **Duplicate Top Element**     | **Drop Top Element**     |
-| 86-105          | Swap Top 2 Elements           | Over (Copy 2nd to Top)   |
+| **66-90**       | **Duplicate Top Element**     | **Drop Top Element**     |
+| 91-105          | Swap Top 2 Elements           | Over (Copy 2nd to Top)   |
 | 106-127         | Tuck (Copy Top Below 2nd)     | Roll (Bottom to Top)     |
 
 ### Notes A/A#/B♭: The Navigator (Control Flow)
@@ -202,8 +202,8 @@ Handles conditional jumps to labels. Let **a** be the second element and **b** b
 | --------------- | ---------------------- | -------------------------- |
 | 0-40            | Jump if Zero           | Jump if Not Zero           |
 | 41-65           | Jump if Positive (> 0) | Jump if Negative (< 0)     |
-| **66-85**       | **Unconditional Jump** | **Jump to Previous Label** |
-| 86-105          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
+| **66-90**       | **Unconditional Jump** | **Jump to Previous Label** |
+| 91-105          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
 | 106-127         | Jump if a > b          | Jump if a < b              |
 
 ### Notes B/C♭: The Critic (Logic)
@@ -214,8 +214,8 @@ Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a
 | --------------- | ---------------------- | ------------------------- |
 | 0-40            | Proximity (Within 1.0) | Precision (Within 0.01)   |
 | 41-65           | Less Than (a < b)      | Less or Equal (a <= b)    |
-| **66-85**       | **Equality (a == b)**  | **Inequality (a != b)**   |
-| 86-105          | Greater Than (a > b)   | Greater or Equal (a >= b) |
+| **66-90**       | **Equality (a == b)**  | **Inequality (a != b)**   |
+| 91-105          | Greater Than (a > b)   | Greater or Equal (a >= b) |
 | 106-127         | Logical AND            | Logical OR                |
 
 ## Macros
