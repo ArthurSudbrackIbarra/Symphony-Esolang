@@ -149,7 +149,7 @@ Used to push primitive numbers onto the stack.
 
 ### Notes D/D#/E♭: The Artisan (Arithmetic)
 
-Performs math between the top two elements (let **a** be the second element and **b** be the top element).
+Performs math between the top two elements (let **a** be the top element and **b** be the second element).
 
 | Velocity (MIDI) | Staccato (Short)             | Tenuto (Long)               |
 | --------------- | ---------------------------- | --------------------------- |
@@ -197,7 +197,7 @@ Manipulates the order and state of the data stack.
 
 ### Notes A/A#/B♭: The Navigator (Control Flow)
 
-Handles conditional jumps to labels. Let **a** be the second element and **b** be the top element.
+Handles conditional jumps to labels. Let **a** be the top element and **b** be the second element.
 
 | Velocity (MIDI) | Staccato (Short)       | Tenuto (Long)              |
 | --------------- | ---------------------- | -------------------------- |
