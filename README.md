@@ -9,6 +9,8 @@ Symphony is an interpreted stack-based esoteric programming language where the s
   <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
 </p>
 
+**Demo Video:** https://youtu.be/uiozQetSwVA
+
 ## 🎹 The Symphony "Score"
 
 A `.symphony` file functions similarly to a text-based MIDI file. It allows you to specify the pitch, octave, velocity, and duration of every note. While it is more limited than a full MIDI environment, MIDI files can be converted into Symphony scores to create complex programs that sound like real music.
