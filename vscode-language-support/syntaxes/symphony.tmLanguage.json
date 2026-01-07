@@ -1,0 +1,52 @@
+{
+  "scopeName": "source.symphony",
+  "patterns": [
+    {
+      "comment": "Comments",
+      "match": "//.*$",
+      "name": "comment.line.double-slash.symphony"
+    },
+    {
+      "comment": "Macros",
+      "match": "(\\[)([a-zA-Z0-9_-]+)(?:\\s+([^\\]]+))?(\\])",
+      "captures": {
+        "1": { "name": "punctuation.definition.bracket.symphony" },
+        "2": { "name": "keyword.control.macro.symphony" },
+        "3": { "name": "variable.parameter.macro.symphony" },
+        "4": { "name": "punctuation.definition.bracket.symphony" }
+      }
+    },
+    {
+      "comment": "Labels",
+      "match": ":[a-zA-Z0-9_-]+:",
+      "name": "support.class.label.symphony"
+    },
+    {
+      "comment": "Note Anchor (Starts at line-start or after semicolon)",
+      "match": "(?:^|(?<=;))\\s*((?:_!|!|_)?)([a-gA-G][#b]?\\d*)(?![a-zA-Z0-9])",
+      "captures": {
+        "1": { "name": "keyword.operator.prefix.symphony" },
+        "2": { "name": "variable.language.note.symphony" }
+      }
+    },
+    {
+      "comment": "Velocity Parameter (Only after a space in the middle of a statement)",
+      "match": "(?<!^|;|;\\s)\\s+(v\\d+)\\b",
+      "captures": {
+        "1": { "name": "constant.numeric.velocity.symphony" }
+      }
+    },
+    {
+      "comment": "Duration Parameter (Only after a space in the middle of a statement)",
+      "match": "(?<!^|;|;\\s)\\s+(d\\d+)\\b",
+      "captures": {
+        "1": { "name": "constant.numeric.duration.symphony" }
+      }
+    },
+    {
+      "comment": "Separators",
+      "match": ";",
+      "name": "punctuation.terminator.symphony"
+    }
+  ]
+}

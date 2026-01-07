@@ -1,36 +1,323 @@
-# Symphony Esolang
+# 🎼 Symphony Esolang
 
-Annotations:
+**Where Code is Performance.**
 
-- Stack-based esoteric programming language.
+Symphony is an interpreted stack-based esoteric programming language where the source code is a musical score. Instead of writing logic that executes instantly, you write a performance. As the audio plays, each note triggers its mapped instruction, meaning your programming logic flows at the exact same pace as the music.
 
-===
+<p align="center">
+  <!-- Add your app screenshot or logo here -->
+  <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
+</p>
 
-C Soft: Push 1
-C Normal: Push 10
-C Hard: Push 100
+## 🎹 The Symphony "Score"
 
-D Soft: Increment (1)
-D Normal: Add
-D Hard: Multiply
+A `.symphony` file functions similarly to a text-based MIDI file. It allows you to specify the pitch, octave, velocity, and duration of every note. While it is more limited than a full MIDI environment, MIDI files can be converted into Symphony scores to create complex programs that sound like real music.
 
-E Soft: Decrement (-1)
-E Normal: Subtract
-E Hard: Divide
+### Basic Syntax & Prefixes
 
-F Normal: Input as character (ASCII)
-F Hard: Output as integer
+Each line represents a musical event. You can control how a note is treated using prefixes:
 
-G Soft: Pop top of stack
-G Normal: Duplicate top of stack
-G Hard: Swap top two elements of stack
+```text
+// This is a .symphony file!
 
-A Soft: Jump if Zero: If top is 0, skip to :LABEL.
-A Normal: Jump if Not Zero: If top is not 0, skip to :LABEL.
-A Hard: Unconditional Jump to :LABEL.
+[start]      // Macro: The execution start point.
 
-B Any: Define Label :LABEL
+a            // Plays Note A (default octave, velocity, and duration).
+a2           // Plays Note A in the 2nd octave.
+f#           // F-Sharp.
+Bb           // B-Flat (Note: Flats 'b' must be lowercase).
 
-===
+_c           // Music Only: Plays the note C, but skips the instruction logic.
+!d           // Logic Only: Mutes the audio, but executes the instruction for D.
+_!e          // Music & Logic Muted: Neither plays audio nor executes logic for E.
 
-- A New Idea: "Chords" as Macros
+c5 v105 d500 // Full Specification: Note C, Octave 5, Velocity 105, Duration 500ms.
+```
+
+**Default Parameters:**
+If parameters are not explicitly defined, Symphony assumes the following:
+
+- **Default Velocity:** `85` (Mezzo-Piano / Level 3).
+- **Default Duration:** `500ms` (Staccato).
+
+## 🎵 Performance Parameters
+
+Your logic is determined by the **3D Mapping** of a note: its **Pitch**, **Velocity**, and **Duration**.
+
+### 1. Velocity (Volume & Dynamics)
+
+Velocity (0–127) represents how hard a note is struck. In Symphony, this directly affects the **audio volume** and determines which of the 5 instruction categories is used.
+
+| Level | Label                | MIDI Range | Description                   |
+| ----- | -------------------- | ---------- | ----------------------------- |
+| **1** | **Pianissimo (pp)**  | 0-40       | Very Soft Volume              |
+| **2** | **Piano (p)**        | 41-65      | Soft Volume                   |
+| **3** | **Mezzo-Piano (mp)** | **66-90**  | **Standard Volume (Default)** |
+| **4** | **Mezzo-Forte (mf)** | 91-110     | Moderately Loud Volume        |
+| **5** | **Fortissimo (ff)**  | 111-127    | Very Loud Volume              |
+
+### 2. Duration (Articulation)
+
+The duration of a note determines its "Articulation," splitting every velocity level into two possible instructions:
+
+- **Staccato (Short):** Any note with a duration `< 600ms` **(Default)**.
+- **Tenuto (Long):** Any note with a duration `≥ 600ms`.
+
+## ⏳ Rhythm & Simultaneity
+
+### The Beat System
+
+Symphony uses a line-based rhythmic system based on the **BPM** (Beats Per Minute) of the performance.
+
+- **1 Line = 1 Beat:** Each line of code represents one beat of time.
+- **Empty Lines:** An empty line counts as a silent beat (a "rest"), allowing you to space out your logic and music.
+
+```text
+a  // Beat 1: Play A.
+b  // Beat 2: Play B.
+   // Beat 3: Rest (Silence).
+   // Beat 4: Another Rest.
+c  // Beat 5: Play C.
+```
+
+### Chords & Multi-Layering (Simultaneous Execution)
+
+To play multiple notes at the same time and execute their instructions simultaneously, use the **semicolon (`;`)**. This is the key to building complex logic and rich musical textures in a single beat.
+
+```text
+c; e; g;                  // A C-Major chord (3 notes played and 3 instructions executed).
+
+[set-bpm 140]; e5; g5; b5 // Set tempo and play a chord on the same beat.
+```
+
+## 🧭 Labels & Navigation
+
+In a musical score, you often have repeating sections like a Chorus or a Verse. Symphony handles control flow using **Labels** and the **Navigator (Note A)**.
+
+### Defining Labels
+
+Labels are defined by wrapping a name in double colons. They do not execute any logic or play any sound; they simply mark a point in the performance.
+
+```text
+:chorus:    // This marks a jump point named "chorus".
+c; e; g;    // Some musical logic...
+```
+
+### Jumping (The Navigator)
+
+To move the execution pointer to a label, use **Note A**. As seen in the [instruction set](#-the-instruction-set), Note A provides various conditions for jumping (Jump if Zero, Jump if Positive, etc.).
+
+To perform an **Unconditional Jump**, use Note A with **Mezzo-Piano (mp) (66-90)** velocity and **Staccato** duration (default settings).
+
+```text
+:verse:
+c3          // Push 1.
+f v35       // Print as raw number.
+[wait 1000] // Wait 1 second.
+
+// Unconditional jump back to the :verse: label.
+a :verse:
+```
+
+### How Jumps Work
+
+1. **Audio Flow:** When a jump occurs, the audio engine immediately moves to the time-marker of the label.
+2. **Targeting:** The label name must follow the Note A definition on the same line.
+3. **Logical Flow:** If the jump condition is met (or is unconditional), the "performer" moves back or forward to that line in the score and continues playing from there.
+
+> **Note:** **A#** and **B♭** notes can also be used for jumps.
+
+### Summary of Instruction Mapping
+
+With **7 notes**, **5 velocity levels**, and **2 duration types**, the language provides **70 unique instructions** to manipulate the stack.
+
+## 🛠 The Instruction Set
+
+In Symphony, the **Pitch** (C-B) determines the category, while **Velocity** and **Duration** determine the specific operation.
+
+### Notes C/C#/B#: The Foundation (Constants)
+
+Used to push primitive numbers onto the stack.
+
+| Velocity (MIDI) | Staccato (Short)  | Tenuto (Long)        |
+| --------------- | ----------------- | -------------------- |
+| 0-40            | Push -1.0         | Push -0.1            |
+| 41-65           | Push 0.1          | Push 0.01            |
+| **66-90**       | **Push 1.0**      | **Push 0.0**         |
+| 91-110          | Push 10.0         | Push 100.0           |
+| 111-127         | Push PI (3.14159) | Push Euler (2.71828) |
+
+### Notes D/D#/E♭: The Artisan (Arithmetic)
+
+Performs math between the top two elements (let **a** be the top element and **b** be the second element).
+
+| Velocity (MIDI) | Staccato (Short)             | Tenuto (Long)               |
+| --------------- | ---------------------------- | --------------------------- |
+| 0-40            | Increment (val + 1)          | Decrement (val - 1)         |
+| 41-65           | Multiply (a \* b)            | Divide (a / b)              |
+| **66-90**       | **Add (a + b)**              | **Subtract (a - b)**        |
+| 91-110          | Root (a to the power of 1/b) | Power (a to the power of b) |
+| 111-127         | Modulo (a % b)               | Floor Division (a // b)     |
+
+### Notes E/F♭: The Transformer (Bitwise & Unary)
+
+Transforms single values or performs integer bitwise operations.
+
+| Velocity (MIDI) | Staccato (Short)   | Tenuto (Long)               |
+| --------------- | ------------------ | --------------------------- |
+| 0-40            | Floor (Round Down) | Ceil (Round Up)             |
+| 41-65           | Bitwise AND        | Bitwise OR                  |
+| **66-90**       | **Absolute Value** | **Negate Sign (val \* -1)** |
+| 91-110          | Bitwise XOR        | Bitwise NOT                 |
+| 105-127         | Square Root        | Natural Log (ln)            |
+
+### Notes F/F#/G♭: The Voice (I/O)
+
+Handles all input and output operations.
+
+| Velocity (MIDI) | Staccato (Short)        | Tenuto (Long)                  |
+| --------------- | ----------------------- | ------------------------------ |
+| 0-40            | Read Digit (0-9)        | Read ASCII Char                |
+| 41-65           | Read Floating Point     | Print Fixed-Point (2 decimals) |
+| **66-90**       | **Print as ASCII Char** | **Print as Raw Number**        |
+| 91-110          | Print Space (" ")       | Print Newline ("\n")           |
+| 111-127         | Print as Hexadecimal    | Print as Binary                |
+
+### Notes G/G#/A♭: The Conductor (Stack Management)
+
+Manipulates the order and state of the data stack.
+
+| Velocity (MIDI) | Staccato (Short)              | Tenuto (Long)            |
+| --------------- | ----------------------------- | ------------------------ |
+| 0-40            | Clear Stack                   | Drop Top 2 Elements      |
+| 41-65           | Rotate Top 3 (a b c -> b c a) | Nip (Remove 2nd Element) |
+| **66-90**       | **Duplicate Top Element**     | **Drop Top Element**     |
+| 91-110          | Swap Top 2 Elements           | Over (Copy 2nd to Top)   |
+| 111-127         | Tuck (Copy Top Below 2nd)     | Roll (Bottom to Top)     |
+
+### Notes A/A#/B♭: The Navigator (Control Flow)
+
+Handles conditional jumps to labels. Let **a** be the top element and **b** be the second element.
+
+| Velocity (MIDI) | Staccato (Short)       | Tenuto (Long)              |
+| --------------- | ---------------------- | -------------------------- |
+| 0-40            | Jump if Zero           | Jump if Not Zero           |
+| 41-65           | Jump if Positive (> 0) | Jump if Negative (< 0)     |
+| **66-90**       | **Unconditional Jump** | **Jump to Previous Label** |
+| 91-110          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
+| 111-127         | Jump if a > b          | Jump if a < b              |
+
+### Notes B/C♭: The Critic (Logic)
+
+Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a** (2nd) and **b** (top).
+
+| Velocity (MIDI) | Staccato (Short)       | Tenuto (Long)             |
+| --------------- | ---------------------- | ------------------------- |
+| 0-40            | Proximity (Within 1.0) | Precision (Within 0.01)   |
+| 41-65           | Less Than (a < b)      | Less or Equal (a <= b)    |
+| **66-90**       | **Equality (a == b)**  | **Inequality (a != b)**   |
+| 91-110          | Greater Than (a > b)   | Greater or Equal (a >= b) |
+| 111-127         | Logical AND            | Logical OR                |
+
+## Macros
+
+Macros are silent instructions enclosed in brackets `[]`. They do not play audio or execute stack logic; instead, they control the environment, performance settings, and "force" specific parameters across the entire score.
+
+### Performance Controls
+
+- **`[start]`**: The entry point. The interpreter will skip every note and instruction until this macro is reached.
+- **`[end]`**: Immediately stops the music and terminates the program.
+- **`[wait <ms>]`**: Pauses the entire performance for a specific amount of milliseconds.
+- **`[wait-beat <count>]`**: Pauses the performance for a specific number of beats (relative to the current BPM).
+- **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., `[set-bpm 120]`).
+- **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, `[set-resolution 48]` means each line is 1/48th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
+
+### Instrument Settings
+
+- **`[set-instrument <id>]`**: Changes the MIDI instrument (General MIDI ID).
+
+### Velocity Macros
+
+- **`[set-default-velocity <val>]`**: Sets the default velocity used when a note does not specify `v`.
+- **`[force-velocity on <val>]`**: Forces all notes to use this velocity, ignoring any specified value.
+- **`[force-velocity off]`**: Disables force mode and returns to normal note-based velocity.
+- **`[add-velocity <offset>]`**: Adds an offset to each note's velocity (unless force is active). For example, if a note is defined with velocity 80 and the offset is 20, the final velocity will be 100.
+
+### Duration Macros
+
+- **`[set-default-duration <ms>]`**: Sets the default duration used when a note does not specify `d`.
+- **`[force-duration on <ms>]`**: Forces all notes to use this duration, ignoring any specified value.
+- **`[force-duration off]`**: Disables force mode and returns to normal note-based duration.
+- **`[add-duration <offset>]`**: Adds an offset to each note's duration (unless force is active).
+
+### Octave Macros
+
+- **`[set-default-octave <val>]`**: Sets the default octave used when a note does not specify one.
+- **`[force-octave on <val>]`**: Forces all notes to use this octave, ignoring any specified value.
+- **`[force-octave off]`**: Disables force mode and returns to normal note-based octave.
+- **`[add-octave <offset>]`**: Adds an offset to each note's octave (unless force is active).
+
+#### Example Usage
+
+```text
+[set-bpm 140]
+[set-instrument 1]         // Grand Piano.
+[set-default-velocity 85]  // Default velocity if not specified.
+[add-velocity 20]          // All notes get + 20 velocity (unless forced).
+[force-velocity on 120]    // All notes now use velocity 120.
+
+c; e; g;                   // These will all play and execute at velocity 120.
+
+[force-velocity off]       // Return to normal note-based behavior (+offset).
+
+[set-default-duration 500] // Default duration if not specified.
+[add-duration 100]         // All notes get + 100ms duration (unless forced).
+[force-duration on 2000]   // All notes now use duration 2000ms.
+
+[force-duration off]
+
+[set-default-octave 4]     // Default octave if not specified.
+[add-octave 1]             // All notes get +1 octave (unless forced).
+[force-octave on 5]        // All notes now use octave 5.
+d; f; a;
+[force-octave off]
+```
+
+This section provides clear instructions for setting up the environment and performing a Symphony score, with clear separation between default, force, and offset (add) macros for each parameter.
+
+## 🚀 Running Your Symphony
+
+Since Symphony is an interpreted language, you need to set up the engine environment before you can "perform" your code. The engine is built with **Python 3.13** and uses **uv** for high-performance dependency management.
+
+### 1. Prerequisites
+
+Ensure you have the following installed:
+
+- **Python 3.13** (or later).
+- **uv** (A fast Python package installer and resolver).
+
+If you don't have `uv` yet, you can install it via pip:
+
+```bash
+pip install uv
+```
+
+> For more details on uv, visit the [official documentation](https://docs.astral.sh/uv/).
+
+### 2. Environment Setup
+
+Navigate to the engine directory (ensure you are in the **root** engine directory):
+
+```bash
+cd ./engine
+```
+
+### 3. Executing a Performance
+
+You can run the engine directly using `uv run`. This command will automatically create a virtual environment and install all required dependencies:
+
+```bash
+uv run ./src/engine/main.py
+```
+
+You'll have access to multiple options, including running a specific Symphony file, converting MIDI files to Symphony format, and additional features.

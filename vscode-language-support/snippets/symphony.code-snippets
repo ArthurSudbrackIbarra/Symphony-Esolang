@@ -1,0 +1,207 @@
+{
+  "Start Macro": {
+    "prefix": "start",
+    "body": ["[start]"],
+    "description": "[start] - Execution entry point. Skips all preceding notes."
+  },
+  "End Macro": {
+    "prefix": "end",
+    "body": ["[end]"],
+    "description": "[end] - Immediately terminates the program and audio."
+  },
+  "Wait (ms)": {
+    "prefix": "wait",
+    "body": ["[wait ${1:1000}]"],
+    "description": "[wait <ms>] - Pauses performance for specific milliseconds."
+  },
+  "Wait (beats)": {
+    "prefix": "wait-beat",
+    "body": ["[wait-beat ${1:1}]"],
+    "description": "[wait-beat <count>] - Pauses for a number of beats based on BPM."
+  },
+  "Set BPM": {
+    "prefix": "set-bpm",
+    "body": ["[set-bpm ${1:120}]"],
+    "description": "[set-bpm <val>] - Changes the tempo of the performance."
+  },
+  "Set Resolution": {
+    "prefix": "set-resolution",
+    "body": ["[set-resolution ${1:48}]"],
+    "description": "[set-resolution <val>] - Sets line resolution (lines per beat)."
+  },
+  "Set Instrument": {
+    "prefix": "set-instrument",
+    "body": ["[set-instrument ${1:1}]"],
+    "description": "[set-instrument <id>] - Changes the MIDI instrument ID."
+  },
+  "Set Default Octave": {
+    "prefix": "set-default-octave",
+    "body": ["[set-default-octave ${1:4}]"],
+    "description": "[set-default-octave <val>] - Changes octave for notes without one."
+  },
+  "Force Octave On": {
+    "prefix": "force-octave-on",
+    "body": ["[force-octave on ${1:4}]"],
+    "description": "[force-octave on <val>] - Locks all notes to a specific octave."
+  },
+  "Force Octave Off": {
+    "prefix": "force-octave-off",
+    "body": ["[force-octave off]"],
+    "description": "[force-octave off] - Returns to note-based octaves."
+  },
+  "Add Octave": {
+    "prefix": "add-octave",
+    "body": ["[add-octave ${1:1}]"],
+    "description": "[add-octave <offset>] - Adds offset to each note's octave."
+  },
+  "Set Default Velocity": {
+    "prefix": "set-default-velocity",
+    "body": ["[set-default-velocity ${1:110}]"],
+    "description": "[set-default-velocity <val>] - Sets velocity for notes without a 'v' param."
+  },
+  "Force Velocity On": {
+    "prefix": "force-velocity-on",
+    "body": ["[force-velocity on ${1:110}]"],
+    "description": "[force-velocity on <val>] - Locks ALL notes to a velocity/logic tier (0-127)."
+  },
+  "Force Velocity Off": {
+    "prefix": "force-velocity-off",
+    "body": ["[force-velocity off]"],
+    "description": "[force-velocity off] - Returns velocity control to individual notes."
+  },
+  "Add Velocity": {
+    "prefix": "add-velocity",
+    "body": ["[add-velocity ${1:10}]"],
+    "description": "[add-velocity <offset>] - Adds offset to each note's velocity."
+  },
+  "Set Default Duration": {
+    "prefix": "set-default-duration",
+    "body": ["[set-default-duration ${1:500}]"],
+    "description": "[set-default-duration <ms>] - Sets duration for notes without a 'd' param."
+  },
+  "Force Duration On": {
+    "prefix": "force-duration-on",
+    "body": ["[force-duration on ${1:1500}]"],
+    "description": "[force-duration on <ms>] - Locks ALL notes to Staccato (< 600) or Tenuto (>= 600) logic."
+  },
+  "Force Duration Off": {
+    "prefix": "force-duration-off",
+    "body": ["[force-duration off]"],
+    "description": "[force-duration off] - Returns duration control to individual notes."
+  },
+  "Add Duration": {
+    "prefix": "add-duration",
+    "body": ["[add-duration ${1:100}]"],
+    "description": "[add-duration <offset>] - Adds offset to each note's duration."
+  },
+  "Label": {
+    "prefix": "label",
+    "body": [":${1:label}:"],
+    "description": ":<label>: - Defines a jump target for Note A commands."
+  },
+  "Note C♭: Critic": {
+    "prefix": "note-c-flat",
+    "body": ["cb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note B (Logic)."
+  },
+  "Note C: Constants": {
+    "prefix": "note-c",
+    "body": ["c${1:4} v${2:110} d${3:500}"],
+    "description": "Note C (Constants) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: 1.0 / 0.0] • [v0-40: -1.0 / -0.1] • [v41-65: 0.1 / 0.01] • [v91-110: 10.0 / 100.0] • [v111-127: PI / Euler]"
+  },
+  "Note C#: Constants": {
+    "prefix": "note-c-sharp",
+    "body": ["c#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note C (Constants)."
+  },
+  "Note D♭: Arithmetic": {
+    "prefix": "note-d-flat",
+    "body": ["db${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note C# and C (Constants)."
+  },
+  "Note D: Arithmetic": {
+    "prefix": "note-d",
+    "body": ["d${1:4} v${2:110} d${3:500}"],
+    "description": "Note D (Arithmetic) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Add / Sub] • [v0-40: Inc / Dec] • [v41-65: Mul / Div] • [v91-110: Root / Power] • [v111-127: Mod / Floor Div]"
+  },
+  "Note D#: Arithmetic": {
+    "prefix": "note-d-sharp",
+    "body": ["d#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note D (Arithmetic)."
+  },
+  "Note E♭: Arithmetic": {
+    "prefix": "note-e-flat",
+    "body": ["eb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note D# and D (Arithmetic)."
+  },
+  "Note E: Transformers": {
+    "prefix": "note-e",
+    "body": ["e${1:4} v${2:110} d${3:500}"],
+    "description": "Note E (Unary/Bit) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Abs / Neg] • [v0-40: Floor / Ceil] • [v41-65: AND / OR] • [v91-110: XOR / NOT] • [v111-127: Sqrt / Log]"
+  },
+  "Note E#: Voice (I/O)": {
+    "prefix": "note-e-sharp",
+    "body": ["e#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note F (I/O)."
+  },
+  "Note F♭: Transformers": {
+    "prefix": "note-f-flat",
+    "body": ["fb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note E (Unary/Bit)."
+  },
+  "Note F: Voice (I/O)": {
+    "prefix": "note-f",
+    "body": ["f${1:4} v${2:110} d${3:500}"],
+    "description": "Note F (I/O) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: ASCII / Num] • [v0-40: Read Dig / Read Char] • [v41-65: Read Float / Print Fixed] • [v91-110: Space / Newline] • [v111-127: Hex / Binary]"
+  },
+  "Note F#: Voice (I/O)": {
+    "prefix": "note-f-sharp",
+    "body": ["f#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note F (I/O)."
+  },
+  "Note G♭: Voice (I/O)": {
+    "prefix": "note-g-flat",
+    "body": ["gb${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note F# and F (I/O)."
+  },
+  "Note G: Conductor": {
+    "prefix": "note-g",
+    "body": ["g${1:4} v${2:110} d${3:500}"],
+    "description": "Note G (Stack) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Dup / Drop] • [v0-40: Clear / Drop 2] • [v41-65: Rotate / Nip] • [v91-110: Swap / Over] • [v111-127: Tuck / Roll]"
+  },
+  "Note G#: Conductor": {
+    "prefix": "note-g-sharp",
+    "body": ["g#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note G (Stack)."
+  },
+  "Note A♭: Conductor": {
+    "prefix": "note-a-flat",
+    "body": ["ab${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note G# and G (Stack)."
+  },
+  "Note A: Navigator": {
+    "prefix": "note-a",
+    "body": ["a${1:4} v${2:110} d${3:500} :${4:target}:"],
+    "description": "Note A (Flow) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: Jump / Jump Prev] • [v0-40: If val == 0 / If val != 0] • [v41-65: If val > 0 / If val < 0] • [v91-110: If a == b / If a != b] • [v111-127: If a > b / If a < b]"
+  },
+  "Note A#: Navigator": {
+    "prefix": "note-a-sharp",
+    "body": ["a#${1:4} v${2:110} d${3:500} :${4:target}:"],
+    "description": "Same instructions as Note A (Flow)."
+  },
+  "Note B♭: Navigator": {
+    "prefix": "note-b-flat",
+    "body": ["bb${1:4} v${2:110} d${3:500} :${4:target}:"],
+    "description": "Same instructions as Note A# and A (Flow)."
+  },
+  "Note B: Critic": {
+    "prefix": "note-b",
+    "body": ["b${1:4} v${2:110} d${3:500}"],
+    "description": "Note B (Logic) | Staccato (d < 600ms) / Tenuto (d >= 600ms): [v66-90: a == b / a != b] • [v0-40: Prox / Prec] • [v41-65: a < b / a <= b] • [v91-110: a > b / a >= b] • [v111-127: AND / OR]"
+  },
+  "Note B#: Constants": {
+    "prefix": "note-b-sharp",
+    "body": ["b#${1:4} v${2:110} d${3:500}"],
+    "description": "Same instructions as Note C (Constants)."
+  }
+}
