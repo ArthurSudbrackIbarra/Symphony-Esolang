@@ -3,10 +3,6 @@
 [set-resolution 24]
 [set-bpm 2880]
 [set-bpm 2975]
-_c0 v1 d1958
-[wait-beat 96]
-_c#0 v1 d1895; _c#0 v1 d1935
-[wait-beat 192]
 _g3 v127 d726
 _d4 v67 d2692; _g3 v69 d2898
 [wait-beat 12]

@@ -200,6 +200,11 @@ class Symphony_Midi_Manager:
         for msg in merged_events:
             abs_ticks += msg.time
 
+            # Drop percussion channel (10 / channel 9).
+            # Symphony does not support percussion mapping.
+            if hasattr(msg, "channel") and msg.channel == 9:
+                continue
+
             if msg.type == "set_tempo":
                 tempo_changes.append((abs_ticks, msg.tempo))
                 current_tempo = msg.tempo
