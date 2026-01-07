@@ -10,6 +10,7 @@ from engine.tokens import (
     Set_Default_Octave_Token,
     Set_Default_Duration_Token,
     Set_Default_Velocity_Token,
+    Set_Resolution_Token,
     Empty_Token,
     Label_Token,
     Base_Token,
@@ -18,6 +19,9 @@ from engine.tokens import (
     Pitch,
     Force_Duration_Token,
     Force_Velocity_Token,
+    Add_Velocity_Token,
+    Add_Octave_Token,
+    Add_Duration_Token,
     A_Note_Token,
     A_Sharp_Note_Token,
     Force_Octave_Token,
@@ -102,6 +106,8 @@ class Symphony_Parser:
                 return Set_Default_Duration_Token(int(parts[1]))
             if head == "set-default-velocity":
                 return Set_Default_Velocity_Token(int(parts[1]))
+            if head == "set-resolution":
+                return Set_Resolution_Token(int(parts[1]))
 
             if head == "force-octave":
                 enable = parts[1].lower() == "on"
@@ -115,6 +121,16 @@ class Symphony_Parser:
                 enable = parts[1].lower() == "on"
                 velocity = int(parts[2]) if enable else None
                 return Force_Velocity_Token(enable, velocity)
+
+            if head == "add-octave":
+                offset = int(parts[1])
+                return Add_Octave_Token(offset)
+            if head == "add-duration":
+                offset = int(parts[1])
+                return Add_Duration_Token(offset)
+            if head == "add-velocity":
+                offset = int(parts[1])
+                return Add_Velocity_Token(offset)
 
             raise ValueError(f"Unknown macro instruction: {head}")
 

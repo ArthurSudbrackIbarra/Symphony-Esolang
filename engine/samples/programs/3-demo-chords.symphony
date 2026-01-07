@@ -1,0 +1,3 @@
+c; e; g;                  // A C-Major chord (3 notes played and 3 instructions executed).
+
+[set-bpm 140]; e5; g5; b5 // Set tempo and play a chord on the same beat.

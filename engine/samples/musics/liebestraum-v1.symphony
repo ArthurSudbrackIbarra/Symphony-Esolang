@@ -1,4 +1,5 @@
 [start]
+[add-velocity 40] // Manually added.
 [set-bpm 3896]; [wait-beat 119]
 [set-bpm 3073]; _d#3 v44 d829; [wait-beat 23]
 [set-bpm 2885]; _g#2 v40 d829; _c4 v49 d2488; [wait-beat 11]

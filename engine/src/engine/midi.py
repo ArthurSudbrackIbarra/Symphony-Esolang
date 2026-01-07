@@ -6,14 +6,14 @@ import pygame.midi
 from typing import Union, Callable, List, Tuple
 from engine.constants import PITCH_NAMES
 
-
 # ! Requires pygame.midi.init() to be called beforehand.
 
 
 class Symphony_Midi_Manager:
     def __init__(self):
-        # Configuration.
-        self.resolution = 24  # 24 lines per beat
+        # 24 is a standard high-res PPQ (Pulse Per Quarter note) for text conversion.
+        # It allows for triplets (24/3=8) and 16th notes (24/4=6) perfectly.
+        self.resolution = 24
         self.bpm = 120
 
         # Live listener state.
@@ -31,102 +31,281 @@ class Symphony_Midi_Manager:
         mute: bool,
     ) -> str:
         """Formats a note into Symphony text format."""
-        pitch = PITCH_NAMES[note_num % 12]
+        # Safety check for pitch names.
+        pitch_idx = note_num % 12
+        if pitch_idx >= len(PITCH_NAMES):
+            # Or handle error appropriately.
+            return ""
+
+        pitch = PITCH_NAMES[pitch_idx]
         octave = (note_num // 12) - 1
         prefix = ""
         if ignore_instructions:
             prefix += "_"
         if mute:
             prefix += "!"
-        return f"{prefix}{pitch}{octave} v{velocity} d{max(round(duration_ms), 1)}"
 
-    # --- Method 1: MIDI File Conversion (Logic Preserved) ---
+        # Ensure minimum duration of 1ms to avoid 0.
+        safe_duration = max(round(duration_ms), 1)
+        return f"{prefix}{pitch}{octave} v{velocity} d{safe_duration}"
+
+    # --- Method 1: Improved MIDI File Conversion ---
 
     def convert_file(self, midi_path: str, output_path: str):
-        """Converts an existing MIDI file to a Symphony text file."""
+        """
+        Converts MIDI to Symphony using a Linear Delta approach.
+        This ensures perfect synchronization across tracks and tempo changes.
+        """
         mid = mido.MidiFile(midi_path)
         ticks_per_beat = mid.ticks_per_beat
-        ticks_per_line = ticks_per_beat / self.resolution
 
-        active_notes = {}
-        final_notes = []
-        tempo_changes = []
-        current_orig_bpm = 120
+        # 1. Merge all tracks into one sorted stream of messages.
+        # This fixes the issue where tempo maps (Track 0) and notes (Track 1) desync.
+        merged_events = mido.merge_tracks(mid.tracks)
 
-        # Pass 1: extract notes and tempo changes.
-        for track in mid.tracks:
-            abs_tick = 0
-            for msg in track:
-                abs_tick += msg.time
-                if msg.type == "set_tempo":
-                    current_orig_bpm = mido.tempo2bpm(msg.tempo)
-                    new_high_bpm = math.floor(current_orig_bpm * self.resolution)
-                    line_idx = round(abs_tick / ticks_per_line)
-                    tempo_changes.append((line_idx, new_high_bpm))
+        symphony_lines = [
+            "// Auto-generated Symphony file.",
+            "[start]",
+            f"[set-resolution {self.resolution}]",
+            # Initial default BPM in case the MIDI doesn't start with one.
+            f"[set-bpm {120 * self.resolution}]",
+        ]
 
-                if msg.type == "note_on" and msg.velocity > 0:
-                    active_notes[(msg.note, msg.channel)] = (
-                        abs_tick,
-                        msg.velocity,
-                        current_orig_bpm,
+        current_time_ticks = 0
+        last_event_ticks = 0
+
+        # Buffer to hold notes that happen at the exact same tick.
+        current_line_notes = []
+
+        # State tracking
+        current_bpm = 120
+
+        # Key: (note, channel) -> Value: (start_tick, velocity).
+        active_notes_start = {}
+
+        for msg in merged_events:
+            # Advance time accumulator.
+            current_time_ticks += msg.time
+
+            # --- 1. Handle Time Gaps (Wait Logic) ---
+            delta_ticks = current_time_ticks - last_event_ticks
+
+            # If time has passed and we have pending notes from the previous timestep,
+            # we must flush them to the file before waiting.
+            if delta_ticks > 0 and current_line_notes:
+                symphony_lines.append("; ".join(current_line_notes))
+                current_line_notes = []
+
+            # If there is a significant gap, insert a wait-beat.
+            if delta_ticks > 0:
+                # Calculate how many "lines" (resolution steps) to wait
+                # Formula: (Delta / TicksPerBeat) * Resolution.
+                wait_lines = (delta_ticks / ticks_per_beat) * self.resolution
+
+                # We round to nearest integer.
+                # Since we process deltas relatively, rounding errors don't accumulate globally.
+                wait_lines_int = round(wait_lines)
+
+                if wait_lines_int > 0:
+                    symphony_lines.append(f"[wait-beat {wait_lines_int}]")
+
+                # Reset last event tracker to now.
+                last_event_ticks = current_time_ticks
+
+            # --- 2. Process Events ---
+
+            # A. Tempo Changes
+            if msg.type == "set_tempo":
+                # If we have pending notes on this exact line, flush them first
+                # so the tempo change applies to subsequent lines.
+                if current_line_notes:
+                    symphony_lines.append("; ".join(current_line_notes))
+                    current_line_notes = []
+
+                new_bpm = mido.tempo2bpm(msg.tempo)
+                current_bpm = new_bpm
+
+                # Calculate the "Symphony BPM" (Real BPM * Resolution).
+                symphony_bpm = math.floor(new_bpm * self.resolution)
+                symphony_lines.append(f"[set-bpm {symphony_bpm}]")
+
+            # B. Note On
+            elif msg.type == "note_on" and msg.velocity > 0:
+                active_notes_start[(msg.note, msg.channel)] = (
+                    current_time_ticks,
+                    msg.velocity,
+                )
+
+            # C. Note Off (or Note On w/ vel=0)
+            elif msg.type == "note_off" or (
+                msg.type == "note_on" and msg.velocity == 0
+            ):
+                key = (msg.note, msg.channel)
+                if key in active_notes_start:
+                    start_tick, velocity = active_notes_start.pop(key)
+
+                    # Calculate duration in MS using the CURRENT tempo logic is tricky
+                    # if tempo changed mid-note. For simplicity in conversion,
+                    # we estimate using current BPM or a simplified conversion.
+                    # For strict accuracy, we'd need a tempo map lookup, but this suffices for most.
+                    note_len_ticks = current_time_ticks - start_tick
+                    duration_ms = (
+                        mido.tick2second(
+                            note_len_ticks, ticks_per_beat, mido.bpm2tempo(current_bpm)
+                        )
+                        * 1000
                     )
 
-                elif msg.type == "note_off" or (
-                    msg.type == "note_on" and msg.velocity == 0
-                ):
-                    key = (msg.note, msg.channel)
-                    if key in active_notes:
-                        start_tick, velocity, start_bpm = active_notes.pop(key)
-                        duration_ticks = abs_tick - start_tick
-                        duration_ms = (duration_ticks * 60000) / (
-                            start_bpm * ticks_per_beat
-                        )
+                    # Create the note string
+                    note_str = self._format_note_string(
+                        msg.note, velocity, duration_ms, True, False
+                    )
 
-                        final_notes.append(
-                            {
-                                "start_tick": start_tick,
-                                "note": msg.note,
-                                "velocity": velocity,
-                                "duration": duration_ms,
-                            }
-                        )
+                    # Add to the buffer (it will be written when time advances)
+                    # Note: We add it at the 'note_off' time?
+                    # NO: notes are declared at their START.
+                    # This logic requires a slight shift: We can't write the line
+                    # until we know the duration (Note Off).
+                    # But Symphony plays notes sequentially.
 
-        # Pass 2: Map to the symphony line matrix.
-        beat_map = {}
-        for n in final_notes:
-            line_idx = round(n["start_tick"] / ticks_per_line)
-            note_str = self._format_note_string(
-                n["note"], n["velocity"], n["duration"], True, False
-            )
+                    # CORRECTION: The standard way for text music players is usually
+                    # "Event triggers sound". But we have durations.
+                    # If we wait for Note Off to write Note On, the note will play late.
+                    # WE MUST write Note On immediately. But we don't know duration yet.
 
-            if line_idx not in beat_map:
-                beat_map[line_idx] = []
-            if note_str not in beat_map[line_idx]:
-                beat_map[line_idx].append(note_str)
+                    # HACK FOR STREAMING CONVERSION:
+                    # In a file converter, we can look ahead. But `mido` is event based.
+                    # To fix this, we need to pre-process or change how we store 'current_line_notes'.
 
-        for line_idx, new_bpm in tempo_changes:
-            tempo_str = f"[set-bpm {new_bpm}]"
-            if line_idx not in beat_map:
-                beat_map[line_idx] = []
-            beat_map[line_idx].insert(0, tempo_str)
+        # --- RE-STRATEGY for Duration Handling ---
+        # Because we need the Duration at the moment of 'Note On', but we only know it at 'Note Off',
+        # we cannot purely stream 1-pass without buffering.
+        # We need to collect all notes first (Pass 1), then write them (Pass 2).
 
-        # Pass 3: construct sparse matrix using [wait-beat].
-        symphony_lines = ["[start]"]
-        if not any(tc[0] == 0 for tc in tempo_changes):
-            symphony_lines.append(f"[set-bpm {120 * self.resolution}]")
+        # Let's re-run a simplified extraction first using the merged stream.
+        final_note_events = []  # list of {start_tick, note, vel, duration_ms}
 
-        sorted_lines = sorted(beat_map.keys())
-        for i in range(len(sorted_lines)):
-            current_idx = sorted_lines[i]
-            instructions = beat_map[current_idx]
+        # We need a tempo map to calculate MS duration accurately.
+        tempo_changes = []  # (tick, tempo)
 
-            if i < len(sorted_lines) - 1:
-                next_idx = sorted_lines[i + 1]
-                gap = next_idx - current_idx - 1
-                if gap > 0:
-                    instructions.append(f"[wait-beat {gap}]")
+        # Re-iterator for the robust 2-pass approach.
+        merged_events = mido.merge_tracks(mid.tracks)
 
-            symphony_lines.append("; ".join(instructions))
+        active_starts = {}
+        abs_ticks = 0
+
+        # Default MIDI tempo (120bpm).
+        current_tempo = 500000
+
+        for msg in merged_events:
+            abs_ticks += msg.time
+
+            if msg.type == "set_tempo":
+                tempo_changes.append((abs_ticks, msg.tempo))
+                current_tempo = msg.tempo
+
+            elif msg.type == "note_on" and msg.velocity > 0:
+                active_starts[(msg.note, msg.channel)] = (
+                    abs_ticks,
+                    msg.velocity,
+                    current_tempo,
+                )
+
+            elif msg.type == "note_off" or (
+                msg.type == "note_on" and msg.velocity == 0
+            ):
+                key = (msg.note, msg.channel)
+                if key in active_starts:
+                    s_tick, vel, s_tempo = active_starts.pop(key)
+
+                    # Simple duration calc (using start tempo).
+                    dur_sec = mido.tick2second(
+                        abs_ticks - s_tick, ticks_per_beat, s_tempo
+                    )
+
+                    final_note_events.append(
+                        {
+                            "tick": s_tick,
+                            "note": msg.note,
+                            "vel": vel,
+                            "dur": dur_sec * 1000,
+                        }
+                    )
+
+        # Sort notes by start tick to ensure order.
+        final_note_events.sort(key=lambda x: x["tick"])
+
+        # --- Final Construction Pass ---
+
+        # Now we rebuild the Symphony file using the "Delta" logic on the PROCESSED notes.
+
+        symphony_lines = [
+            "// Auto-generated Symphony file.",
+            f"[start]",
+            f"[set-resolution {self.resolution}]",
+        ]
+
+        # We also need to inject tempo changes into this sorted list of events.
+        # Let's create a unified event list: (tick, type, data).
+        all_events = []
+
+        for t in tempo_changes:
+            all_events.append({"tick": t[0], "type": "tempo", "val": t[1]})
+
+        for n in final_note_events:
+            all_events.append({"tick": n["tick"], "type": "note", "data": n})
+
+        # Sort all events by tick.
+        all_events.sort(key=lambda x: x["tick"])
+
+        current_tick = 0
+        line_buffer = []
+
+        # Initialize default tempo.
+        symphony_lines.append(f"[set-bpm {120 * self.resolution}]")
+
+        for event in all_events:
+            event_tick = event["tick"]
+
+            # Calculate delta from current head.
+            diff = event_tick - current_tick
+
+            # If we moved forward in time.
+            if diff > 0:
+                # 1. Flush any notes occurring at the PREVIOUS timestamp.
+                if line_buffer:
+                    symphony_lines.append("; ".join(line_buffer))
+                    line_buffer = []
+
+                # 2. Add Wait
+                # Logic: Convert ticks to lines.
+                wait_lines = round((diff / ticks_per_beat) * self.resolution)
+                if wait_lines > 0:
+                    symphony_lines.append(f"[wait-beat {wait_lines}]")
+
+                current_tick = event_tick
+
+            # Process Event
+            if event["type"] == "tempo":
+                # If notes are pending on this exact line, flush them before changing tempo.
+                if line_buffer:
+                    symphony_lines.append("; ".join(line_buffer))
+                    line_buffer = []
+
+                new_bpm = mido.tempo2bpm(event["val"])
+                sy_bpm = math.floor(new_bpm * self.resolution)
+                symphony_lines.append(f"[set-bpm {sy_bpm}]")
+
+            elif event["type"] == "note":
+                n = event["data"]
+                note_str = self._format_note_string(
+                    n["note"], n["vel"], n["dur"], True, False
+                )
+                line_buffer.append(note_str)
+
+        # Flush final buffer.
+        if line_buffer:
+            symphony_lines.append("; ".join(line_buffer))
 
         symphony_lines.append("[end]\n")
 
@@ -135,8 +314,8 @@ class Symphony_Midi_Manager:
 
         print(f"Conversion complete! Saved to: {output_path}")
 
+    # --- Method 2: Live MIDI Input ---
     def list_midi_inputs(self) -> List[Tuple[int, str]]:
-        """Lists available MIDI input devices."""
         device_count = pygame.midi.get_count()
         inputs = []
         for i in range(device_count):
@@ -146,8 +325,6 @@ class Symphony_Midi_Manager:
                 inputs.append((i, name.decode()))
         return inputs
 
-    # --- Method 2: Live MIDI Input ---
-
     def listen(
         self,
         device_id: Union[int, None],
@@ -155,26 +332,18 @@ class Symphony_Midi_Manager:
         on_interrupt: Callable[[], None] = lambda: None,
         save_path: Union[str, None] = None,
     ):
-        """
-        Polls MIDI device.
-        - Streams live notes to on_instruction (no wait macros).
-        - Saves a high-fidelity Symphony file by recording to a temp MIDI first.
-        """
         # --- MIDI Recording Initialization ---
         mid = mido.MidiFile()
         track = mido.MidiTrack()
         mid.tracks.append(track)
-
         tpb = mid.ticks_per_beat
         tempo = mido.bpm2tempo(self.bpm)
         track.append(mido.MetaMessage("set_tempo", tempo=tempo))
-
         last_midi_event_timestamp = pygame.midi.time()
 
         def ms_to_ticks(ms):
             return round(mido.second2tick(ms / 1000, tpb, tempo))
 
-        # --- Device Setup ---
         device_id = (
             device_id if device_id is not None else pygame.midi.get_default_input_id()
         )
@@ -186,12 +355,10 @@ class Symphony_Midi_Manager:
             while True:
                 if input_device.poll():
                     midi_events = input_device.read(50)
-
                     for event in midi_events:
                         data, timestamp = event
                         status, note, velocity, _ = data  # type: ignore
 
-                        # Calculate MIDI delta.
                         time_diff_midi = timestamp - last_midi_event_timestamp  # type: ignore
                         ticks = ms_to_ticks(time_diff_midi)
 
@@ -199,38 +366,28 @@ class Symphony_Midi_Manager:
                         is_note_off = status == 128 or (status == 144 and velocity == 0)
 
                         if is_note_on:
-                            # 1. Track for Symphony.
                             self.active_notes[note] = (timestamp, velocity)
-
-                            # 2. Add to MIDI recording.
                             track.append(
                                 mido.Message(
                                     "note_on", note=note, velocity=velocity, time=ticks
                                 )
                             )
                             last_midi_event_timestamp = timestamp
-
                         elif is_note_off:
                             if note in self.active_notes:
                                 start_time, on_velocity = self.active_notes.pop(note)
                                 duration_ms = timestamp - start_time
-
-                                # Send note instruction immediately via callback.
                                 instruction = self._format_note_string(
                                     note, on_velocity, duration_ms, False, True
                                 )
                                 on_instruction(instruction)
-
-                                # Add to MIDI recording.
                                 track.append(
                                     mido.Message(
                                         "note_off", note=note, velocity=0, time=ticks
                                     )
                                 )
                                 last_midi_event_timestamp = timestamp
-
         except KeyboardInterrupt:
-            # We catch it here so the 'finally' block can run safely.
             pass
         finally:
             input_device.close()

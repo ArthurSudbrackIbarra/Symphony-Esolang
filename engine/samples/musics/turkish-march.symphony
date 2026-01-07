@@ -1,4 +1,5 @@
 [start]
+[set-instrument 26]
 [set-bpm 3168]; _b4 v52 d169; [wait-beat 5]
 _a4 v47 d169; [wait-beat 5]
 _g#4 v59 d169; [wait-beat 5]

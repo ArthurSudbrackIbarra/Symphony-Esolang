@@ -1,0 +1,7 @@
+[set-bpm 800]
+
+a  // Beat 1: Play A.
+b  // Beat 2: Play B.
+   // Beat 3: Rest (Silence).
+   // Beat 4: Another Rest.
+c  // Beat 5: Play C.

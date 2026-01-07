@@ -26,10 +26,14 @@ from engine.tokens import (
     Wait_Token,
     Wait_Beat_Token,
     Set_BPM_Token,
+    Set_Resolution_Token,
     Set_Instrument_Token,
     Set_Default_Duration_Token,
     Set_Default_Octave_Token,
     Set_Default_Velocity_Token,
+    Add_Octave_Token,
+    Add_Velocity_Token,
+    Add_Duration_Token,
 )
 from engine.audio import Symphony_Audio
 
@@ -56,6 +60,9 @@ DEFAULT_NOTE_OCTAVE = 3
 DEFAULT_NOTE_DURATION_MS = 500
 DEFAULT_NOTE_VELOCITY = 85
 
+# 1 line = 1 beat.
+DEFAULT_LINE_RESOLUTION = 1.0
+
 
 class Symphony_Stack:
     """Implements the stack-based execution engine for Symphony."""
@@ -71,12 +78,20 @@ class Symphony_Stack:
         self.labels: Dict[str, int] = {}
         self.has_started = False
         self.bpm = DEFAULT_BPM
+
+        # Resolution factor.
+        # Defines how much of a beat 1 line represents.
+        self.line_resolution = DEFAULT_LINE_RESOLUTION
+
         self.default_octave = DEFAULT_NOTE_OCTAVE
         self.default_duration = DEFAULT_NOTE_DURATION_MS
         self.default_velocity = DEFAULT_NOTE_VELOCITY
         self.forced_octave = None
         self.forced_duration = None
         self.forced_velocity = None
+        self.octave_offset = 0
+        self.duration_offset = 0
+        self.velocity_offset = 0
 
     def push(self, value):
         self._data_stack.append(value)
@@ -108,10 +123,11 @@ class Symphony_Stack:
                 # After waking up, the loop continues.
                 # 'remaining' will now be ~10ms, skipping this block.
                 # and going straight to the high-precision spin.
-
-            # High-precision spin (busy-wait).
-            # This consumes CPU but hits the microsecond mark perfectly.
-            pass
+            else:
+                # time.sleep(0) releases the GIL.
+                # This allows the Audio Scheduler thread to process note-offs
+                # without being starved by this busy-wait loop.
+                time.sleep(0)
 
     def reset(self):
         """Resets the stack and execution state."""
@@ -120,12 +136,16 @@ class Symphony_Stack:
         self.labels.clear()
         self.has_started = False
         self.bpm = DEFAULT_BPM
+        self.line_resolution = DEFAULT_LINE_RESOLUTION
         self.default_octave = DEFAULT_NOTE_OCTAVE
         self.default_duration = DEFAULT_NOTE_DURATION_MS
         self.default_velocity = DEFAULT_NOTE_VELOCITY
         self.forced_octave = None
         self.forced_duration = None
         self.forced_velocity = None
+        self.octave_offset = 0
+        self.duration_offset = 0
+        self.velocity_offset = 0
 
     def set_print_config(self, config: Symphony_Stack_Print_Config):
         """Updates the print configuration."""
@@ -137,27 +157,30 @@ class Symphony_Stack:
         if self.forced_octave is not None:
             note.octave = self.forced_octave
         else:
-            note.octave = (
+            base_octave = (
                 note.octave if note.octave is not None else self.default_octave
             )
+            note.octave = max(0, min(8, base_octave + self.octave_offset))
 
         # Duration.
         if self.forced_duration is not None:
             note.duration_ms = self.forced_duration
         else:
-            note.duration_ms = (
+            base_duration = (
                 note.duration_ms
                 if note.duration_ms is not None
                 else self.default_duration
             )
+            note.duration_ms = max(0, base_duration + self.duration_offset)
 
         # Velocity.
         if self.forced_velocity is not None:
             note.velocity = self.forced_velocity
         else:
-            note.velocity = (
+            base_velocity = (
                 note.velocity if note.velocity is not None else self.default_velocity
             )
+            note.velocity = max(0, min(127, base_velocity + self.velocity_offset))
 
     def _dispatch_instruction(self, token: Base_Token) -> Tuple[float, float]:
         """
@@ -167,7 +190,7 @@ class Symphony_Stack:
         """
         p = self.print_config.instructions
 
-        # --- Settings & configuration ---
+        # --- Settings & Configuration ---
         if isinstance(token, Set_BPM_Token):
             self.bpm = token.bpm
             if p:
@@ -215,6 +238,27 @@ class Symphony_Stack:
                     f"Force Velocity {'On: ' + str(token.velocity) if token.enable else 'Off'}"
                 )
 
+        elif isinstance(token, Add_Octave_Token):
+            self.octave_offset += token.offset
+            if p:
+                print(
+                    f"Octave Offset Adjusted By: {token.offset} | New Offset: {self.octave_offset}"
+                )
+
+        elif isinstance(token, Add_Velocity_Token):
+            self.velocity_offset += token.offset
+            if p:
+                print(
+                    f"Velocity Offset Adjusted By: {token.offset} | New Offset: {self.velocity_offset}"
+                )
+
+        elif isinstance(token, Add_Duration_Token):
+            self.duration_offset += token.offset
+            if p:
+                print(
+                    f"Duration Offset Adjusted By: {token.offset} | New Offset: {self.duration_offset}"
+                )
+
         # --- Timing ---
         elif isinstance(token, Wait_Token):
             if p:
@@ -223,8 +267,19 @@ class Symphony_Stack:
 
         elif isinstance(token, Wait_Beat_Token):
             if p:
-                print(f"Added Wait: {token.beat_count} Beat(s)")
+                print(f"Added Wait: {token.beat_count} Beats")
             return 0.0, token.beat_count
+
+        elif isinstance(token, Set_Resolution_Token):
+            if token.resolution > 0:
+                self.line_resolution = 1.0 / token.resolution
+                if p:
+                    print(
+                        f"Line Resolution Set To 1/{token.resolution} (Each Line = {self.line_resolution} Beats)"
+                    )
+            else:
+                if p:
+                    print("Invalid resolution value; must be > 0.")
 
         # --- Logic (Notes C-B) ---
         elif isinstance(token, Base_Note_Token):
@@ -273,29 +328,44 @@ class Symphony_Stack:
                 if isinstance(token, Label_Token):
                     self.labels[token.label_name] = row_idx
 
-        # Performance loop.
         start_time = time.perf_counter()
-        expected_elapsed_seconds = 0.0
+        current_beat_cursor = 0.0
         self.instruction_pointer = 0
 
+        # Performance loop.
         try:
             while self.instruction_pointer < len(matrix):
                 # Stack printing,
                 if self.print_config.stack:
-                    print(f"Stack: {self._data_stack} | IP: {self.instruction_pointer}")
+                    rounded_stack = [round(x, 3) for x in self._data_stack]
+                    print(f"Stack: {rounded_stack} | IP: {self.instruction_pointer}")
 
                 row = matrix[self.instruction_pointer]
 
-                # Execute the line.
-                extra_wait, extra_beats = self.execute_line(row)
+                # Execute line logic.
+                extra_wait_sec, extra_wait_beats = self.execute_line(row)
 
                 if self.has_started:
-                    # Every line counts as 1 beat, plus whatever [wait] or [wait-beat] added.
-                    total_line_beats = 1.0 + extra_beats
-                    expected_elapsed_seconds += extra_wait + total_line_beats * (
-                        60.0 / self.bpm
-                    )
-                    self._precise_wait(start_time, expected_elapsed_seconds)
+                    # 1. Calculate the 'Base Cost' of this line in beats.
+                    # By default, 1 line = 1 "Unit" of the grid.
+                    line_cost_beats = self.line_resolution
+
+                    # 2. Add any explicit waits ([wait-beat])
+                    total_beats_for_line = line_cost_beats + extra_wait_beats
+
+                    # 3. Calculate duration of these beats at CURRENT BPM.
+                    # Formula: Beats * (60 / BPM)
+                    line_duration_sec = total_beats_for_line * (60.0 / self.bpm)
+
+                    # 4. Add explicit second waits ([e.g., wait 1000]).
+                    line_duration_sec += extra_wait_sec
+
+                    # 5. Update our "Ideal Clock"
+                    # We maintain the ideal time we SHOULD be at.
+                    # This prevents drift. If we lag, the next wait will be shorter.
+                    current_beat_cursor += line_duration_sec
+
+                    self._precise_wait(start_time, current_beat_cursor)
 
                 self.instruction_pointer += 1
 
@@ -354,11 +424,15 @@ class Symphony_Stack:
     def _process_note_instruction(self, token: Base_Note_Token) -> None:
         """Logic for notes C through B based on Pitch, Velocity, and Duration."""
 
-        # By this time, all defaults/forces have been applied.
-        # token.octave, token.velocity, token.duration_ms are all set.
         raw_o = token.octave
         raw_v = token.velocity
         raw_d = token.duration_ms
+
+        # By this time, all defaults/forces have been applied.
+        # token.octave, token.velocity, token.duration_ms are all set.
+        assert raw_v is not None
+        assert raw_d is not None
+        assert raw_o is not None
 
         if raw_v <= 40:
             v_label = "Pianissimo"

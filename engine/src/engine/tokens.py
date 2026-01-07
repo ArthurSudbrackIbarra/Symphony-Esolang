@@ -231,6 +231,17 @@ class Force_Octave_Token(Base_Token):
         return f"{self.__class__.__name__}(Enable={self.enable}, Octave={self.octave})"
 
 
+class Add_Octave_Token(Base_Token):
+    """Add Octave Offset Instruction."""
+
+    def __init__(self, offset: int):
+        super().__init__(is_macro=True)
+        self.offset = offset
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Offset={self.offset})"
+
+
 class Set_BPM_Token(Base_Token):
     """Set BPM Instruction."""
 
@@ -275,6 +286,17 @@ class Wait_Beat_Token(Base_Token):
         return f"{self.__class__.__name__}(Beats={self.beat_count})"
 
 
+class Set_Resolution_Token(Base_Token):
+    """Set Resolution Instruction."""
+
+    def __init__(self, resolution: int):
+        super().__init__(is_macro=True)
+        self.resolution = resolution
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Resolution={self.resolution})"
+
+
 class Set_Default_Duration_Token(Base_Token):
     """Set Default Duration Instruction."""
 
@@ -296,6 +318,17 @@ class Force_Duration_Token(Base_Token):
 
     def __repr__(self):
         return f"{self.__class__.__name__}(Enable={self.enable}, Duration={self.duration_ms})"
+
+
+class Add_Duration_Token(Base_Token):
+    """Add Duration Offset Instruction."""
+
+    def __init__(self, offset: int):
+        super().__init__(is_macro=True)
+        self.offset = offset
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Offset={self.offset})"
 
 
 class Set_Default_Velocity_Token(Base_Token):
@@ -329,6 +362,17 @@ class Force_Velocity_Token(Base_Token):
         return (
             f"{self.__class__.__name__}(Enable={self.enable}, Velocity={self.velocity})"
         )
+
+
+class Add_Velocity_Token(Base_Token):
+    """Add Velocity Offset Instruction."""
+
+    def __init__(self, offset: int):
+        super().__init__(is_macro=True)
+        self.offset = offset
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Offset={self.offset})"
 
 
 class End_Token(Base_Token):

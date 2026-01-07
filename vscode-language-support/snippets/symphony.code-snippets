@@ -24,6 +24,11 @@
     "body": ["[set-bpm ${1:120}]"],
     "description": "[set-bpm <val>] - Changes the tempo of the performance."
   },
+  "Set Resolution": {
+    "prefix": "set-resolution",
+    "body": ["[set-resolution ${1:48}]"],
+    "description": "[set-resolution <val>] - Sets line resolution (lines per beat)."
+  },
   "Set Instrument": {
     "prefix": "set-instrument",
     "body": ["[set-instrument ${1:1}]"],
@@ -44,6 +49,11 @@
     "body": ["[force-octave off]"],
     "description": "[force-octave off] - Returns to note-based octaves."
   },
+  "Add Octave": {
+    "prefix": "add-octave",
+    "body": ["[add-octave ${1:1}]"],
+    "description": "[add-octave <offset>] - Adds offset to each note's octave."
+  },
   "Set Default Velocity": {
     "prefix": "set-default-velocity",
     "body": ["[set-default-velocity ${1:110}]"],
@@ -59,6 +69,11 @@
     "body": ["[force-velocity off]"],
     "description": "[force-velocity off] - Returns velocity control to individual notes."
   },
+  "Add Velocity": {
+    "prefix": "add-velocity",
+    "body": ["[add-velocity ${1:10}]"],
+    "description": "[add-velocity <offset>] - Adds offset to each note's velocity."
+  },
   "Set Default Duration": {
     "prefix": "set-default-duration",
     "body": ["[set-default-duration ${1:500}]"],
@@ -73,6 +88,11 @@
     "prefix": "force-duration-off",
     "body": ["[force-duration off]"],
     "description": "[force-duration off] - Returns duration control to individual notes."
+  },
+  "Add Duration": {
+    "prefix": "add-duration",
+    "body": ["[add-duration ${1:100}]"],
+    "description": "[add-duration <offset>] - Adds offset to each note's duration."
   },
   "Label": {
     "prefix": "label",

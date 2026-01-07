@@ -230,38 +230,60 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[wait <ms>]`**: Pauses the entire performance for a specific amount of milliseconds.
 - **`[wait-beat <count>]`**: Pauses the performance for a specific number of beats (relative to the current BPM).
 - **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., `[set-bpm 120]`).
+- **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, `[set-resolution 48]` means each line is 1/48th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
 
-### Instrument & Pitch Settings
+### Instrument Settings
 
 - **`[set-instrument <id>]`**: Changes the MIDI instrument (General MIDI ID).
-- **`[set-default-octave <val>]`**: Changes the octave used when a note doesn't have one specified (e.g., `c` vs `c5`).
-- **`[force-octave on <val>]`**: Forces **all** subsequent notes to play at this octave, ignoring any specific octave markers on the notes themselves.
-- **`[force-octave off]`**: Disables the override and returns to standard note-by-note octaves.
 
-### Global Overrides (The "Force" Macros)
+### Velocity Macros
 
-Force macros are powerful tools that allow you to change the logic of a song without rewriting the individual notes. Once a "Force" macro is active, **every note that follows** will use that specific value for both its audio volume and its instruction logic.
+- **`[set-default-velocity <val>]`**: Sets the default velocity used when a note does not specify `v`.
+- **`[force-velocity on <val>]`**: Forces all notes to use this velocity, ignoring any specified value.
+- **`[force-velocity off]`**: Disables force mode and returns to normal note-based velocity.
+- **`[add-velocity <offset>]`**: Adds an offset to each note's velocity (unless force is active). For example, if a note is defined with velocity 80 and the offset is 20, the final velocity will be 100.
 
-- **`[set-default-velocity <val>]`**: Sets the velocity used when `v` is not specified.
-- **`[force-velocity on <val>]`**: Forces all notes to a specific velocity (0–127). This is useful for keeping a song at a consistent volume or locking the program into a specific logic level.
-- **`[force-velocity off]`**: Returns velocity control to the individual notes.
-- **`[force-duration on <ms>]`**: Forces all notes to a specific duration. This effectively locks the instruction set into either **Staccato** or **Tenuto** for the entire performance.
-- **`[force-duration off]`**: Returns duration control to the individual notes.
+### Duration Macros
+
+- **`[set-default-duration <ms>]`**: Sets the default duration used when a note does not specify `d`.
+- **`[force-duration on <ms>]`**: Forces all notes to use this duration, ignoring any specified value.
+- **`[force-duration off]`**: Disables force mode and returns to normal note-based duration.
+- **`[add-duration <offset>]`**: Adds an offset to each note's duration (unless force is active).
+
+### Octave Macros
+
+- **`[set-default-octave <val>]`**: Sets the default octave used when a note does not specify one.
+- **`[force-octave on <val>]`**: Forces all notes to use this octave, ignoring any specified value.
+- **`[force-octave off]`**: Disables force mode and returns to normal note-based octave.
+- **`[add-octave <offset>]`**: Adds an offset to each note's octave (unless force is active).
+
+#### Example Usage
 
 ```text
 [set-bpm 140]
-[set-instrument 1]      // Grand Piano.
-[force-velocity on 120] // Lock everything to Fortissimo velocity logic.
+[set-instrument 1]         // Grand Piano.
+[set-default-velocity 85]  // Default velocity if not specified.
+[add-velocity 20]          // All notes get + 20 velocity (unless forced).
+[force-velocity on 120]    // All notes now use velocity 120.
 
-c; e; g;                // These will all play and execute at velocity 120.
-[force-velocity off]    // Return to normal note-based behavior.
+c; e; g;                   // These will all play and execute at velocity 120.
 
-[force-duration on 2000] // Lock everything to Tenuto (long) instructions.
-a; b; c;
+[force-velocity off]       // Return to normal note-based behavior (+offset).
+
+[set-default-duration 500] // Default duration if not specified.
+[add-duration 100]         // All notes get + 100ms duration (unless forced).
+[force-duration on 2000]   // All notes now use duration 2000ms.
+
 [force-duration off]
+
+[set-default-octave 4]     // Default octave if not specified.
+[add-octave 1]             // All notes get +1 octave (unless forced).
+[force-octave on 5]        // All notes now use octave 5.
+d; f; a;
+[force-octave off]
 ```
 
-This section provides clear instructions for setting up the environment and performing a Symphony score.
+This section provides clear instructions for setting up the environment and performing a Symphony score, with clear separation between default, force, and offset (add) macros for each parameter.
 
 ## 🚀 Running Your Symphony
 
