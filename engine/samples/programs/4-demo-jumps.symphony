@@ -1,7 +1,0 @@
-:verse:
-c3          // Push 1.
-f v35       // Print as raw number.
-[wait 1000] // Wait 1 second.
-
-// Unconditional jump back to the :verse: label.
-a :verse:
