@@ -27,6 +27,7 @@ class Symphony_Midi_Manager:
         note_num: int,
         velocity: int,
         duration_ms: int,
+        instrument_id: int,
         ignore_instructions: bool,
         mute: bool,
     ) -> str:
@@ -47,7 +48,7 @@ class Symphony_Midi_Manager:
 
         # Ensure minimum duration of 1ms to avoid 0.
         safe_duration = max(round(duration_ms), 1)
-        return f"{prefix}{pitch}{octave} v{velocity} d{safe_duration}"
+        return f"{prefix}{pitch}{octave} v{velocity} d{safe_duration} i{instrument_id}"
 
     # --- Method 1: Improved MIDI File Conversion ---
 
@@ -136,7 +137,7 @@ class Symphony_Midi_Manager:
                     msg.velocity,
                 )
 
-            # C. Note Off (or Note On w/ vel=0)
+            # C. Note Off (or Note On w/ vel=0).
             elif msg.type == "note_off" or (
                 msg.type == "note_on" and msg.velocity == 0
             ):
@@ -156,9 +157,9 @@ class Symphony_Midi_Manager:
                         * 1000
                     )
 
-                    # Create the note string
+                    # Create the note string.
                     note_str = self._format_note_string(
-                        msg.note, velocity, duration_ms, True, False
+                        msg.note, velocity, duration_ms, 0,True, False
                     )
 
                     # Add to the buffer (it will be written when time advances)
@@ -197,13 +198,15 @@ class Symphony_Midi_Manager:
         # Default MIDI tempo (120bpm).
         current_tempo = 500000
 
+        # Dictionary to track the instrument for each channel (0-15).
+        channel_instruments = {i: 0 for i in range(16)}
+
         for msg in merged_events:
             abs_ticks += msg.time
 
-            # Drop percussion channel (10 / channel 9).
-            # Symphony does not support percussion mapping.
-            if hasattr(msg, "channel") and msg.channel == 9:
-                continue
+            # Capture program changes (instrument updates).
+            if msg.type == "program_change":
+                channel_instruments[msg.channel] = msg.program
 
             if msg.type == "set_tempo":
                 tempo_changes.append((abs_ticks, msg.tempo))
@@ -214,6 +217,7 @@ class Symphony_Midi_Manager:
                     abs_ticks,
                     msg.velocity,
                     current_tempo,
+                    channel_instruments[msg.channel],
                 )
 
             elif msg.type == "note_off" or (
@@ -221,7 +225,7 @@ class Symphony_Midi_Manager:
             ):
                 key = (msg.note, msg.channel)
                 if key in active_starts:
-                    s_tick, vel, s_tempo = active_starts.pop(key)
+                    s_tick, vel, s_tempo, inst_id = active_starts.pop(key)
 
                     # Simple duration calc (using start tempo).
                     dur_sec = mido.tick2second(
@@ -234,6 +238,7 @@ class Symphony_Midi_Manager:
                             "note": msg.note,
                             "vel": vel,
                             "dur": dur_sec * 1000,
+                            "inst": inst_id
                         }
                     )
 
@@ -304,7 +309,7 @@ class Symphony_Midi_Manager:
             elif event["type"] == "note":
                 n = event["data"]
                 note_str = self._format_note_string(
-                    n["note"], n["vel"], n["dur"], True, False
+                    n["note"], n["vel"], n["dur"], n["inst"], True, False
                 )
                 line_buffer.append(note_str)
 
@@ -383,7 +388,7 @@ class Symphony_Midi_Manager:
                                 start_time, on_velocity = self.active_notes.pop(note)
                                 duration_ms = timestamp - start_time
                                 instruction = self._format_note_string(
-                                    note, on_velocity, duration_ms, False, True
+                                    note, on_velocity, duration_ms, 0, False, True
                                 )
                                 on_instruction(instruction)
                                 track.append(

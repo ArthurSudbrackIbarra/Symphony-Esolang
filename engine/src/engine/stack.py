@@ -27,7 +27,6 @@ from engine.tokens import (
     Wait_Beat_Token,
     Set_BPM_Token,
     Set_Resolution_Token,
-    Set_Instrument_Token,
     Set_Default_Duration_Token,
     Set_Default_Octave_Token,
     Set_Default_Velocity_Token,
@@ -195,11 +194,6 @@ class Symphony_Stack:
             self.bpm = token.bpm
             if p:
                 print(f"BPM Set To: {token.bpm}")
-
-        elif isinstance(token, Set_Instrument_Token):
-            self.audio_player.set_instrument(token.instrument_id)
-            if p:
-                print(f"Instrument Set To ID: {token.instrument_id}")
 
         elif isinstance(token, Set_Default_Octave_Token):
             self.default_octave = token.octave

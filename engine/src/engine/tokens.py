@@ -44,6 +44,7 @@ class Base_Note_Token_Config:
         octave: Union[int, None],
         duration_ms: Union[int, None],
         velocity: Union[int, None],
+        instrument_id: Union[int, None],
         ignore_instruction: bool = False,
         mute: bool = False,
     ):
@@ -53,6 +54,10 @@ class Base_Note_Token_Config:
 
         # Velocity: ranges from 0 (silent) to 127 (max).
         self.velocity = velocity
+
+        # Instrument ID: MIDI instrument number (0-127).
+        self.instrument_id = instrument_id
+
         self.ignore_instruction = ignore_instruction
         self.mute = mute
 
@@ -76,6 +81,11 @@ class Base_Note_Token(Base_Token):
         if velocity is not None and (velocity < 0 or velocity > 127):
             raise ValueError(f"Invalid velocity {velocity}. Must be between 0 and 127.")
         self.velocity = velocity
+
+        instrument_id = config.instrument_id
+        # if instrument_id is not None and (instrument_id < 0 or instrument_id > 127):
+        #     raise ValueError(f"Invalid instrument_id {instrument_id}. Must be between 0 and 127.")
+        self.instrument_id = instrument_id
 
         self.ignore_instruction = config.ignore_instruction
         self.mute = config.mute
@@ -179,6 +189,18 @@ class B_Note_Token(Base_Note_Token):
         super().__init__(Pitch.B, config)
 
 
+class Drums_Note_Token(Base_Note_Token):
+    """Drum Note Instruction."""
+
+    def __init__(self, note_number: int, config: Base_Note_Token_Config):
+        # Pitch, octave, duration_ms and instrument_id are irrelevant for drums.
+        super().__init__(Pitch.C, config)
+        self.note_number = note_number
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(NoteNumber={self.note_number}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction})"
+
+
 # Empty Token.
 class Empty_Token(Base_Token):
     """Empty Instruction, Does Nothing."""
@@ -187,7 +209,7 @@ class Empty_Token(Base_Token):
         super().__init__(is_macro=False)
 
 
-# === Non-Note Tokens (Macros) ===
+# === (Macros) ===
 
 
 class Start_Token(Base_Token):
@@ -251,17 +273,6 @@ class Set_BPM_Token(Base_Token):
 
     def __repr__(self):
         return f"{self.__class__.__name__}(BPM={self.bpm})"
-
-
-class Set_Instrument_Token(Base_Token):
-    """Set Instrument Instruction."""
-
-    def __init__(self, instrument_id: int):
-        super().__init__(is_macro=True)
-        self.instrument_id = instrument_id
-
-    def __repr__(self):
-        return f"{self.__class__.__name__}(InstrumentID={self.instrument_id})"
 
 
 class Wait_Token(Base_Token):

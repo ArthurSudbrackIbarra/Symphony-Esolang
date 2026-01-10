@@ -11,7 +11,7 @@ import pygame.midi
 from engine.tokens import C_Note_Token
 from engine.parser import Symphony_Parser
 from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
-from engine.midi import Symphony_Midi_Manager
+from engine.midi_drums import Symphony_Midi_Manager
 
 # --- Path constants ---
 # Get the directory of this python file to anchor our relative paths.

@@ -15,7 +15,6 @@ from engine.tokens import (
     Label_Token,
     Base_Token,
     Base_Note_Token_Config,
-    Set_Instrument_Token,
     Pitch,
     Force_Duration_Token,
     Force_Velocity_Token,
@@ -98,8 +97,6 @@ class Symphony_Parser:
                 return Set_BPM_Token(int(parts[1]))
             if head == "wait-beat":
                 return Wait_Beat_Token(int(parts[1]))
-            if head == "set-instrument":
-                return Set_Instrument_Token(int(parts[1]))
             if head == "set-default-octave":
                 return Set_Default_Octave_Token(int(parts[1]))
             if head == "set-default-duration":
@@ -166,9 +163,10 @@ class Symphony_Parser:
 
         pitch = Pitch[pitch_str]
 
-        # Note parameters (vX, dX, :target:).
+        # Note parameters (vX, dX, iX, :target:).
         velocity = None
         duration = None
+        instrument_id = None
         target_label = None
 
         for p in parts[1:]:
@@ -177,10 +175,12 @@ class Symphony_Parser:
                 velocity = int(p_lower[1:])
             elif p_lower.startswith("d"):
                 duration = int(p_lower[1:])
+            elif p_lower.startswith("i"):
+                instrument_id = int(p_lower[1:])
             elif p_lower.startswith(":") and p_lower.endswith(":"):
                 target_label = p.strip(":")
 
-        config = Base_Note_Token_Config(octave, duration, velocity, ignore, mute)
+        config = Base_Note_Token_Config(octave, duration, velocity, instrument_id, ignore, mute)
 
         # Special case for A or A# notes to handle target label.
         # (They are the only notes that can be used as jump instructions).
