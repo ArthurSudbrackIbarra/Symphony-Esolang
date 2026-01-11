@@ -42,7 +42,7 @@
   "Force Octave On": {
     "prefix": "force-octave-on",
     "body": ["[force-octave on ${1:4}]"],
-    "description": "[force-octave on <val>] - Locks all notes to a specific octave."
+    "description": "[force-octave on <val>] - Locks ALL notes to a specific octave."
   },
   "Force Octave Off": {
     "prefix": "force-octave-off",
@@ -93,6 +93,21 @@
     "prefix": "add-duration",
     "body": ["[add-duration ${1:100}]"],
     "description": "[add-duration <offset>] - Adds offset to each note's duration."
+  },
+  "Set Default Instrument": {
+    "prefix": "set-default-instrument",
+    "body": ["[set-default-instrument ${1:1}]"],
+    "description": "[set-default-instrument <id>] - Sets instrument for notes without an 'i' param."
+  },
+  "Force Instrument On": {
+    "prefix": "force-instrument-on",
+    "body": ["[force-instrument on ${1:1}]"],
+    "description": "[force-instrument on <id>] - Locks ALL notes to a specific instrument."
+  },
+  "Force Instrument Off": {
+    "prefix": "force-instrument-off",
+    "body": ["[force-instrument off]"],
+    "description": "[force-instrument off] - Returns instrument control to individual notes."
   },
   "Label": {
     "prefix": "label",

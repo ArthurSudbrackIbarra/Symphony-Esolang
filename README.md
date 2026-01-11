@@ -34,7 +34,7 @@ _c           // Music Only: Plays the note C, but skips the instruction logic.
 _!e          // Music & Logic Muted: Neither plays audio nor executes logic for E.
 
 // Full Specification: Note C, Octave 5, Velocity 105, Duration 500ms, Instrument 0 (Piano).
-c5 v105 d500 i0 
+c5 v105 d500 i0
 ```
 
 **Default Parameters:**
@@ -92,7 +92,7 @@ To trigger multiple events at the exact same moment, use the **semicolon (`;`)**
 
 ```text
 // Play a C-Major chord.
-c; e; g; 
+c; e; g;
 
 // Combine macros and notes on one beat.
 [set-bpm 140]; e5; g5; b5
@@ -277,8 +277,15 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[end]`**: Immediately stops the music and terminates the program.
 - **`[wait <ms>]`**: Pauses the entire performance for a specific amount of milliseconds.
 - **`[wait-beat <count>]`**: Pauses the performance for a specific number of beats (relative to the current BPM).
-- **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., `[set-bpm 120]`).
-- **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, `[set-resolution 48]` means each line is 1/48th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
+- **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., "[set-bpm 120]").
+- **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, "[set-resolution 24]" means each line is 1/24th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
+
+### Octave Macros
+
+- **`[set-default-octave <val>]`**: Sets the default octave used when a note does not specify one.
+- **`[force-octave on <val>]`**: Forces all notes to use this octave, ignoring any specified value.
+- **`[force-octave off]`**: Disables force mode and returns to normal note-based octave.
+- **`[add-octave <offset>]`**: Adds an offset to each note's octave (unless force is active).
 
 ### Velocity Macros
 
@@ -293,13 +300,6 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[force-duration on <ms>]`**: Forces all notes to use this duration, ignoring any specified value.
 - **`[force-duration off]`**: Disables force mode and returns to normal note-based duration.
 - **`[add-duration <offset>]`**: Adds an offset to each note's duration (unless force is active).
-
-### Octave Macros
-
-- **`[set-default-octave <val>]`**: Sets the default octave used when a note does not specify one.
-- **`[force-octave on <val>]`**: Forces all notes to use this octave, ignoring any specified value.
-- **`[force-octave off]`**: Disables force mode and returns to normal note-based octave.
-- **`[add-octave <offset>]`**: Adds an offset to each note's octave (unless force is active).
 
 ### Instrument Macros
 
