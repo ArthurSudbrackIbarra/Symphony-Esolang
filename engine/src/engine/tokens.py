@@ -91,7 +91,7 @@ class Base_Note_Token(Base_Token):
         self.mute = config.mute
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction})"
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, InstrumentID={self.instrument_id}, Mute={self.mute}, Ignore={self.ignore_instruction})"
 
 
 # === Specific Note Tokens ===
@@ -168,7 +168,7 @@ class A_Note_Token(Base_Note_Token):
         self.target_label = target_label
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, InstrumentID={self.instrument_id}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"
 
 
 class A_Sharp_Note_Token(Base_Note_Token):
@@ -179,7 +179,7 @@ class A_Sharp_Note_Token(Base_Note_Token):
         self.target_label = target_label
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"
+        return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, InstrumentID={self.instrument_id}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"
 
 
 class B_Note_Token(Base_Note_Token):
