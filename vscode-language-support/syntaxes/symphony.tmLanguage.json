@@ -23,7 +23,7 @@
     },
     {
       "comment": "Note Anchor (Starts at line-start or after semicolon)",
-      "match": "(?:^|(?<=;))\\s*((?:_!|!|_)?)([a-gA-G][#b]?\\d*)(?![a-zA-Z0-9])",
+      "match": "(?:^|(?<=;))\\s*((?:_!|!|_)?)([a-gA-G][#b]?\\d*|p\\d+)(?![a-zA-Z0-9])",
       "captures": {
         "1": { "name": "keyword.operator.prefix.symphony" },
         "2": { "name": "variable.language.note.symphony" }
@@ -41,6 +41,13 @@
       "match": "(?<!^|;|;\\s)\\s+(d\\d+)\\b",
       "captures": {
         "1": { "name": "constant.numeric.duration.symphony" }
+      }
+    },
+    {
+      "comment": "Instrument Parameter (Only after a space in the middle of a statement)",
+      "match": "(?<!^|;|;\\s)\\s+(i\\d+)\\b",
+      "captures": {
+        "1": { "name": "constant.numeric.instrument.symphony" }
       }
     },
     {

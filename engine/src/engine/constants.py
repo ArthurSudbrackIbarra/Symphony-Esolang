@@ -71,3 +71,6 @@ NOTE_CLASSES = {
     Pitch.AS: A_Sharp_Note_Token,
     Pitch.BS: C_Note_Token,
 }
+
+# Standard General MIDI percussion channel.
+MIDI_DRUMS_CHANNEL = 9

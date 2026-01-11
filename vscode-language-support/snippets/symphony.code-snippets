@@ -203,5 +203,10 @@
     "prefix": "note-b-sharp",
     "body": ["b#${1:4} v${2:110} d${3:500}"],
     "description": "Same instructions as Note C (Constants)."
-  }
+  },
+  "Percussion": {
+    "prefix": "percussion",
+    "body": ["p${1:36} v${2:100}"],
+    "description": "p{note_number} v{velocity} - Percussion/Drum hit (Audio Only)."
+  },
 }

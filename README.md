@@ -33,7 +33,8 @@ _c           // Music Only: Plays the note C, but skips the instruction logic.
 !d           // Logic Only: Mutes the audio, but executes the instruction for D.
 _!e          // Music & Logic Muted: Neither plays audio nor executes logic for E.
 
-c5 v105 d500 // Full Specification: Note C, Octave 5, Velocity 105, Duration 500ms.
+// Full Specification: Note C, Octave 5, Velocity 105, Duration 500ms, Instrument 0 (Piano).
+c5 v105 d500 i0 
 ```
 
 **Default Parameters:**
@@ -41,6 +42,7 @@ If parameters are not explicitly defined, Symphony assumes the following:
 
 - **Default Velocity:** `85` (Mezzo-Piano / Level 3).
 - **Default Duration:** `500ms` (Staccato).
+- **Default Instrument:** `0` (Acoustic Grand Piano).
 
 ## 🎵 Performance Parameters
 
@@ -65,31 +67,75 @@ The duration of a note determines its "Articulation," splitting every velocity l
 - **Staccato (Short):** Any note with a duration `< 600ms` **(Default)**.
 - **Tenuto (Long):** Any note with a duration `≥ 600ms`.
 
-## ⏳ Rhythm & Simultaneity
+## ⏳ Rhythm & Performance
+
+Symphony treats the source code as a chronological score. Time is measured in lines, where the vertical position of a command determines when it occurs.
 
 ### The Beat System
 
-Symphony uses a line-based rhythmic system based on the **BPM** (Beats Per Minute) of the performance.
-
-- **1 Line = 1 Beat:** Each line of code represents one beat of time.
-- **Empty Lines:** An empty line counts as a silent beat (a "rest"), allowing you to space out your logic and music.
+- **1 Line = 1 Beat:** Each line represents a discrete unit of time.
+- **Empty Lines:** These function as "Rests," creating silence in the audio and a pause in logical execution.
 
 ```text
-a  // Beat 1: Play A.
-b  // Beat 2: Play B.
-   // Beat 3: Rest (Silence).
+a  // Beat 1: Execute Note A.
+b  // Beat 2: Execute Note B.
+   // Beat 3: Rest.
    // Beat 4: Another Rest.
-c  // Beat 5: Play C.
+c  // Beat 5: Execute Note C.
 ```
 
-### Chords & Multi-Layering (Simultaneous Execution)
+### Simultaneity & Chords
 
-To play multiple notes at the same time and execute their instructions simultaneously, use the **semicolon (`;`)**. This is the key to building complex logic and rich musical textures in a single beat.
+To trigger multiple events at the exact same moment, use the **semicolon (`;`)**. This allows you to build chords and execute multiple stack operations within a single beat.
+
+> **Order of Execution:** Instructions on the same line are processed **left-to-right**. This is vital for stack-based logic.
 
 ```text
-c; e; g;                  // A C-Major chord (3 notes played and 3 instructions executed).
+// Play a C-Major chord.
+c; e; g; 
 
-[set-bpm 140]; e5; g5; b5 // Set tempo and play a chord on the same beat.
+// Combine macros and notes on one beat.
+[set-bpm 140]; e5; g5; b5
+```
+
+## 🎻 Orchestration
+
+Symphony is a multi-timbral environment, allowing you to assign different "voices" to your logic. You can utilize up to **15 simultaneous melodic instruments** plus a dedicated percussion layer.
+
+### Melodic Instruments (`i`)
+
+The `i` parameter defines the MIDI instrument ID for a note. Using different instruments is the best way to visually and auditorily distinguish different logical components of your program (e.g., using a Bass for counters and a Lead for output).
+
+```text
+c4 i0;   // Acoustic Grand Piano (Classical logic).
+e4 i24;  // Nylon Guitar (Acoustic logic).
+g4 i40;  // Violin (Orchestral logic).
+```
+
+Refer to the table below for the full list of general MIDI instrument numbers:
+
+![General MIDI Instrument Numbers](assets/midi-instrument-program-numbers.png)
+
+### Percussion (`p`)
+
+Percussion events are defined using the `p` prefix followed by a general MIDI note number. Unlike melodic notes, percussion events are triggered by a **note number** representing a specific instrument or hit, rather than a pitch/octave combination.
+
+```text
+p36 v120; // Heavy Bass Drum hit.
+p42 v80;  // Soft Hi-Hat tap.
+```
+
+Refer to the table below for common percussion note numbers:
+
+![Common Percussion Map](assets/midi-percussion-key-map.png)
+
+### Full Arrangement Example
+
+By layering these elements, you can create a complete musical performance that runs your code:
+
+```text
+// Kick drum + piano chord.
+p36 v100; c4 i0; e4 i0; g4 i0
 ```
 
 ## 🧭 Labels & Navigation
@@ -234,10 +280,6 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., `[set-bpm 120]`).
 - **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, `[set-resolution 48]` means each line is 1/48th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
 
-### Instrument Settings
-
-- **`[set-instrument <id>]`**: Changes the MIDI instrument (General MIDI ID).
-
 ### Velocity Macros
 
 - **`[set-default-velocity <val>]`**: Sets the default velocity used when a note does not specify `v`.
@@ -259,7 +301,13 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[force-octave off]`**: Disables force mode and returns to normal note-based octave.
 - **`[add-octave <offset>]`**: Adds an offset to each note's octave (unless force is active).
 
-#### Example Usage
+### Instrument Macros
+
+- **`[set-default-instrument <id>]`**: Sets the default instrument used when a note does not specify `i`.
+- **`[force-instrument on <id>]`**: Forces all notes to use this instrument, ignoring any specified value.
+- **`[force-instrument off]`**: Disables force mode and returns to normal note-based instrument.
+
+### Example Usage
 
 ```text
 [set-bpm 140]
@@ -284,8 +332,6 @@ c; e; g;                   // These will all play and execute at velocity 120.
 d; f; a;
 [force-octave off]
 ```
-
-This section provides clear instructions for setting up the environment and performing a Symphony score, with clear separation between default, force, and offset (add) macros for each parameter.
 
 ## 🚀 Running Your Symphony
 

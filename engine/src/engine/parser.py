@@ -10,6 +10,7 @@ from engine.tokens import (
     Set_Default_Octave_Token,
     Set_Default_Duration_Token,
     Set_Default_Velocity_Token,
+    Set_Default_Instrument_Token,
     Set_Resolution_Token,
     Empty_Token,
     Label_Token,
@@ -18,11 +19,13 @@ from engine.tokens import (
     Pitch,
     Force_Duration_Token,
     Force_Velocity_Token,
+    Force_Instrument_Token,
     Add_Velocity_Token,
     Add_Octave_Token,
     Add_Duration_Token,
     A_Note_Token,
     A_Sharp_Note_Token,
+    Drums_Note_Token,
     Force_Octave_Token,
 )
 
@@ -72,14 +75,13 @@ class Symphony_Parser:
         return line_tokens
 
     def parse_single_instruction(self, text: str) -> Union[Base_Token, None]:
-        """Parses a single block, distinguishing between [macros] and notes."""
+        """Parses a single block, distinguishing between [macros], notes, and drums."""
         text = text.strip()
         if not text:
             return None
 
         # --- 1. Handle Macros (Surrounded By []) ---
         if text.startswith("[") and text.endswith("]"):
-            # Extract content inside brackets.
             content = text[1:-1].strip()
             parts = content.split()
             if not parts:
@@ -103,6 +105,8 @@ class Symphony_Parser:
                 return Set_Default_Duration_Token(int(parts[1]))
             if head == "set-default-velocity":
                 return Set_Default_Velocity_Token(int(parts[1]))
+            if head == "set-default-instrument":
+                return Set_Default_Instrument_Token(int(parts[1]))
             if head == "set-resolution":
                 return Set_Resolution_Token(int(parts[1]))
 
@@ -118,20 +122,21 @@ class Symphony_Parser:
                 enable = parts[1].lower() == "on"
                 velocity = int(parts[2]) if enable else None
                 return Force_Velocity_Token(enable, velocity)
+            if head == "force-instrument":
+                enable = parts[1].lower() == "on"
+                instrument_id = int(parts[2]) if enable else None
+                return Force_Instrument_Token(enable, instrument_id)
 
             if head == "add-octave":
-                offset = int(parts[1])
-                return Add_Octave_Token(offset)
+                return Add_Octave_Token(int(parts[1]))
             if head == "add-duration":
-                offset = int(parts[1])
-                return Add_Duration_Token(offset)
+                return Add_Duration_Token(int(parts[1]))
             if head == "add-velocity":
-                offset = int(parts[1])
-                return Add_Velocity_Token(offset)
+                return Add_Velocity_Token(int(parts[1]))
 
             raise ValueError(f"Unknown macro instruction: {head}")
 
-        # --- 2. Handle Notes (No Brackets) ---
+        # --- 2. Handle Notes and Drums ---
         parts = text.split()
         if not parts:
             return None
@@ -141,29 +146,7 @@ class Symphony_Parser:
         ignore = "_" in head
         note_core = head.replace("!", "").replace("_", "")
 
-        # Group 1: The Note (a-g).
-        # Group 2: The Accidental (# or lowercase b).
-        # Group 3: The Octave (digit).
-        note_match = re.match(r"([a-g])([#b])?(\d)?", note_core)
-
-        if not note_match:
-            raise ValueError(f"Invalid syntax: '{text}'")
-
-        note_letter = note_match.group(1).upper()
-        accidental = note_match.group(2)
-        octave = int(note_match.group(3)) if note_match.group(3) else None
-
-        # 2. Build the pitch string.
-        if accidental == "#":
-            pitch_str = f"{note_letter}S"
-        elif accidental == "b":
-            pitch_str = f"{note_letter}F"
-        else:
-            pitch_str = note_letter
-
-        pitch = Pitch[pitch_str]
-
-        # Note parameters (vX, dX, iX, :target:).
+        # Common parameter extraction (vX, dX, iX, :target:).
         velocity = None
         duration = None
         instrument_id = None
@@ -180,10 +163,43 @@ class Symphony_Parser:
             elif p_lower.startswith(":") and p_lower.endswith(":"):
                 target_label = p.strip(":")
 
-        config = Base_Note_Token_Config(octave, duration, velocity, instrument_id, ignore, mute)
+        # --- Handle Drum Notes ---
+        if note_core.startswith("p"):
+            # Extract number from "p36".
+            drum_num_str = note_core.replace("p", "")
+            if not drum_num_str.isdigit():
+                raise ValueError(f"Invalid drum note number: '{note_core}'")
 
-        # Special case for A or A# notes to handle target label.
-        # (They are the only notes that can be used as jump instructions).
+            note_number = int(drum_num_str)
+
+            # Octave and instrument_id are None for drums (irrelevant).
+            config = Base_Note_Token_Config(
+                None, duration, velocity, None, ignore, mute
+            )
+            return Drums_Note_Token(note_number, config)
+
+        # --- Handle Melodic Notes ---
+        note_match = re.match(r"([a-g])([#b])?(\d)?", note_core)
+
+        if not note_match:
+            raise ValueError(f"Invalid syntax: '{text}'")
+
+        note_letter = note_match.group(1).upper()
+        accidental = note_match.group(2)
+        octave = int(note_match.group(3)) if note_match.group(3) else None
+
+        if accidental == "#":
+            pitch_str = f"{note_letter}S"
+        elif accidental == "b":
+            pitch_str = f"{note_letter}F"
+        else:
+            pitch_str = note_letter
+
+        pitch = Pitch[pitch_str]
+        config = Base_Note_Token_Config(
+            octave, duration, velocity, instrument_id, ignore, mute
+        )
+
         if pitch == Pitch.A:
             return A_Note_Token(config, target_label)
         if pitch == Pitch.AS:

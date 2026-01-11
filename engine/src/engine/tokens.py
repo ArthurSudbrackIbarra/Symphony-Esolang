@@ -190,15 +190,15 @@ class B_Note_Token(Base_Note_Token):
 
 
 class Drums_Note_Token(Base_Note_Token):
-    """Drum Note Instruction."""
+    """Drums Note Instruction."""
 
     def __init__(self, note_number: int, config: Base_Note_Token_Config):
-        # Pitch, octave, duration_ms and instrument_id are irrelevant for drums.
+        # Pitch, octave and instrument_id are irrelevant for drums.
         super().__init__(Pitch.C, config)
         self.note_number = note_number
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(NoteNumber={self.note_number}, Velocity={self.velocity}, Mute={self.mute}, Ignore={self.ignore_instruction})"
+        return f"{self.__class__.__name__}(NoteNumber={self.note_number}, Velocity={self.velocity}, Duration={self.duration_ms}, Mute={self.mute}, Ignore={self.ignore_instruction})"
 
 
 # Empty Token.
@@ -384,6 +384,29 @@ class Add_Velocity_Token(Base_Token):
 
     def __repr__(self):
         return f"{self.__class__.__name__}(Offset={self.offset})"
+
+
+class Set_Default_Instrument_Token(Base_Token):
+    """Set Default Instrument Instruction."""
+
+    def __init__(self, instrument_id: int):
+        super().__init__(is_macro=True)
+        self.instrument_id = instrument_id
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(InstrumentID={self.instrument_id})"
+
+
+class Force_Instrument_Token(Base_Token):
+    """Force Instrument Instruction."""
+
+    def __init__(self, enable: bool, instrument_id: Union[int, None]):
+        super().__init__(is_macro=True)
+        self.enable = enable
+        self.instrument_id = instrument_id
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(Enable={self.enable}, InstrumentID={self.instrument_id})"
 
 
 class End_Token(Base_Token):

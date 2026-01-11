@@ -20,9 +20,11 @@ from engine.tokens import (
     A_Note_Token,
     A_Sharp_Note_Token,
     B_Note_Token,
+    Drums_Note_Token,
     Force_Duration_Token,
     Force_Octave_Token,
     Force_Velocity_Token,
+    Force_Instrument_Token,
     Wait_Token,
     Wait_Beat_Token,
     Set_BPM_Token,
@@ -30,6 +32,7 @@ from engine.tokens import (
     Set_Default_Duration_Token,
     Set_Default_Octave_Token,
     Set_Default_Velocity_Token,
+    Set_Default_Instrument_Token,
     Add_Octave_Token,
     Add_Velocity_Token,
     Add_Duration_Token,
@@ -58,6 +61,7 @@ DEFAULT_BPM = 120
 DEFAULT_NOTE_OCTAVE = 3
 DEFAULT_NOTE_DURATION_MS = 500
 DEFAULT_NOTE_VELOCITY = 85
+DEFAULT_NOTE_INSTRUMENT = 0
 
 # 1 line = 1 beat.
 DEFAULT_LINE_RESOLUTION = 1.0
@@ -85,9 +89,11 @@ class Symphony_Stack:
         self.default_octave = DEFAULT_NOTE_OCTAVE
         self.default_duration = DEFAULT_NOTE_DURATION_MS
         self.default_velocity = DEFAULT_NOTE_VELOCITY
+        self.default_instrument = DEFAULT_NOTE_INSTRUMENT
         self.forced_octave = None
         self.forced_duration = None
         self.forced_velocity = None
+        self.forced_instrument = None
         self.octave_offset = 0
         self.duration_offset = 0
         self.velocity_offset = 0
@@ -139,9 +145,11 @@ class Symphony_Stack:
         self.default_octave = DEFAULT_NOTE_OCTAVE
         self.default_duration = DEFAULT_NOTE_DURATION_MS
         self.default_velocity = DEFAULT_NOTE_VELOCITY
+        self.default_instrument = DEFAULT_NOTE_INSTRUMENT
         self.forced_octave = None
         self.forced_duration = None
         self.forced_velocity = None
+        self.forced_instrument = None
         self.octave_offset = 0
         self.duration_offset = 0
         self.velocity_offset = 0
@@ -210,6 +218,11 @@ class Symphony_Stack:
             if p:
                 print(f"Default Velocity Set To: {token.velocity}")
 
+        elif isinstance(token, Set_Default_Instrument_Token):
+            self.default_instrument = token.instrument_id
+            if p:
+                print(f"Default Instrument Set To: {token.instrument_id}")
+
         # --- Forces ---
         elif isinstance(token, Force_Octave_Token):
             self.forced_octave = token.octave
@@ -232,6 +245,14 @@ class Symphony_Stack:
                     f"Force Velocity {'On: ' + str(token.velocity) if token.enable else 'Off'}"
                 )
 
+        elif isinstance(token, Force_Instrument_Token):
+            self.forced_instrument = token.instrument_id
+            if p:
+                print(
+                    f"Force Instrument {'On: ' + str(token.instrument_id) if token.enable else 'Off'}"
+                )
+
+        # --- Adds ---
         elif isinstance(token, Add_Octave_Token):
             self.octave_offset += token.offset
             if p:
@@ -275,7 +296,7 @@ class Symphony_Stack:
                 if p:
                     print("Invalid resolution value; must be > 0.")
 
-        # --- Logic (Notes C-B) ---
+        # --- Logic (Notes C-B) + Drums ---
         elif isinstance(token, Base_Note_Token):
             if not token.ignore_instruction:
                 self._process_note_instruction(token)
@@ -951,6 +972,13 @@ class Symphony_Stack:
             if p:
                 print(
                     f"{note_prefix} ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
+                )
+
+        elif isinstance(token, Drums_Note_Token):
+            # Drums simply play their sound; no stack effect (at least for now).
+            if p:
+                print(
+                    f"{note_prefix} (Drum Hit: {token.note_number}, {display_v}, {display_d}): no instruction effect"
                 )
 
     def refresh_audio_player(self) -> None:
