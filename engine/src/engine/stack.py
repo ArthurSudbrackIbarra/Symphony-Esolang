@@ -189,6 +189,16 @@ class Symphony_Stack:
             )
             note.velocity = max(0, min(127, base_velocity + self.velocity_offset))
 
+        # Instrument.
+        if self.forced_instrument is not None:
+            note.instrument_id = self.forced_instrument
+        else:
+            note.instrument_id = (
+                note.instrument_id
+                if note.instrument_id is not None
+                else self.default_instrument
+            )
+
     def _dispatch_instruction(self, token: Base_Token) -> Tuple[float, float]:
         """
         Executes the logic of a single token.
@@ -296,7 +306,7 @@ class Symphony_Stack:
                 if p:
                     print("Invalid resolution value; must be > 0.")
 
-        # --- Logic (Notes C-B) + Drums ---
+        # --- Logic (Notes C-B) + Percussion (No Logic Yet...) ---
         elif isinstance(token, Base_Note_Token):
             if not token.ignore_instruction:
                 self._process_note_instruction(token)
@@ -974,8 +984,8 @@ class Symphony_Stack:
                     f"{note_prefix} ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
                 )
 
+        # --- DRUMS: PERCUSSION (No Logic Yet) ---
         elif isinstance(token, Drums_Note_Token):
-            # Drums simply play their sound; no stack effect (at least for now).
             if p:
                 print(
                     f"{note_prefix} (Drum Hit: {token.note_number}, {display_v}, {display_d}): no instruction effect"
