@@ -42,7 +42,7 @@ If parameters are not explicitly defined, Symphony assumes the following:
 
 - **Default Velocity:** `85` (Mezzo-Piano / Level 3).
 - **Default Duration:** `500ms` (Staccato).
-- **Default Instrument:** `0` (Acoustic Grand Piano).
+- **Default Instrument:** `1` (Bright Acoustic Piano).
 
 ## 🎵 Performance Parameters
 
@@ -107,7 +107,7 @@ Symphony is a multi-timbral environment, allowing you to assign different "voice
 The `i` parameter defines the MIDI instrument ID for a note. Using different instruments is the best way to visually and auditorily distinguish different logical components of your program (e.g., using a Bass for counters and a Lead for output).
 
 ```text
-c4 i0;   // Acoustic Grand Piano (Classical logic).
+c4 i1;   // Bright Acoustic Piano (Classical logic).
 e4 i24;  // Nylon Guitar (Acoustic logic).
 g4 i40;  // Violin (Orchestral logic).
 ```
@@ -135,7 +135,7 @@ By layering these elements, you can create a complete musical performance that r
 
 ```text
 // Kick drum + piano chord.
-p36 v100; c4 i0; e4 i0; g4 i0
+p36 v100; c4 i1; e4 i1; g4 i1
 ```
 
 ## 🧭 Labels & Navigation
@@ -311,7 +311,6 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 
 ```text
 [set-bpm 140]
-[set-instrument 1]         // Grand Piano.
 [set-default-velocity 85]  // Default velocity if not specified.
 [add-velocity 20]          // All notes get + 20 velocity (unless forced).
 [force-velocity on 120]    // All notes now use velocity 120.

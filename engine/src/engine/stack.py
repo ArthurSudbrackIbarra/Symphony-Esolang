@@ -61,7 +61,7 @@ DEFAULT_BPM = 120
 DEFAULT_NOTE_OCTAVE = 3
 DEFAULT_NOTE_DURATION_MS = 500
 DEFAULT_NOTE_VELOCITY = 85
-DEFAULT_NOTE_INSTRUMENT = 0
+DEFAULT_NOTE_INSTRUMENT = 1
 
 # 1 line = 1 beat.
 DEFAULT_LINE_RESOLUTION = 1.0
@@ -336,6 +336,9 @@ class Symphony_Stack:
         # 3. Print stack state.
         if self.print_config.stack:
             print(f"Stack: {self._data_stack} | IP: {self.instruction_pointer}")
+            
+        # 4. Clear instrument-channel mappings after instruction.
+        self.audio_player.clear_channel_mappings()
 
     def run_score(self, matrix: List[List[Base_Token]]) -> None:
         """Executes a full Symphony score matrix."""
@@ -396,6 +399,10 @@ class Symphony_Stack:
 
         except KeyboardInterrupt:
             print("--- Performance Interrupted ---")
+
+        finally:
+            # Clear instrument-channel mappings after performance.
+            self.audio_player.clear_channel_mappings()
 
     def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
         """Processes a full line of tokens in Score Mode."""

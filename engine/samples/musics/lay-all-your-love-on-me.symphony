@@ -1,0 +1,3690 @@
+// Auto-generated Symphony file.
+[start]
+[set-resolution 384]
+[set-bpm 46080]
+[set-bpm 49152]
+[wait-beat 3068]
+_a4 v50 d845 i48
+[wait-beat 4]
+_f4 v41 d820 i60; _a3 v40 d820 i60; _d4 v39 d840 i60
+[wait-beat 4]
+_f5 v54 d854 i48
+[wait-beat 8]
+_d4 v55 d825 i48
+[wait-beat 760]
+_a3 v41 d698 i60; _c#4 v45 d703 i60; _e4 v38 d718 i60; _e5 v41 d786 i48
+[wait-beat 4]
+_a4 v48 d771 i48; _c#4 v47 d791 i48; _c#5 v46 d791 i48
+[wait-beat 760]
+_f4 v48 d303 i48; _a4 v52 d352 i48; _d4 v43 d366 i48; _f3 v43 d371 i60; _d5 v44 d391 i48
+[wait-beat 4]
+_a3 v42 d386 i60; _d4 v45 d400 i60
+[wait-beat 380]
+_a3 v45 d332 i60; _e4 v43 d352 i60; _c#4 v46 d361 i60; _c#4 v47 d386 i48
+[wait-beat 4]
+_a4 v52 d366 i48; _e5 v43 d381 i48; _c#5 v48 d386 i48
+[wait-beat 380]
+_a3 v42 d293 i60; _d4 v45 d293 i60; _f4 v48 d322 i60
+[wait-beat 32]
+_d4 v46 d342 i48; _a4 v50 d342 i48; _d5 v48 d352 i48; _f5 v42 d352 i48
+[wait-beat 352]
+_d4 v48 d293 i60; _a3 v48 d312 i60; _g4 v52 d352 i60
+[wait-beat 32]
+_a4 v49 d312 i48; _d4 v43 d352 i48; _d5 v50 d352 i48; _g5 v49 d356 i48
+[wait-beat 352]
+_d4 v41 d1719 i60; _f4 v37 d1758 i60; _a#3 v40 d1758 i60
+[wait-beat 16]
+_a#3 v43 d1758 i48
+[wait-beat 16]
+_d5 v44 d1689 i48; _a#4 v42 d1729 i48; _f5 v42 d1738 i48
+[wait-beat 1472]
+_c#5 v43 d1733 i48; _e5 v30 d1816 i48
+[wait-beat 16]
+_a4 v38 d1689 i48; _a3 v33 d1753 i48
+[wait-beat 20]
+_c#4 v44 d1694 i60; _a3 v45 d1714 i60; _e4 v28 d1733 i60
+[wait-beat 1500]
+_a4 v50 d771 i48; _f5 v46 d898 i48
+[wait-beat 16]
+_d5 v52 d820 i48; _d4 v49 d869 i48
+[wait-beat 16]
+_a3 v38 d713 i60; _d4 v41 d801 i60; _f4 v42 d840 i60
+[wait-beat 752]
+_g5 v43 d381 i48; _c5 v46 d381 i48; _e4 v44 d430 i48
+[wait-beat 16]
+_c4 v42 d352 i60; _g4 v46 d371 i60; _e4 v42 d371 i60
+[wait-beat 384]
+_c4 v41 d322 i60; _a4 v45 d332 i60; _f4 v43 d352 i60
+[wait-beat 4]
+_c5 v48 d308 i48; _a5 v48 d347 i48; _f4 v43 d386 i48
+[wait-beat 380]
+_d4 v42 d723 i60; _a#3 v44 d742 i60; _g4 v38 d801 i60
+[wait-beat 16]
+_g5 v44 d1709 i48
+[wait-beat 16]
+_d5 v52 d684 i48; _a#4 v49 d703 i48; _a#3 v51 d889 i48
+[wait-beat 736]
+_c5 v44 d747 i48; _g4 v40 d781 i60; _c4 v42 d840 i48; _e5 v41 d859 i48
+[wait-beat 4]
+_c4 v42 d757 i60; _e4 v41 d776 i60
+[wait-beat 764]
+_a4 v34 d3413 i48; _f5 v32 d3418 i48; _c5 v38 d3438 i48; _f4 v37 d3555 i60; _c4 v37 d3574 i60; _a3 v38 d3594 i60
+[wait-beat 32]
+_f4 v38 d3340 i48
+[wait-beat 1696]
+_c5 v38 d68 i45
+[wait-beat 4]
+_f5 v29 d34 i45; _a4 v31 d63 i45
+[wait-beat 92]
+_f5 v37 d78 i45; _c5 v36 d78 i45; _a4 v32 d78 i45
+[wait-beat 192]
+_f5 v30 d78 i45; _a4 v29 d78 i45; _c5 v34 d78 i45
+[wait-beat 96]
+_c5 v41 d39 i45; _f5 v38 d98 i45; _a4 v35 d98 i45
+[wait-beat 196]
+_f5 v37 d73 i45; _c5 v38 d73 i45; _a4 v37 d73 i45
+[wait-beat 188]
+_f5 v39 d78 i45; _a4 v39 d78 i45; _c5 v39 d78 i45
+[wait-beat 192]
+_p44 v78 d117; _p38 v76 d176
+[wait-beat 192]
+_a4 v39 d78 i45; _c5 v39 d78 i45; _f5 v39 d78 i45
+[wait-beat 192]
+_p36 v69 d107
+[wait-beat 4]
+_p42 v60 d73; _d2 v54 d112 i35; _a3 v38 d854 i60; _f4 v40 d854 i60; _d4 v38 d889 i60
+[wait-beat 8]
+_f5 v50 d825 i48; _d5 v48 d845 i48
+[wait-beat 4]
+_d4 v41 d781 i48; _a4 v49 d820 i48
+[wait-beat 176]
+_p42 v38 d59; _f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v40 d78 i45; _d2 v42 d98 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _a4 v35 d78 i45; _d5 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v75 d98; _d2 v59 d156 i35; _p38 v66 d156
+[wait-beat 96]
+_f5 v35 d78 i45; _a4 v39 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_f5 v42 d78 i45; _a4 v40 d78 i45; _d5 v42 d78 i45; _p42 v27 d78; _d2 v39 d107 i35
+[wait-beat 192]
+_p42 v68 d78; _p36 v69 d78; _d2 v54 d156 i35; _c#4 v43 d703 i60; _a3 v38 d703 i60; _e4 v38 d703 i60; _e5 v43 d796 i48
+[wait-beat 16]
+_a4 v49 d723 i48; _c#5 v51 d801 i48
+[wait-beat 176]
+_p42 v25 d59; _a4 v41 d78 i45; _c#5 v48 d78 i45; _e5 v39 d78 i45; _d2 v38 d98 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _d2 v57 d117 i35; _p38 v69 d166
+[wait-beat 192]
+_a4 v40 d78 i45; _e5 v39 d78 i45; _c#5 v43 d78 i45; _p42 v32 d78; _d2 v37 d98 i35
+[wait-beat 192]
+_p42 v62 d88; _p36 v69 d98; _d2 v57 d137 i35; _f4 v43 d322 i48; _f3 v46 d332 i60; _a3 v42 d352 i60; _a4 v50 d352 i48; _d4 v46 d371 i60; _d5 v49 d391 i48; _d4 v44 d410 i48
+[wait-beat 192]
+_d2 v40 d78 i35; _f5 v40 d78 i45; _a4 v44 d78 i45; _d5 v42 d78 i45; _p42 v44 d78
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _d2 v69 d107 i35; _p38 v76 d195; _a3 v42 d332 i60; _e4 v41 d352 i60; _c#4 v49 d352 i60; _a4 v50 d366 i48; _e5 v45 d371 i48; _c#5 v47 d371 i48
+[wait-beat 192]
+_a4 v44 d78 i45; _c#5 v48 d78 i45; _e5 v40 d78 i45; _p42 v40 d78; _d2 v45 d98 i35
+[wait-beat 192]
+_p42 v62 d98; _p36 v69 d98; _d2 v53 d117 i35; _a3 v41 d312 i60; _f4 v47 d322 i60; _d4 v46 d322 i60; _f5 v49 d352 i48; _a4 v44 d361 i48
+[wait-beat 4]
+_d5 v46 d366 i48; _d4 v41 d444 i48
+[wait-beat 188]
+_f5 v40 d78 i45; _a4 v44 d78 i45; _d5 v42 d78 i45; _p42 v36 d78; _d2 v40 d98 i35
+[wait-beat 192]
+_p42 v64 d78; _d2 v50 d98 i35; _p36 v69 d98; _p38 v76 d146; _g5 v52 d293 i48; _a4 v49 d322 i48; _a3 v41 d342 i60; _d4 v42 d405 i60; _g4 v48 d420 i60
+[wait-beat 24]
+_d5 v48 d322 i48
+[wait-beat 168]
+_a4 v44 d78 i45; _d5 v46 d78 i45; _g5 v44 d78 i45; _p44 v58 d98; _d2 v50 d103 i35
+[wait-beat 96]
+_c2 v49 d137 i35
+[wait-beat 96]
+_f5 v43 d1777 i48; _a#4 v41 d1777 i48; _a#3 v47 d1807 i48; _d5 v41 d1836 i48
+[wait-beat 4]
+_p42 v45 d73; _p36 v69 d73; _a#1 v54 d151 i35; _a#3 v39 d1753 i60; _d4 v38 d1753 i60; _f4 v31 d1763 i60
+[wait-beat 188]
+_a#4 v31 d78 i45; _d5 v37 d78 i45; _f5 v36 d78 i45; _p42 v42 d78; _a#1 v45 d98 i35
+[wait-beat 96]
+_a#4 v21 d78 i45; _f5 v36 d78 i45; _d5 v30 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v71 d98; _a#1 v61 d117 i35; _p38 v72 d176
+[wait-beat 96]
+_a#4 v33 d78 i45; _d5 v39 d78 i45; _f5 v39 d78 i45
+[wait-beat 96]
+_f5 v40 d78 i45; _d5 v40 d78 i45; _a#4 v33 d78 i45; _p42 v34 d78; _a#1 v51 d98 i35
+[wait-beat 192]
+_a#4 v31 d78 i45; _d5 v35 d78 i45; _f5 v35 d78 i45; _p36 v69 d78; _p42 v65 d98; _a#1 v60 d117 i35
+[wait-beat 192]
+_a#4 v36 d78 i45; _d5 v44 d78 i45; _f5 v41 d78 i45; _p42 v33 d78; _a#1 v46 d107 i35
+[wait-beat 192]
+_p36 v69 d78; _a#1 v66 d117 i35; _p42 v68 d127; _p38 v69 d166
+[wait-beat 192]
+_a#4 v36 d78 i45; _f5 v38 d78 i45; _d5 v40 d78 i45; _p42 v32 d78; _a#1 v61 d234 i35
+[wait-beat 192]
+_p36 v69 d98; _a1 v57 d137 i35; _p42 v65 d137; _c#4 v44 d1636 i60; _a3 v42 d1719 i60; _a4 v37 d1738 i48; _e4 v36 d1758 i60; _e5 v27 d1758 i48; _c#5 v30 d1777 i48
+[wait-beat 32]
+_a3 v32 d1699 i48
+[wait-beat 160]
+_c#5 v44 d39 i45; _e5 v34 d78 i45; _a4 v41 d78 i45; _p42 v34 d78; _a1 v46 d117 i35
+[wait-beat 96]
+_e5 v36 d78 i45; _c#5 v45 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v65 d117; _a1 v59 d156 i35; _p38 v72 d166
+[wait-beat 96]
+_a4 v40 d78 i45; _e5 v37 d78 i45; _c#5 v43 d78 i45
+[wait-beat 96]
+_c#5 v42 d78 i45; _a4 v38 d78 i45; _e5 v35 d88 i45; _p42 v36 d88; _a1 v42 d117 i35
+[wait-beat 192]
+_a4 v29 d78 i45; _c#5 v34 d78 i45; _e5 v27 d78 i45; _p36 v69 d78; _p42 v51 d98; _a1 v59 d156 i35
+[wait-beat 192]
+_a4 v44 d78 i45; _e5 v41 d78 i45; _c#5 v47 d78 i45; _p42 v62 d112; _a1 v42 d117 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v38 d98; _a1 v59 d127 i35; _p38 v76 d156
+[wait-beat 192]
+_a4 v44 d78 i45; _e5 v39 d78 i45; _c#5 v45 d78 i45; _p44 v60 d78; _a1 v51 d176 i35
+[wait-beat 192]
+_p42 v44 d78; _p36 v69 d78; _d2 v53 d137 i35; _a3 v42 d742 i60; _a4 v43 d762 i48; _d4 v45 d820 i60; _d5 v46 d840 i48; _f4 v45 d859 i60; _d4 v44 d898 i48; _f5 v45 d913 i48
+[wait-beat 192]
+_a4 v42 d78 i45; _d5 v46 d78 i45; _f5 v39 d78 i45; _p42 v55 d78; _d2 v50 d107 i35
+[wait-beat 96]
+_f5 v42 d78 i45; _d5 v44 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v65 d59; _p36 v69 d78; _d2 v54 d117 i35; _p38 v76 d156
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v35 d78 i45; _d5 v42 d78 i45
+[wait-beat 96]
+_d2 v52 d73 i35; _d5 v46 d78 i45; _f5 v40 d78 i45; _a4 v34 d78 i45; _p42 v44 d78
+[wait-beat 192]
+_p36 v69 d59; _e4 v44 d430 i48
+[wait-beat 4]
+_p42 v62 d73; _d4 v33 d93 i60; _e2 v63 d283 i35; _c4 v42 d347 i60; _g4 v46 d366 i60; _e4 v40 d366 i60
+[wait-beat 12]
+_c5 v43 d352 i48; _g5 v41 d361 i48
+[wait-beat 176]
+_d5 v30 d1 i45; _e5 v36 d78 i45; _p42 v40 d78; _g5 v44 d98 i45; _e3 v55 d132 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _p38 v72 d166; _f2 v60 d234 i35; _c5 v49 d332 i48; _c4 v42 d352 i60; _a4 v46 d371 i60; _f4 v47 d391 i60; _a5 v50 d391 i48; _f4 v42 d469 i48
+[wait-beat 192]
+_c5 v44 d78 i45; _f5 v49 d78 i45; _p42 v38 d78; _a5 v39 d98 i45; _f3 v52 d156 i35
+[wait-beat 192]
+_p42 v65 d78; _p36 v69 d78; _a#1 v66 d117 i35; _d5 v45 d684 i48; _a#4 v45 d732 i48; _a#3 v43 d762 i60; _d4 v43 d781 i60; _a#3 v45 d977 i48; _g5 v37 d1758 i48; _g4 v41 d1777 i60
+[wait-beat 192]
+_d5 v42 d49 i45; _g5 v37 d49 i45; _a#4 v42 d59 i45; _p42 v28 d59; _a#1 v47 d107 i35
+[wait-beat 96]
+_d5 v39 d78 i45; _g5 v36 d78 i45; _a#4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _a#1 v60 d98 i35; _p42 v64 d98; _p38 v72 d166
+[wait-beat 96]
+_a#4 v36 d78 i45; _g5 v35 d78 i45; _d5 v41 d78 i45
+[wait-beat 96]
+_d5 v47 d78 i45; _p42 v36 d78; _g5 v38 d83 i45; _a#4 v42 d83 i45; _a#1 v58 d215 i35
+[wait-beat 192]
+_p42 v60 d78; _p36 v69 d78; _c2 v60 d137 i35; _c4 v40 d781 i60; _c5 v43 d801 i48; _e4 v38 d840 i60; _e5 v39 d879 i48; _c4 v38 d898 i48
+[wait-beat 192]
+_g5 v41 d78 i45; _c5 v44 d78 i45; _e5 v46 d78 i45; _p42 v32 d78; _c2 v52 d112 i35
+[wait-beat 192]
+_p42 v65 d78; _p36 v69 d78; _c2 v57 d107 i35; _p38 v66 d156
+[wait-beat 192]
+_g5 v39 d78 i45; _c5 v44 d78 i45; _e5 v44 d78 i45; _p42 v38 d98; _c2 v57 d234 i35
+[wait-beat 188]
+_f5 v32 d3716 i48
+[wait-beat 4]
+_p36 v69 d98; _f2 v54 d117 i35; _p42 v62 d117; _a3 v38 d3447 i60; _f4 v36 d3457 i60; _c4 v39 d3477 i60; _f4 v38 d3691 i48
+[wait-beat 8]
+_c5 v40 d3545 i48; _a4 v39 d3691 i48
+[wait-beat 184]
+_f5 v37 d78 i45; _c5 v40 d78 i45; _a4 v37 d78 i45; _f2 v39 d98 i35; _p42 v32 d98
+[wait-beat 96]
+_c5 v41 d78 i45; _f5 v36 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p36 v69 d68; _f2 v49 d98 i35; _p42 v65 d122; _p38 v76 d156
+[wait-beat 96]
+_a4 v41 d49 i45
+[wait-beat 4]
+_c5 v41 d34 i45; _f5 v35 d44 i45
+[wait-beat 92]
+_c5 v44 d78 i45; _a4 v40 d78 i45; _f5 v37 d78 i45; _p42 v35 d88; _f2 v46 d98 i35
+[wait-beat 192]
+_c5 v38 d78 i45; _f5 v37 d78 i45; _a4 v36 d78 i45; _p36 v69 d78; _f2 v48 d98 i35; _p42 v64 d117
+[wait-beat 192]
+_f5 v37 d78 i45; _c5 v40 d78 i45; _a4 v39 d78 i45; _p42 v32 d93; _f2 v44 d98 i35
+[wait-beat 192]
+_p36 v69 d78; _f2 v47 d98 i35; _p42 v55 d98; _p38 v76 d176
+[wait-beat 192]
+_c5 v39 d78 i45; _f5 v37 d78 i45; _a4 v42 d78 i45; _p42 v45 d78; _f2 v54 d137 i35
+[wait-beat 196]
+_p36 v69 d73; _p42 v64 d112; _f2 v52 d142 i35
+[wait-beat 188]
+_f5 v32 d78 i45; _a4 v34 d78 i45; _c5 v38 d78 i45; _p42 v38 d78; _f2 v45 d117 i35
+[wait-beat 96]
+_c5 v42 d78 i45; _f5 v36 d78 i45; _a4 v35 d78 i45
+[wait-beat 96]
+_p42 v64 d78; _p36 v69 d78; _f2 v52 d137 i35; _p38 v72 d166
+[wait-beat 96]
+_f5 v33 d39 i45; _c5 v39 d49 i45; _a4 v38 d49 i45
+[wait-beat 96]
+_c5 v44 d78 i45; _a4 v37 d78 i45; _p42 v34 d78; _f5 v42 d88 i45; _f2 v45 d112 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _c5 v37 d78 i45; _a4 v36 d78 i45; _p42 v44 d78; _p36 v69 d78; _f2 v49 d98 i35
+[wait-beat 192]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _c5 v40 d78 i45; _f2 v42 d98 i35; _p44 v55 d117
+[wait-beat 192]
+_p36 v69 d78; _f2 v45 d98 i35; _p42 v32 d112; _p38 v62 d176
+[wait-beat 192]
+_f5 v37 d78 i45; _a4 v38 d78 i45; _c5 v39 d78 i45; _p44 v58 d107; _f2 v52 d195 i35
+[wait-beat 192]
+_p42 v30 d78; _p36 v69 d78; _d2 v66 d176 i35
+[wait-beat 192]
+_f5 v36 d49 i45; _a4 v40 d49 i45; _d5 v47 d49 i45; _p42 v49 d78; _d2 v41 d98 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _a4 v34 d78 i45; _d5 v42 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d117; _d2 v60 d137 i35; _p38 v58 d137
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v39 d78 i45; _d5 v41 d78 i45
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v34 d78 i45; _d5 v39 d78 i45; _p42 v29 d78; _d2 v31 d98 i35
+[wait-beat 192]
+_a4 v35 d78 i45; _f5 v36 d78 i45; _d5 v37 d78 i45; _p36 v69 d98; _d2 v55 d117 i35; _p42 v65 d117
+[wait-beat 192]
+_f5 v39 d78 i45; _d5 v41 d78 i45; _a4 v38 d78 i45; _p42 v25 d78; _d2 v34 d98 i35
+[wait-beat 192]
+_p36 v69 d98; _d2 v55 d117 i35; _p42 v62 d117; _p38 v58 d156
+[wait-beat 192]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _d5 v44 d78 i45; _p42 v29 d78; _d2 v39 d98 i35
+[wait-beat 196]
+_p36 v69 d73; _p42 v60 d93; _d2 v57 d146 i35
+[wait-beat 188]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v47 d78 i45; _p42 v39 d98; _d2 v39 d107 i35
+[wait-beat 96]
+_f5 v41 d78 i45; _a4 v39 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v65 d98; _d2 v55 d137 i35; _p38 v60 d137
+[wait-beat 96]
+_a4 v40 d78 i45; _f5 v40 d78 i45; _d5 v51 d78 i45
+[wait-beat 96]
+_a4 v35 d39 i45; _d5 v44 d78 i45; _f5 v40 d78 i45; _p42 v38 d78; _d2 v38 d112 i35
+[wait-beat 192]
+_a4 v36 d68 i45; _a5 v46 d78 i45; _p42 v64 d78; _p36 v69 d98; _d2 v57 d151 i35
+[wait-beat 192]
+_g#4 v41 d59 i45; _g#5 v48 d78 i45; _p42 v37 d98; _d2 v40 d117 i35
+[wait-beat 192]
+_g5 v41 d78 i45; _p36 v69 d78; _d2 v49 d88 i35; _g4 v40 d98 i45; _p42 v64 d98; _p38 v62 d166
+[wait-beat 192]
+_f5 v49 d59 i45; _d2 v55 d78 i35; _p42 v38 d78; _f4 v38 d98 i45
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d117; _d2 v53 d146 i35
+[wait-beat 192]
+_f5 v33 d39 i45; _a4 v36 d73 i45; _d5 v40 d73 i45; _d2 v34 d98 i35; _p42 v43 d98
+[wait-beat 96]
+_f5 v40 d78 i45; _a4 v36 d78 i45; _d5 v42 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v64 d117; _p38 v58 d137; _d2 v52 d151 i35
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_d5 v42 d78 i45; _f5 v40 d78 i45; _a4 v39 d78 i45; _p42 v36 d78; _d2 v39 d107 i35
+[wait-beat 192]
+_f5 v33 d78 i45; _d5 v38 d78 i45; _a4 v33 d78 i45; _p36 v69 d78; _p42 v65 d117; _d2 v59 d137 i35
+[wait-beat 192]
+_f5 v39 d78 i45; _d5 v46 d78 i45; _a4 v39 d78 i45; _p42 v28 d78; _d2 v40 d98 i35
+[wait-beat 192]
+_p36 v69 d78; _d2 v55 d117 i35; _p42 v65 d117; _p38 v56 d156
+[wait-beat 192]
+_f5 v36 d39 i45; _d5 v41 d78 i45; _a4 v38 d78 i45; _p42 v37 d78; _d2 v41 d98 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d112; _d2 v53 d117 i35
+[wait-beat 192]
+_f5 v38 d78 i45; _a4 v41 d78 i45; _d5 v46 d78 i45; _p42 v35 d78; _d2 v35 d98 i35
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v42 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v71 d98; _p38 v62 d117; _d2 v52 d156 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v46 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_d5 v39 d78 i45; _f5 v40 d78 i45; _a4 v33 d78 i45; _p42 v38 d78; _d2 v39 d117 i35
+[wait-beat 192]
+_p36 v69 d78
+[wait-beat 4]
+_a4 v38 d73 i45; _a5 v42 d73 i45; _p42 v65 d93; _d2 v53 d103 i35
+[wait-beat 188]
+_g#4 v38 d59 i45; _g#5 v48 d59 i45; _p42 v46 d78; _d2 v43 d98 i35
+[wait-beat 192]
+_p42 v59 d59; _d2 v50 d78 i35; _g5 v42 d78 i45; _g4 v38 d98 i45; _p36 v69 d98; _p38 v72 d117
+[wait-beat 192]
+_p44 v62 d59; _f5 v44 d78 i45; _f4 v36 d78 i45; _d2 v63 d98 i35
+[wait-beat 192]
+_p42 v57 d68; _p36 v69 d78
+[wait-beat 192]
+_f5 v34 d68 i45; _d2 v60 d78 i35; _a4 v34 d78 i45; _p42 v52 d78; _d4 v57 d88 i25; _d5 v37 d98 i45
+[wait-beat 28]
+_a4 v68 d103 i24
+[wait-beat 68]
+_d5 v44 d78 i45; _f5 v40 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d78; _p38 v66 d117; _d2 v66 d195 i35; _d4 v55 d195 i25
+[wait-beat 16]
+_a4 v69 d117 i24
+[wait-beat 80]
+_f5 v38 d78 i45; _a4 v38 d78 i45; _d5 v46 d78 i45
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v40 d78 i45; _a4 v39 d78 i45; _f4 v51 d78 i25; _p42 v42 d78; _f2 v66 d137 i35
+[wait-beat 32]
+_a4 v69 d78 i24
+[wait-beat 160]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v41 d78 i45; _p36 v69 d78; _p42 v64 d88; _f2 v59 d176 i35; _f4 v55 d176 i25
+[wait-beat 32]
+_a4 v68 d366 i24
+[wait-beat 160]
+_f5 v40 d78 i45; _a4 v40 d78 i45; _d5 v46 d78 i45; _p42 v40 d78; _a3 v48 d98 i25; _a1 v49 d176 i35
+[wait-beat 192]
+_p42 v62 d59; _p36 v69 d78; _p38 v64 d117; _a3 v40 d137 i25; _a1 v51 d527 i35
+[wait-beat 16]
+_g4 v74 d156 i24
+[wait-beat 176]
+_f5 v38 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v39 d78
+[wait-beat 12]
+_f4 v63 d83 i24
+[wait-beat 180]
+_p42 v64 d78; _p36 v69 d78
+[wait-beat 16]
+_g4 v73 d176 i24
+[wait-beat 176]
+_a4 v34 d39 i45; _f5 v33 d39 i45; _d5 v41 d68 i45; _p42 v43 d78; _d4 v45 d88 i25; _d2 v54 d112 i35; _a4 v63 d117 i24
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v32 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d98; _d4 v47 d132 i25; _p38 v64 d137; _d2 v66 d195 i35; _a4 v67 d566 i24
+[wait-beat 96]
+_a4 v32 d39 i45; _f5 v32 d49 i45; _d5 v41 d49 i45
+[wait-beat 96]
+_p42 v40 d59; _f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _f4 v48 d83 i25; _f2 v54 d117 i35
+[wait-beat 192]
+_a4 v27 d78 i45; _f5 v31 d78 i45; _d5 v33 d78 i45; _p42 v64 d78; _p36 v69 d98; _f4 v54 d234 i25; _f2 v64 d273 i35
+[wait-beat 192]
+_f5 v39 d78 i45; _a4 v39 d78 i45; _d5 v41 d78 i45; _p42 v47 d78; _g2 v52 d234 i35; _g4 v49 d234 i25
+[wait-beat 192]
+_p42 v64 d59; _p36 v69 d98; _p38 v69 d156; _a4 v47 d332 i25; _a2 v42 d371 i35
+[wait-beat 192]
+_p42 v41 d59; _f5 v35 d78 i45; _a4 v38 d78 i45; _d5 v41 d78 i45
+[wait-beat 196]
+_p42 v68 d73; _p36 v69 d73
+[wait-beat 188]
+_f5 v35 d78 i45; _a4 v36 d78 i45; _d5 v37 d78 i45; _d4 v60 d78 i25; _p42 v45 d78; _a4 v63 d117 i24; _d2 v60 d146 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d68; _a4 v65 d98 i24; _d4 v53 d137 i25; _p38 v66 d137; _d2 v55 d215 i35
+[wait-beat 96]
+_a4 v34 d54 i45; _f5 v34 d54 i45; _d5 v39 d54 i45
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v40 d78 i45; _a4 v37 d78 i45; _p42 v42 d78; _a4 v63 d98 i24; _f4 v61 d98 i25; _f2 v57 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _f2 v59 d195 i35; _f4 v55 d195 i25; _a4 v67 d332 i24
+[wait-beat 192]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _d5 v42 d78 i45; _p42 v47 d78; _a3 v45 d107 i25; _a1 v44 d137 i35
+[wait-beat 192]
+_p42 v65 d78; _p36 v69 d78; _a4 v64 d151 i24; _p38 v66 d156; _a3 v55 d342 i25; _a1 v53 d527 i35
+[wait-beat 192]
+_f5 v40 d78 i45; _d5 v44 d78 i45; _a4 v41 d78 i45; _p42 v44 d78; _a4 v65 d205 i24
+[wait-beat 192]
+_p36 v69 d78; _p42 v71 d98
+[wait-beat 16]
+_c5 v71 d352 i24
+[wait-beat 176]
+_f5 v36 d39 i45; _a4 v37 d39 i45; _d5 v44 d39 i45; _p42 v40 d59; _d4 v44 d78 i25; _d2 v55 d112 i35
+[wait-beat 96]
+_a4 v35 d78 i45; _d5 v37 d78 i45; _f5 v36 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d78; _p38 v69 d156; _d2 v63 d176 i35; _d4 v61 d195 i25
+[wait-beat 12]
+_a4 v83 d386 i24
+[wait-beat 84]
+_a4 v36 d49 i45; _f5 v36 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_d5 v41 d39 i45; _f5 v37 d78 i45; _a4 v36 d78 i45; _f4 v49 d78 i25; _p42 v44 d78; _f2 v57 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v62 d98; _f2 v57 d234 i35; _f4 v55 d234 i25
+[wait-beat 12]
+_g4 v74 d376 i24
+[wait-beat 180]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _d5 v39 d78 i45; _p42 v40 d78; _g2 v48 d215 i35; _g4 v49 d234 i25
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d98; _p38 v64 d137; _a4 v48 d283 i25; _a2 v50 d459 i35
+[wait-beat 12]
+_f4 v74 d234 i24
+[wait-beat 180]
+_f5 v38 d78 i45; _d5 v39 d78 i45; _a4 v39 d78 i45; _p44 v55 d117
+[wait-beat 192]
+_p36 v69 d78; _p42 v51 d117
+[wait-beat 16]
+_f4 v74 d176 i24
+[wait-beat 176]
+_c5 v40 d39 i45; _e5 v38 d59 i45; _g4 v39 d78 i45; _c4 v48 d98 i25; _p42 v51 d98; _c2 v60 d117 i35
+[wait-beat 12]
+_g4 v64 d83 i24
+[wait-beat 84]
+_c5 v41 d88 i45; _e5 v37 d88 i45; _g4 v31 d88 i45
+[wait-beat 96]
+_p42 v62 d98; _p36 v69 d98; _p38 v66 d156; _c4 v51 d176 i25; _c2 v69 d195 i35
+[wait-beat 12]
+_g4 v63 d884 i24
+[wait-beat 84]
+_g4 v32 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45
+[wait-beat 96]
+_e5 v39 d78 i45; _g4 v34 d78 i45; _c5 v39 d78 i45; _p42 v38 d78; _e4 v51 d117 i25; _e2 v66 d176 i35
+[wait-beat 192]
+_p36 v69 d98
+[wait-beat 4]
+_p42 v64 d93; _e4 v53 d132 i25; _e2 v64 d186 i35
+[wait-beat 188]
+_g4 v38 d78 i45; _c5 v44 d78 i45; _e5 v38 d78 i45; _p42 v34 d98; _g3 v53 d107 i25; _g1 v44 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v71 d98; _p38 v66 d156; _g3 v55 d303 i25; _g1 v40 d645 i35
+[wait-beat 192]
+_c5 v40 d78 i45; _g4 v38 d78 i45; _e5 v37 d78 i45; _p42 v40 d98
+[wait-beat 192]
+_p36 v69 d98; _p42 v62 d117
+[wait-beat 192]
+_g4 v40 d78 i45; _c5 v41 d78 i45; _e5 v39 d78 i45; _p42 v22 d78; _c4 v46 d98 i25; _c2 v53 d146 i35
+[wait-beat 96]
+_c5 v38 d78 i45; _g4 v29 d78 i45; _e5 v32 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v64 d132; _p38 v60 d156; _c2 v66 d176 i35; _c4 v55 d195 i25
+[wait-beat 96]
+_g4 v36 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45
+[wait-beat 96]
+_c5 v41 d78 i45; _e5 v39 d78 i45; _p42 v45 d78; _g4 v36 d98 i45; _e4 v55 d98 i25; _e2 v59 d137 i35
+[wait-beat 192]
+_g4 v22 d39 i45; _c5 v23 d78 i45; _e5 v26 d78 i45; _p36 v69 d78; _p42 v54 d98; _e4 v55 d234 i25; _e2 v64 d273 i35
+[wait-beat 192]
+_g4 v35 d78 i45; _c5 v36 d78 i45; _e5 v33 d78 i45; _p44 v41 d117; _f4 v40 d215 i25; _f2 v46 d234 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v47 d98; _p38 v66 d156; _g4 v50 d391 i25; _g2 v44 d488 i35
+[wait-beat 192]
+_c5 v38 d78 i45; _g4 v37 d98 i45; _e5 v34 d98 i45; _p44 v64 d107
+[wait-beat 192]
+_p42 v45 d78; _p36 v69 d78
+[wait-beat 192]
+_a4 v37 d54 i45; _d5 v41 d54 i45; _f5 v37 d78 i45; _p42 v51 d83; _d2 v60 d98 i35; _a4 v69 d98 i24; _d4 v51 d98 i25
+[wait-beat 96]
+_a4 v28 d78 i45; _d5 v38 d78 i45; _f5 v34 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v64 d98; _d4 v60 d156 i25; _p38 v60 d156; _d2 v64 d186 i35
+[wait-beat 12]
+_a4 v61 d103 i24
+[wait-beat 84]
+_a4 v30 d39 i45; _f5 v33 d39 i45; _d5 v42 d44 i45
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v41 d78 i45; _f4 v53 d78 i25; _p42 v37 d78; _a4 v34 d98 i45; _f2 v55 d137 i35
+[wait-beat 16]
+_a4 v65 d98 i24
+[wait-beat 180]
+_p36 v69 d63; _a4 v30 d73 i45; _d5 v39 d73 i45; _f5 v34 d73 i45; _p42 v65 d93; _f2 v59 d190 i35; _f4 v57 d210 i25
+[wait-beat 12]
+_a4 v67 d430 i24
+[wait-beat 176]
+_f5 v35 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v39 d78; _a3 v41 d93 i25; _a1 v49 d137 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d107; _p38 v64 d137; _g4 v63 d215 i24; _a3 v46 d508 i25; _a1 v41 d586 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v42 d78; _f4 v61 d117 i24
+[wait-beat 192]
+_p36 v69 d78; _p42 v62 d98
+[wait-beat 16]
+_g4 v69 d195 i24
+[wait-beat 176]
+_f5 v32 d39 i45; _a4 v35 d39 i45; _p42 v43 d59; _d5 v41 d68 i45; _a4 v61 d98 i24; _d2 v55 d117 i35; _d4 v46 d117 i25
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v71 d112; _p38 v72 d137; _d4 v50 d195 i25; _d2 v63 d215 i35; _a4 v61 d605 i24
+[wait-beat 96]
+_a4 v33 d39 i45; _f5 v33 d39 i45; _d5 v39 d39 i45
+[wait-beat 96]
+_f5 v44 d78 i45; _d5 v44 d78 i45; _a4 v36 d78 i45; _p42 v42 d98; _f4 v55 d107 i25; _f2 v57 d117 i35
+[wait-beat 192]
+_a4 v28 d78 i45; _d5 v34 d78 i45; _f5 v31 d78 i45; _p36 v69 d78; _p42 v65 d98; _f2 v57 d215 i35; _f4 v53 d244 i25
+[wait-beat 192]
+_a4 v39 d78 i45; _f5 v36 d78 i45; _d5 v40 d78 i45; _p42 v36 d78; _g2 v44 d215 i35; _g4 v48 d234 i25
+[wait-beat 192]
+_p36 v69 d98; _p42 v71 d112; _p38 v69 d151; _a4 v40 d303 i25; _a2 v40 d464 i35
+[wait-beat 192]
+_f5 v31 d59 i45; _a4 v36 d78 i45; _d5 v37 d98 i45; _p42 v38 d98
+[wait-beat 192]
+_p36 v69 d88; _p42 v64 d117
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v39 d78 i45; _d5 v44 d78 i45; _p42 v42 d78; _a4 v65 d112 i24; _d2 v63 d117 i35; _d4 v57 d122 i25
+[wait-beat 96]
+_f5 v36 d78 i45; _d5 v39 d78 i45; _a4 v32 d78 i45
+[wait-beat 96]
+_p42 v65 d78; _p36 v69 d93; _a4 v60 d107 i24; _p38 v58 d137; _d2 v60 d186 i35; _d4 v55 d195 i25
+[wait-beat 96]
+_a4 v33 d78 i45; _f5 v36 d78 i45; _d5 v41 d78 i45
+[wait-beat 96]
+_d5 v37 d78 i45; _a4 v36 d78 i45; _f5 v37 d78 i45; _p42 v44 d78; _a4 v61 d98 i24; _f4 v40 d98 i25; _f2 v59 d137 i35
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v31 d78 i45; _d5 v36 d78 i45; _p36 v69 d78; _p42 v68 d98; _f2 v59 d195 i35; _f4 v50 d215 i25; _a4 v65 d386 i24
+[wait-beat 192]
+_f5 v37 d78 i45; _d5 v42 d78 i45; _a4 v39 d78 i45; _p42 v39 d78; _a3 v39 d98 i25; _a1 v43 d137 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d98; _a4 v53 d137 i24; _p38 v66 d137; _a3 v55 d410 i25; _a1 v46 d605 i35
+[wait-beat 192]
+_f5 v35 d78 i45; _a4 v37 d78 i45; _d5 v40 d78 i45; _p42 v39 d78; _a4 v58 d156 i24
+[wait-beat 196]
+_p42 v71 d73; _p36 v69 d73
+[wait-beat 4]
+_c5 v65 d381 i24
+[wait-beat 184]
+_f5 v34 d39 i45; _a4 v36 d39 i45; _d5 v41 d59 i45; _d4 v49 d78 i25; _p42 v38 d78; _d2 v47 d98 i35
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v37 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p38 v69 d98; _p42 v64 d107; _d4 v55 d156 i25; _d2 v60 d176 i35
+[wait-beat 16]
+_a4 v69 d332 i24
+[wait-beat 80]
+_f5 v34 d78 i45; _d5 v36 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_f5 v35 d78 i45; _a4 v36 d78 i45; _d5 v39 d78 i45; _f4 v53 d98 i25; _p42 v35 d98; _f2 v54 d117 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v36 d78 i45; _d5 v39 d78 i45; _p36 v69 d78; _p42 v65 d117; _f4 v57 d229 i25; _f2 v59 d234 i35
+[wait-beat 16]
+_g4 v67 d371 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v34 d78; _g2 v47 d210 i35; _g4 v41 d234 i25
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d112; _p38 v66 d137; _f4 v67 d254 i24; _a4 v60 d312 i25; _a2 v43 d464 i35
+[wait-beat 192]
+_f5 v37 d78 i45; _a4 v40 d78 i45; _d5 v39 d78 i45; _p42 v42 d83
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d98
+[wait-beat 16]
+_f4 v65 d195 i24
+[wait-beat 176]
+_g4 v31 d39 i45; _e5 v36 d39 i45; _c5 v41 d44 i45; _c4 v51 d78 i25; _p42 v40 d78; _c2 v63 d117 i35
+[wait-beat 28]
+_g4 v55 d83 i24
+[wait-beat 68]
+_g4 v37 d78 i45; _e5 v37 d78 i45; _c5 v44 d78 i45
+[wait-beat 96]
+_p36 v69 d88; _p42 v64 d117; _p38 v66 d132; _c4 v61 d195 i25; _c2 v66 d215 i35
+[wait-beat 28]
+_g4 v58 d1216 i24
+[wait-beat 68]
+_g4 v29 d49 i45; _c5 v40 d49 i45; _e5 v37 d73 i45
+[wait-beat 96]
+_g4 v37 d78 i45; _c5 v41 d78 i45; _e5 v39 d83 i45; _e4 v50 d98 i25; _p42 v37 d98; _e2 v55 d156 i35
+[wait-beat 192]
+_p36 v69 d73; _g4 v34 d78 i45; _e5 v36 d78 i45; _c5 v40 d78 i45; _p42 v62 d98; _e4 v51 d186 i25; _e2 v57 d195 i35
+[wait-beat 192]
+_g4 v41 d78 i45; _c5 v44 d78 i45; _e5 v38 d78 i45; _p42 v35 d78; _g3 v54 d88 i25; _g1 v49 d117 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d122; _p38 v66 d137; _g3 v57 d381 i25; _g1 v47 d596 i35
+[wait-beat 192]
+_e5 v37 d78 i45; _c5 v40 d78 i45; _g4 v39 d78 i45; _p42 v38 d98
+[wait-beat 192]
+_p36 v69 d98; _p42 v62 d117
+[wait-beat 192]
+_c5 v39 d39 i45; _g4 v39 d78 i45; _e5 v36 d78 i45; _c4 v45 d78 i25; _c2 v49 d98 i35; _p42 v40 d98
+[wait-beat 96]
+_c5 v37 d78 i45; _e5 v32 d78 i45; _g4 v28 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v65 d107; _p38 v60 d137; _c4 v55 d176 i25; _c2 v69 d234 i35
+[wait-beat 96]
+_c5 v36 d39 i45; _g4 v32 d49 i45; _e5 v32 d49 i45
+[wait-beat 96]
+_e5 v37 d78 i45; _c5 v40 d78 i45; _g4 v32 d78 i45; _e4 v53 d78 i25; _p42 v37 d78; _e2 v55 d117 i35
+[wait-beat 192]
+_p36 v69 d78
+[wait-beat 4]
+_c5 v37 d73 i45; _g4 v34 d73 i45; _e5 v34 d73 i45; _p42 v65 d112; _e4 v57 d190 i25; _e2 v59 d229 i35
+[wait-beat 188]
+_g4 v37 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45; _p42 v40 d78; _f4 v53 d195 i25; _f2 v40 d234 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d117; _p38 v66 d127; _g4 v64 d264 i25; _g2 v45 d391 i35
+[wait-beat 192]
+_c5 v37 d78 i45; _e5 v34 d78 i45; _g4 v34 d78 i45; _p44 v55 d78
+[wait-beat 192]
+_p36 v69 d78; _p42 v51 d98; _d2 v57 d156 i35; _a3 v34 d3359 i48; _f4 v31 d3491 i48; _f4 v29 d3594 i60; _a3 v27 d3604 i60; _d4 v27 d3652 i60
+[wait-beat 8]
+_d5 v34 d2422 i48
+[wait-beat 8]
+_d4 v73 d117 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v38 d78 i45; _d5 v44 d78 i45; _d5 v53 d78 i25; _p42 v42 d78; _d2 v44 d98 i35
+[wait-beat 32]
+_d4 v63 d93 i24
+[wait-beat 64]
+_f5 v39 d78 i45; _a4 v33 d78 i45; _d5 v39 d78 i45; _d5 v45 d98 i25
+[wait-beat 32]
+_f4 v67 d137 i24
+[wait-beat 64]
+_p36 v69 d78; _p42 v64 d112; _d4 v41 d117 i25; _p38 v60 d117; _d2 v57 d156 i35
+[wait-beat 128]
+_f4 v65 d117 i24
+[wait-beat 64]
+_d5 v45 d59 i25; _f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v46 d78 i45; _p42 v32 d78; _d2 v42 d107 i35
+[wait-beat 32]
+_d4 v61 d1309 i24
+[wait-beat 64]
+_f5 v36 d78 i45; _a4 v32 d78 i45; _d5 v37 d78 i45; _d5 v45 d98 i25
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d98; _d4 v48 d137 i25; _d2 v57 d156 i35
+[wait-beat 192]
+_f5 v29 d39 i45; _a4 v32 d39 i45; _d5 v44 d59 i45; _d5 v43 d78 i25; _p42 v38 d78; _d2 v38 d98 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v44 d78 i45; _d5 v45 d98 i25
+[wait-beat 96]
+_d4 v46 d83 i25; _p36 v69 d98; _p42 v64 d117; _p38 v76 d137; _d2 v57 d156 i35
+[wait-beat 192]
+_f5 v36 d39 i45; _d5 v43 d59 i25; _d5 v44 d68 i45; _a4 v38 d78 i45; _p42 v44 d78; _d2 v39 d107 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _d5 v39 d78 i45; _a4 v37 d78 i45; _d5 v45 d98 i25
+[wait-beat 96]
+_p36 v69 d98; _d4 v46 d117 i25; _p42 v65 d117; _d2 v64 d176 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v40 d78 i45; _d5 v40 d78 i45; _d5 v45 d78 i25; _p42 v38 d78; _d2 v42 d98 i35
+[wait-beat 96]
+_d5 v42 d78 i25; _f5 v38 d98 i45; _d5 v39 d98 i45; _a4 v37 d98 i45
+[wait-beat 96]
+_p36 v69 d78; _d4 v45 d132 i25; _p42 v62 d132; _d2 v57 d156 i35; _p38 v66 d176
+[wait-beat 192]
+_f5 v40 d78 i45; _a4 v39 d78 i45; _d5 v43 d78 i25; _p42 v45 d78; _d2 v42 d98 i35; _d5 v47 d98 i45; _d5 v68 d117 i48
+[wait-beat 96]
+_f5 v35 d54 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _d5 v36 d78 i25; _e5 v49 d117 i48
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d117; _d4 v45 d127 i25; _d2 v57 d137 i35
+[wait-beat 12]
+_f5 v49 d396 i48
+[wait-beat 180]
+_f5 v38 d39 i45; _d5 v44 d59 i45; _d5 v46 d59 i25; _a4 v37 d78 i45; _p42 v47 d98; _d2 v44 d107 i35
+[wait-beat 96]
+_f5 v32 d78 i45; _d5 v37 d78 i45; _d5 v41 d78 i25; _a4 v33 d98 i45
+[wait-beat 16]
+_e5 v48 d337 i48
+[wait-beat 80]
+_d4 v48 d88 i25; _p42 v59 d98; _p36 v69 d98; _p38 v72 d137; _d2 v57 d176 i35
+[wait-beat 192]
+_d5 v51 d59 i25; _f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v44 d78 i45; _p44 v60 d98; _d4 v58 d186 i24; _d2 v47 d244 i35; _d5 v52 d249 i48
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v30 d78 i45; _a4 v31 d78 i45; _d5 v49 d98 i25
+[wait-beat 96]
+_e4 v61 d156 i24
+[wait-beat 4]
+_p36 v69 d73; _p42 v55 d112; _c#4 v67 d122 i25; _c#2 v60 d151 i35; _a3 v37 d3589 i60; _c#4 v40 d3643 i60; _e4 v33 d3657 i60
+[wait-beat 4]
+_a4 v30 d3564 i48
+[wait-beat 24]
+_e5 v42 d2383 i48; _c#4 v36 d3379 i48
+[wait-beat 160]
+_c#5 v52 d59 i25; _a4 v36 d78 i45; _e5 v37 d78 i45; _c#5 v42 d78 i45; _p42 v50 d78; _c#2 v49 d98 i35; _e4 v61 d122 i24
+[wait-beat 96]
+_c#5 v39 d78 i45; _e5 v36 d78 i45; _a4 v35 d98 i45; _c#5 v50 d98 i25
+[wait-beat 16]
+_g4 v64 d137 i24
+[wait-beat 80]
+_p36 v69 d78; _p42 v64 d98; _c#4 v56 d117 i25; _p38 v72 d137; _c#2 v61 d142 i35
+[wait-beat 112]
+_g4 v65 d137 i24
+[wait-beat 80]
+_c#5 v53 d68 i25; _a4 v39 d78 i45; _e5 v40 d78 i45; _c#5 v45 d78 i45; _p42 v44 d98; _c#2 v46 d112 i35
+[wait-beat 16]
+_e4 v55 d2578 i24
+[wait-beat 80]
+_e5 v33 d78 i45; _c#5 v37 d78 i45; _a4 v31 d78 i45; _c#5 v50 d78 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d117; _c#2 v56 d146 i35; _c#4 v56 d156 i25
+[wait-beat 192]
+_e5 v38 d39 i45; _c#5 v44 d39 i45; _c#5 v50 d59 i25; _a4 v36 d78 i45; _p42 v44 d78; _c#2 v42 d107 i35
+[wait-beat 96]
+_e5 v35 d78 i45; _c#5 v36 d78 i45; _a4 v30 d78 i45; _c#5 v45 d88 i25
+[wait-beat 96]
+_p36 v69 d78; _c#2 v52 d88 i35; _p42 v64 d127; _p38 v69 d176; _c#4 v51 d234 i25
+[wait-beat 192]
+_c#5 v51 d54 i25; _a4 v36 d78 i45; _e5 v37 d78 i45; _c#5 v42 d78 i45; _p42 v48 d78; _c#2 v55 d195 i35
+[wait-beat 96]
+_e5 v35 d78 i45; _c#5 v41 d78 i45; _a4 v32 d78 i45; _c#5 v50 d98 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v58 d117; _c#2 v52 d156 i35; _c#4 v55 d264 i25
+[wait-beat 192]
+_c#5 v55 d59 i25; _a4 v34 d78 i45; _e5 v37 d78 i45; _c#5 v43 d78 i45; _p42 v39 d98; _c#2 v49 d117 i35
+[wait-beat 96]
+_a4 v29 d78 i45; _c#5 v36 d78 i45; _e5 v31 d78 i45; _c#5 v50 d98 i25
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d107; _p38 v60 d127; _c#2 v56 d156 i35; _c#4 v56 d234 i25
+[wait-beat 176]
+_e5 v50 d156 i48
+[wait-beat 16]
+_c#5 v51 d59 i25; _a4 v36 d78 i45; _e5 v38 d78 i45; _c#5 v43 d78 i45; _p42 v40 d98; _c#2 v43 d117 i35
+[wait-beat 96]
+_e5 v32 d78 i45; _c#5 v36 d78 i45; _a4 v29 d78 i45; _c#5 v50 d88 i25; _f5 v54 d117 i48
+[wait-beat 96]
+_p42 v59 d98; _p36 v69 d98; _c#2 v58 d117 i35; _c#4 v51 d234 i25; _g5 v49 d352 i48
+[wait-beat 192]
+_c#5 v44 d39 i45; _c#5 v50 d59 i25; _a4 v37 d78 i45; _e5 v39 d78 i45; _p42 v45 d78; _c#2 v49 d98 i35
+[wait-beat 96]
+_e5 v36 d78 i45; _a4 v32 d78 i45; _c#5 v38 d78 i45; _c#5 v48 d83 i25; _f5 v50 d332 i48
+[wait-beat 96]
+_p42 v60 d78; _p36 v69 d98; _c#2 v55 d137 i35; _p38 v64 d176; _c#4 v52 d293 i25
+[wait-beat 176]
+_e4 v57 d195 i24; _e5 v36 d254 i48
+[wait-beat 16]
+_a4 v29 d39 i45; _e5 v39 d49 i45; _c#5 v45 d59 i45; _c#5 v51 d68 i25; _p44 v51 d78; _a1 v63 d195 i35
+[wait-beat 96]
+_e5 v34 d78 i45; _c#5 v39 d78 i45; _a4 v36 d78 i45; _c#5 v50 d78 i25
+[wait-beat 100]
+_p36 v69 d93; _p42 v55 d112; _d2 v52 d171 i35; _d4 v49 d220 i25; _f4 v32 d1714 i60; _d4 v35 d1733 i60; _a3 v30 d4146 i60
+[wait-beat 4]
+_f5 v41 d596 i48; _d4 v30 d1562 i48
+[wait-beat 8]
+_f4 v77 d430 i24
+[wait-beat 16]
+_a4 v33 d1621 i48
+[wait-beat 160]
+_d5 v51 d59 i25; _a4 v37 d78 i45; _f5 v34 d78 i45; _d5 v44 d78 i45; _p42 v40 d78; _d2 v47 d117 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _d5 v47 d98 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v64 d117; _d2 v52 d156 i35; _d4 v51 d156 i25; _p38 v66 d171; _a4 v68 d176 i24
+[wait-beat 192]
+_d5 v49 d59 i25; _a4 v38 d78 i45; _f5 v38 d78 i45; _d5 v46 d78 i45; _p42 v46 d78; _d2 v42 d132 i35; _f5 v43 d137 i48
+[wait-beat 16]
+_f4 v69 d781 i24
+[wait-beat 80]
+_d5 v37 d39 i45; _a4 v34 d98 i45; _f5 v35 d98 i45; _d5 v49 d98 i25; _g5 v50 d137 i48
+[wait-beat 88]
+_a5 v45 d361 i48
+[wait-beat 8]
+_p42 v58 d98; _p36 v69 d98; _d2 v54 d176 i35; _d4 v49 d195 i25
+[wait-beat 192]
+_f5 v36 d49 i45; _a4 v36 d54 i45; _d5 v51 d59 i25; _d5 v44 d68 i45; _p42 v44 d78; _d2 v45 d117 i35
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _d5 v46 d98 i25; _g5 v45 d371 i48
+[wait-beat 96]
+_p36 v69 d78; _p42 v58 d98; _d2 v57 d156 i35; _p38 v69 d156; _d4 v50 d273 i25
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v34 d78 i45; _d5 v41 d78 i45; _d5 v49 d78 i25; _p42 v44 d78; _d2 v44 d117 i35; _f4 v63 d156 i24; _f5 v45 d254 i48
+[wait-beat 96]
+_d5 v38 d39 i45; _a4 v37 d78 i45; _d5 v45 d78 i25; _f5 v36 d98 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d107; _e2 v55 d176 i35; _e4 v51 d234 i25; _c#4 v48 d1641 i60; _g4 v47 d1650 i60
+[wait-beat 8]
+_g4 v74 d381 i24
+[wait-beat 24]
+_g5 v41 d566 i48
+[wait-beat 8]
+_c#5 v37 d1631 i48
+[wait-beat 24]
+_e4 v27 d1426 i48
+[wait-beat 128]
+_e5 v50 d59 i25; _g5 v42 d78 i45; _a4 v42 d78 i45; _c#5 v45 d78 i45; _p42 v40 d88; _e2 v45 d132 i35
+[wait-beat 96]
+_c#5 v42 d78 i45; _g5 v37 d78 i45; _e5 v46 d78 i25; _a4 v36 d93 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v59 d137; _a#4 v67 d156 i24; _p38 v76 d166; _e2 v57 d176 i35; _e4 v50 d190 i25
+[wait-beat 192]
+_e5 v50 d59 i25; _g5 v44 d78 i45; _a4 v42 d78 i45; _c#5 v43 d78 i45; _p42 v47 d78; _e2 v43 d122 i35
+[wait-beat 16]
+_g5 v50 d137 i48; _g4 v71 d762 i24
+[wait-beat 80]
+_c#5 v42 d39 i45; _e5 v45 d88 i25; _a4 v39 d98 i45; _g5 v37 d98 i45
+[wait-beat 12]
+_a5 v48 d103 i48
+[wait-beat 84]
+_p36 v69 d78; _p42 v57 d98; _e2 v55 d176 i35; _e4 v47 d225 i25; _a#5 v55 d332 i48
+[wait-beat 192]
+_e5 v50 d59 i25; _g5 v41 d78 i45; _a4 v40 d78 i45; _c#5 v43 d78 i45; _p42 v44 d78; _e2 v44 d132 i35
+[wait-beat 92]
+_a5 v52 d337 i48
+[wait-beat 4]
+_g5 v40 d78 i45; _c#5 v42 d78 i45; _a4 v38 d78 i45; _e5 v45 d98 i25
+[wait-beat 96]
+_p42 v59 d78; _p36 v69 d98; _p38 v66 d166; _e2 v54 d176 i35; _e4 v49 d273 i25
+[wait-beat 176]
+_g5 v45 d254 i48
+[wait-beat 16]
+_e5 v48 d59 i25; _a4 v38 d78 i45; _g5 v41 d78 i45; _c#5 v44 d78 i45; _p44 v51 d78; _g4 v69 d186 i24; _e2 v49 d215 i35
+[wait-beat 96]
+_a4 v39 d78 i45; _c#5 v41 d78 i45; _e5 v45 d78 i25; _g5 v35 d98 i45
+[wait-beat 80]
+_f4 v31 d1641 i48
+[wait-beat 16]
+_p42 v52 d98; _p36 v69 d98; _f2 v50 d176 i35; _f4 v51 d215 i25; _a4 v39 d1777 i60; _f4 v38 d1836 i60; _a5 v40 d1855 i48; _d4 v37 d4023 i60; _d5 v29 d4062 i48
+[wait-beat 28]
+_a4 v80 d435 i24
+[wait-beat 164]
+_f5 v53 d54 i25; _a4 v37 d78 i45; _f5 v44 d78 i45; _d5 v44 d78 i45; _p42 v46 d78; _f2 v45 d137 i35
+[wait-beat 96]
+_f5 v47 d78 i45; _d5 v44 d78 i45; _a4 v39 d78 i45; _f5 v55 d78 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d107; _f2 v55 d156 i35; _f4 v51 d156 i25; _p38 v66 d166
+[wait-beat 16]
+_f5 v74 d195 i24
+[wait-beat 176]
+_f5 v53 d59 i25; _a4 v38 d78 i45; _f5 v39 d78 i45; _d5 v42 d78 i45; _p42 v46 d78; _f2 v48 d117 i35
+[wait-beat 16]
+_d5 v74 d938 i24
+[wait-beat 80]
+_d5 v40 d78 i45; _f5 v40 d78 i45; _a4 v37 d78 i45; _f5 v50 d88 i25
+[wait-beat 100]
+_p36 v69 d93; _p42 v58 d112; _f2 v55 d151 i35; _f4 v50 d229 i25
+[wait-beat 188]
+_f5 v55 d54 i25; _a4 v39 d78 i45; _f5 v39 d78 i45; _d5 v41 d78 i45; _p42 v46 d78; _f2 v49 d137 i35
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v38 d78 i45; _a4 v36 d78 i45; _f5 v51 d98 i25
+[wait-beat 96]
+_p42 v60 d98; _p36 v69 d98; _f2 v59 d156 i35; _p38 v76 d156; _f4 v53 d254 i25
+[wait-beat 192]
+_p42 v39 d98; _a4 v68 d234 i24
+[wait-beat 4]
+_f5 v55 d68 i25; _a4 v36 d73 i45; _f5 v40 d73 i45; _d5 v42 d73 i45; _f2 v59 d190 i35
+[wait-beat 92]
+_f5 v44 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _f5 v53 d93 i25
+[wait-beat 72]
+_b5 v25 d2256 i48
+[wait-beat 8]
+_g4 v27 d2266 i48
+[wait-beat 16]
+_p36 v69 d98; _p42 v64 d117; _g4 v53 d156 i25; _g2 v57 d190 i35; _b4 v36 d2207 i60; _g4 v37 d2227 i60
+[wait-beat 8]
+_b4 v64 d1992 i24
+[wait-beat 184]
+_g5 v51 d49 i25; _b4 v39 d78 i45; _g5 v37 d78 i45; _d5 v44 d78 i45; _p42 v44 d78; _g2 v55 d156 i35
+[wait-beat 96]
+_b4 v39 d78 i45; _d5 v40 d78 i45; _g5 v53 d88 i25; _g5 v38 d98 i45
+[wait-beat 96]
+_p42 v65 d78; _p36 v69 d78; _g2 v57 d156 i35; _p38 v72 d156; _g4 v60 d264 i25
+[wait-beat 192]
+_g5 v53 d68 i25; _b4 v37 d78 i45; _g5 v34 d78 i45; _d5 v41 d78 i45; _p42 v48 d78; _g2 v57 d117 i35
+[wait-beat 96]
+_g5 v39 d78 i45; _d5 v42 d78 i45; _b4 v39 d78 i45; _g5 v54 d78 i25
+[wait-beat 96]
+_p36 v69 d68; _p42 v64 d78; _g2 v53 d137 i35; _g4 v67 d215 i25
+[wait-beat 192]
+_g5 v54 d49 i25; _b4 v38 d78 i45; _g5 v39 d78 i45; _d5 v47 d78 i45; _p42 v58 d78; _g2 v57 d117 i35
+[wait-beat 96]
+_g5 v30 d78 i45; _b4 v39 d78 i45; _d5 v39 d78 i45; _g5 v49 d78 i25
+[wait-beat 96]
+_g4 v61 d78 i25; _p42 v64 d88; _p36 v69 d98; _g2 v54 d137 i35; _p38 v62 d156
+[wait-beat 96]
+_g4 v50 d78 i25
+[wait-beat 96]
+_b4 v39 d39 i45; _g5 v55 d59 i25; _g5 v38 d68 i45; _d5 v46 d68 i45; _p44 v62 d73; _g2 v57 d215 i35
+[wait-beat 96]
+_b4 v36 d78 i45
+[wait-beat 4]
+_g5 v38 d73 i45; _d5 v41 d73 i45; _g5 v53 d73 i25
+[wait-beat 92]
+_p42 v71 d78; _d5 v46 d117 i45; _p36 v69 d117; _g5 v42 d137 i45; _b4 v39 d137 i45; _g4 v75 d156 i25; _p38 v51 d176; _g1 v55 d938 i35
+[wait-beat 1152]
+_p44 v68 d98; _p38 v72 d186
+[wait-beat 388]
+_p42 v62 d93; _p36 v69 d93; _d2 v66 d112 i35; _f4 v41 d825 i60; _a3 v40 d835 i60; _d5 v42 d835 i48; _d4 v40 d864 i60; _f4 v83 d972 i24
+[wait-beat 24]
+_f5 v43 d781 i48; _a4 v42 d781 i48
+[wait-beat 164]
+_f5 v38 d39 i45; _a4 v44 d68 i45; _d5 v49 d68 i45; _p42 v38 d78; _d2 v52 d98 i35
+[wait-beat 96]
+_a4 v39 d78 i45
+[wait-beat 4]
+_f5 v38 d73 i45; _d5 v40 d73 i45
+[wait-beat 92]
+_p36 v69 d98; _p42 v68 d103; _d2 v66 d171 i35; _p38 v66 d176
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v42 d78 i45; _a4 v36 d78 i45; _p42 v44 d98; _d2 v49 d117 i35
+[wait-beat 184]
+_e5 v40 d781 i48; _c#5 v45 d811 i48
+[wait-beat 8]
+_p36 v69 d98; _p42 v65 d107; _d2 v60 d137 i35; _a4 v40 d762 i48; _a3 v40 d781 i60; _c#4 v43 d820 i60; _e4 v38 d820 i60
+[wait-beat 32]
+_e4 v77 d957 i24
+[wait-beat 160]
+_a4 v42 d78 i45; _e5 v40 d78 i45; _c#5 v48 d78 i45; _p42 v36 d98; _d2 v55 d107 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _d2 v59 d137 i35; _p38 v66 d156
+[wait-beat 192]
+_d2 v37 d68 i35; _e5 v40 d78 i45; _a4 v42 d78 i45; _c#5 v47 d78 i45; _p42 v37 d78
+[wait-beat 96]
+_d2 v59 d78 i35
+[wait-beat 96]
+_p42 v62 d78; _p36 v69 d98; _d2 v55 d117 i35; _f3 v47 d293 i60; _a4 v49 d332 i48; _a3 v48 d352 i60; _d4 v41 d371 i60; _d5 v41 d400 i48
+[wait-beat 4]
+_f4 v42 d298 i48
+[wait-beat 28]
+_d4 v73 d430 i24
+[wait-beat 160]
+_f5 v35 d49 i45; _a4 v37 d49 i45; _p42 v44 d59; _d5 v44 d68 i45; _d2 v57 d117 i35
+[wait-beat 96]
+_a4 v37 d78 i45; _d5 v42 d78 i45; _f5 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d98; _d2 v66 d137 i35; _p38 v66 d156; _a3 v47 d317 i60; _e4 v41 d342 i60; _c#4 v49 d342 i60
+[wait-beat 12]
+_e5 v42 d298 i48; _a4 v43 d298 i48; _c#5 v43 d317 i48; _e4 v73 d483 i24
+[wait-beat 180]
+_a4 v42 d78 i45; _e5 v42 d78 i45; _p42 v44 d78; _c#5 v47 d98 i45; _d2 v47 d107 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _d2 v66 d156 i35; _a4 v41 d312 i48; _f5 v45 d312 i48; _a3 v43 d332 i60; _d5 v41 d332 i48; _d4 v43 d352 i60; _f4 v43 d352 i60
+[wait-beat 16]
+_f4 v74 d449 i24
+[wait-beat 176]
+_d5 v46 d78 i45; _a4 v44 d78 i45; _p42 v49 d78; _f5 v44 d98 i45; _d2 v43 d107 i35
+[wait-beat 184]
+_g5 v45 d264 i48; _d5 v43 d283 i48; _a4 v40 d342 i48
+[wait-beat 8]
+_p36 v69 d78; _p42 v62 d98; _d2 v57 d117 i35; _p38 v76 d156; _a3 v41 d352 i60; _g4 v51 d410 i60; _d4 v46 d410 i60; _g4 v73 d459 i24
+[wait-beat 192]
+_a4 v41 d78 i45; _d5 v44 d78 i45; _g5 v44 d78 i45; _p44 v49 d88; _d2 v49 d137 i35
+[wait-beat 96]
+_c2 v59 d78 i35
+[wait-beat 88]
+_a#4 v40 d1768 i48; _f5 v37 d1768 i48; _d5 v40 d1855 i48
+[wait-beat 8]
+_p36 v69 d78; _p42 v57 d98; _a#1 v76 d156 i35; _d4 v41 d1709 i60; _f4 v36 d1738 i60; _a#3 v43 d1758 i60; _f4 v68 d1875 i24
+[wait-beat 192]
+_a#4 v36 d78 i45; _f5 v32 d78 i45; _d5 v36 d78 i45; _p42 v46 d78; _a#1 v57 d146 i35
+[wait-beat 96]
+_f5 v44 d78 i45; _d5 v46 d78 i45; _a#4 v32 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d98; _a#1 v60 d146 i35; _p38 v72 d176
+[wait-beat 96]
+_a#4 v34 d78 i45; _f5 v34 d78 i45; _d5 v39 d78 i45
+[wait-beat 96]
+_d5 v34 d78 i45; _f5 v34 d78 i45; _p42 v45 d78; _a#4 v28 d83 i45; _a#1 v50 d98 i35
+[wait-beat 192]
+_p36 v69 d78
+[wait-beat 4]
+_a#4 v34 d73 i45; _f5 v36 d73 i45; _d5 v33 d73 i45; _p42 v65 d73; _a#1 v66 d146 i35
+[wait-beat 188]
+_a#4 v36 d78 i45; _d5 v44 d78 i45; _f5 v42 d78 i45; _p42 v47 d78; _a#1 v54 d117 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _a#1 v63 d142 i35; _p38 v76 d215
+[wait-beat 192]
+_a#4 v41 d78 i45; _f5 v41 d78 i45; _d5 v44 d78 i45; _p42 v51 d78; _a#1 v52 d137 i35
+[wait-beat 192]
+_p42 v62 d98; _p36 v69 d98; _a1 v69 d146 i35; _e4 v65 d1582 i24; _a4 v35 d1709 i48; _a3 v34 d1733 i60; _c#4 v37 d1733 i60; _e4 v30 d1758 i60; _c#5 v29 d1797 i48; _e5 v29 d1816 i48
+[wait-beat 192]
+_e5 v32 d49 i45; _c#5 v47 d49 i45; _p42 v41 d59; _a4 v37 d78 i45; _a1 v54 d137 i35
+[wait-beat 96]
+_e5 v31 d78 i45; _c#5 v45 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v65 d98; _p36 v69 d98; _a1 v55 d156 i35; _p38 v76 d166
+[wait-beat 96]
+_e5 v32 d49 i45; _a4 v36 d49 i45; _c#5 v44 d63 i45
+[wait-beat 96]
+_e5 v39 d78 i45; _c#5 v47 d78 i45; _a4 v39 d78 i45; _p42 v49 d98; _a1 v52 d137 i35
+[wait-beat 192]
+_a4 v37 d78 i45; _e5 v34 d78 i45; _c#5 v42 d78 i45; _p36 v69 d78; _p42 v48 d98; _a1 v66 d171 i35
+[wait-beat 192]
+_a4 v44 d78 i45; _e5 v39 d78 i45; _c#5 v45 d78 i45; _p44 v51 d98; _a1 v51 d137 i35
+[wait-beat 192]
+_p42 v34 d83; _p36 v69 d117; _a1 v55 d137 i35; _p38 v69 d166
+[wait-beat 192]
+_a4 v42 d78 i45; _e5 v38 d78 i45; _c#5 v47 d78 i45; _p44 v65 d98; _a1 v48 d117 i35
+[wait-beat 96]
+_a1 v36 d39 i35
+[wait-beat 80]
+_a4 v39 d723 i48; _d4 v44 d928 i48; _f5 v41 d957 i48
+[wait-beat 16]
+_p42 v50 d78; _p36 v69 d98; _d2 v66 d156 i35; _a3 v43 d713 i60; _d4 v45 d820 i60; _f4 v43 d859 i60
+[wait-beat 16]
+_f4 v74 d879 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v46 d78 i45; _p42 v52 d78; _d2 v52 d137 i35
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v44 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v78 d98; _p36 v69 d98; _d2 v55 d107 i35; _p38 v72 d161
+[wait-beat 96]
+_d5 v49 d78 i45
+[wait-beat 4]
+_a4 v37 d73 i45; _f5 v37 d73 i45
+[wait-beat 92]
+_d5 v49 d78 i45; _f5 v44 d88 i45; _a4 v40 d88 i45; _p42 v48 d98; _d2 v55 d137 i35
+[wait-beat 196]
+_p42 v64 d93; _p36 v69 d93; _e2 v64 d288 i35; _c4 v45 d361 i60; _g4 v51 d366 i60; _e4 v43 d386 i60; _g4 v74 d469 i24
+[wait-beat 8]
+_c5 v46 d342 i48; _e4 v46 d376 i48; _g5 v37 d410 i48
+[wait-beat 180]
+_c5 v46 d78 i45; _g5 v41 d78 i45; _e5 v47 d78 i45; _p42 v45 d78; _e3 v57 d195 i35
+[wait-beat 176]
+_a4 v68 d508 i24
+[wait-beat 16]
+_p36 v69 d98; _p42 v71 d107; _p38 v69 d171; _f2 v66 d215 i35; _c4 v43 d312 i60; _a4 v48 d332 i60; _f4 v52 d352 i60; _f4 v46 d352 i48
+[wait-beat 32]
+_c5 v42 d254 i48; _a5 v40 d312 i48
+[wait-beat 160]
+_c5 v47 d78 i45; _f5 v53 d78 i45; _a5 v41 d98 i45; _p42 v42 d98; _f3 v57 d195 i35
+[wait-beat 176]
+_g5 v41 d918 i48; _g4 v49 d1797 i48
+[wait-beat 4]
+_a#4 v46 d1743 i48
+[wait-beat 12]
+_b1 v34 d59 i35; _p36 v69 d78; _a#1 v61 d98 i35; _p42 v65 d98; _a#3 v42 d742 i60; _d4 v42 d859 i60; _g4 v38 d1641 i60
+[wait-beat 16]
+_g4 v73 d781 i24
+[wait-beat 176]
+_p42 v35 d59; _g5 v37 d78 i45; _d5 v42 d78 i45; _a#4 v39 d78 i45; _a#1 v60 d117 i35
+[wait-beat 96]
+_g5 v42 d78 i45; _d5 v41 d78 i45; _a#4 v42 d83 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v65 d117; _p38 v69 d137; _a#1 v66 d146 i35
+[wait-beat 96]
+_a#4 v35 d78 i45; _g5 v37 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_g5 v41 d78 i45; _d5 v46 d78 i45; _a#4 v42 d78 i45; _p42 v38 d78; _a#1 v61 d254 i35
+[wait-beat 192]
+_p42 v60 d98; _p36 v69 d98; _c2 v63 d156 i35; _e4 v29 d703 i60; _c4 v38 d713 i60
+[wait-beat 12]
+_g4 v69 d923 i24
+[wait-beat 4]
+_e5 v27 d713 i48
+[wait-beat 16]
+_c4 v37 d894 i48
+[wait-beat 16]
+_g5 v39 d840 i48
+[wait-beat 144]
+_g5 v44 d78 i45; _c5 v46 d78 i45; _e5 v51 d78 i45; _p42 v42 d78; _c2 v53 d137 i35
+[wait-beat 192]
+_p42 v65 d98; _p36 v69 d98; _c2 v59 d137 i35; _p38 v60 d156
+[wait-beat 192]
+_c5 v44 d78 i45; _g5 v44 d78 i45; _e5 v47 d78 i45; _p42 v36 d98; _c2 v54 d254 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v60 d98; _f1 v57 d312 i35; _f4 v65 d2466 i24; _f4 v38 d3418 i60; _a3 v34 d3418 i60; _c4 v36 d3496 i60; _f5 v43 d3574 i48
+[wait-beat 28]
+_a4 v38 d3521 i48; _f4 v36 d3560 i48
+[wait-beat 164]
+_f5 v37 d39 i45; _c5 v44 d39 i45; _a4 v36 d49 i45; _p42 v43 d88; _f2 v50 d98 i35
+[wait-beat 96]
+_a4 v40 d78 i45; _c5 v42 d78 i45; _f5 v38 d78 i45
+[wait-beat 96]
+_p42 v62 d78; _p36 v69 d98; _p38 v66 d137; _f2 v57 d190 i35
+[wait-beat 96]
+_a4 v32 d39 i45; _c5 v41 d39 i45; _f5 v32 d44 i45
+[wait-beat 96]
+_c5 v46 d78 i45; _p42 v40 d78; _a4 v41 d88 i45; _f5 v42 d88 i45; _f1 v52 d176 i35
+[wait-beat 192]
+_f5 v35 d39 i45; _a4 v36 d39 i45; _c5 v39 d49 i45; _p36 v69 d78; _p42 v58 d98; _f1 v57 d156 i35
+[wait-beat 192]
+_f5 v36 d39 i45; _c5 v42 d49 i45; _p42 v44 d78; _a4 v41 d88 i45; _f1 v52 d117 i35
+[wait-beat 192]
+_p42 v64 d78; _p36 v69 d98; _f1 v53 d117 i35; _p38 v69 d156
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v36 d78 i45; _c5 v39 d78 i45; _f1 v54 d98 i35; _p42 v45 d98
+[wait-beat 96]
+_f2 v53 d98 i35
+[wait-beat 100]
+_p42 v68 d93; _p36 v69 d93; _f1 v57 d161 i35
+[wait-beat 188]
+_f5 v33 d54 i45; _c5 v37 d54 i45; _a4 v34 d78 i45; _p42 v38 d98; _f1 v53 d117 i35
+[wait-beat 96]
+_c5 v39 d78 i45; _a4 v37 d78 i45; _f5 v38 d83 i45
+[wait-beat 96]
+_p42 v71 d98; _p36 v69 d98; _f1 v57 d107 i35; _p38 v72 d176
+[wait-beat 96]
+_f5 v32 d78 i45; _a4 v36 d78 i45; _c5 v39 d78 i45
+[wait-beat 96]
+_c5 v41 d78 i45; _p42 v44 d78; _f5 v36 d88 i45; _a4 v36 d88 i45; _f1 v52 d117 i35
+[wait-beat 192]
+_f5 v31 d78 i45; _c5 v33 d78 i45; _p36 v69 d78; _p42 v60 d83; _a4 v29 d98 i45; _f1 v54 d137 i35
+[wait-beat 192]
+_p42 v53 d88; _f5 v39 d98 i45; _a4 v37 d98 i45; _c5 v39 d98 i45; _f1 v50 d137 i35
+[wait-beat 192]
+_p42 v64 d59; _p36 v69 d98; _f1 v52 d137 i35; _p38 v64 d137
+[wait-beat 192]
+_a4 v34 d39 i45; _f5 v35 d78 i45; _c5 v39 d78 i45; _p44 v68 d78; _f1 v52 d98 i35
+[wait-beat 192]
+_p42 v65 d117; _p36 v69 d137; _d2 v53 d146 i35
+[wait-beat 192]
+_f5 v33 d39 i45; _a4 v36 d73 i45; _d5 v40 d73 i45; _d2 v34 d98 i35; _p42 v43 d98
+[wait-beat 96]
+_f5 v40 d78 i45; _a4 v36 d78 i45; _d5 v42 d78 i45
+[wait-beat 96]
+_p42 v64 d117; _p38 v58 d137; _d2 v52 d151 i35; _p36 v69 d166
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_d5 v42 d78 i45; _f5 v40 d78 i45; _a4 v39 d78 i45; _p42 v36 d78; _d2 v39 d107 i35
+[wait-beat 192]
+_f5 v33 d78 i45; _d5 v38 d78 i45; _a4 v33 d78 i45; _p42 v65 d117; _p36 v69 d117; _d2 v59 d137 i35
+[wait-beat 192]
+_f5 v39 d78 i45; _d5 v46 d78 i45; _a4 v39 d78 i45; _p42 v28 d78; _d2 v40 d98 i35
+[wait-beat 192]
+_d2 v55 d117 i35; _p42 v65 d117; _p38 v56 d156; _p36 v69 d176
+[wait-beat 192]
+_f5 v36 d39 i45; _d5 v41 d78 i45; _a4 v38 d78 i45; _p42 v37 d78; _d2 v41 d98 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d112; _d2 v53 d117 i35
+[wait-beat 192]
+_f5 v38 d78 i45; _a4 v41 d78 i45; _d5 v46 d78 i45; _p42 v35 d78; _d2 v35 d98 i35
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v42 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v71 d98; _p38 v62 d117; _d2 v52 d156 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v46 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_d5 v39 d78 i45; _f5 v40 d78 i45; _a4 v33 d78 i45; _p42 v38 d78; _d2 v39 d117 i35
+[wait-beat 192]
+_p36 v69 d78
+[wait-beat 4]
+_a4 v38 d73 i45; _a5 v42 d73 i45; _p42 v65 d93; _d2 v53 d103 i35
+[wait-beat 188]
+_g#4 v38 d59 i45; _g#5 v48 d59 i45; _p42 v46 d78; _d2 v43 d98 i35
+[wait-beat 192]
+_p42 v59 d59; _d2 v50 d78 i35; _g5 v42 d78 i45; _g4 v38 d98 i45; _p36 v69 d98; _p38 v72 d117
+[wait-beat 192]
+_p44 v62 d59; _f5 v44 d78 i45; _f4 v36 d78 i45; _d2 v63 d98 i35
+[wait-beat 192]
+_p42 v57 d68; _p36 v69 d78
+[wait-beat 192]
+_f5 v34 d63 i45; _d2 v60 d78 i35; _a4 v34 d78 i45; _p42 v52 d78; _d4 v57 d88 i25; _d5 v37 d98 i45
+[wait-beat 28]
+_a4 v68 d103 i24
+[wait-beat 68]
+_d5 v44 d78 i45; _f5 v40 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d78; _p38 v66 d117; _d2 v66 d195 i35; _d4 v55 d195 i25
+[wait-beat 16]
+_a4 v69 d112 i24
+[wait-beat 80]
+_f5 v38 d78 i45; _a4 v38 d78 i45; _d5 v46 d78 i45
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v40 d78 i45; _a4 v39 d78 i45; _f4 v51 d78 i25; _p42 v42 d78; _f2 v66 d137 i35
+[wait-beat 32]
+_a4 v69 d78 i24
+[wait-beat 160]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v41 d78 i45; _p36 v69 d78; _p42 v64 d88; _f2 v59 d176 i35; _f4 v55 d176 i25
+[wait-beat 32]
+_a4 v68 d361 i24
+[wait-beat 160]
+_f5 v40 d78 i45; _a4 v40 d78 i45; _d5 v46 d78 i45; _p42 v40 d78; _a3 v48 d98 i25; _a1 v49 d176 i35
+[wait-beat 192]
+_p42 v62 d59; _p36 v69 d78; _p38 v64 d117; _a3 v40 d137 i25; _a1 v51 d527 i35
+[wait-beat 12]
+_g4 v74 d161 i24
+[wait-beat 180]
+_f5 v38 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v39 d78
+[wait-beat 16]
+_f4 v63 d78 i24
+[wait-beat 176]
+_p42 v64 d78; _p36 v69 d78
+[wait-beat 16]
+_g4 v73 d176 i24
+[wait-beat 176]
+_a4 v34 d39 i45; _f5 v33 d39 i45; _d5 v41 d68 i45; _p42 v43 d78; _d4 v45 d88 i25; _d2 v54 d107 i35; _a4 v63 d117 i24
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v32 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d98; _d4 v47 d137 i25; _p38 v64 d137; _d2 v66 d195 i35; _a4 v67 d566 i24
+[wait-beat 96]
+_a4 v32 d39 i45; _f5 v32 d49 i45; _d5 v41 d49 i45
+[wait-beat 96]
+_p42 v40 d59; _f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _f4 v48 d83 i25; _f2 v54 d117 i35
+[wait-beat 192]
+_a4 v27 d78 i45; _f5 v31 d78 i45; _d5 v33 d78 i45; _p42 v64 d78; _p36 v69 d98; _f4 v54 d234 i25; _f2 v64 d273 i35
+[wait-beat 192]
+_f5 v39 d78 i45; _a4 v39 d78 i45; _d5 v41 d78 i45; _p42 v47 d78; _g2 v52 d234 i35; _g4 v49 d234 i25
+[wait-beat 192]
+_p42 v64 d59; _p36 v69 d98; _p38 v69 d156; _a4 v47 d332 i25; _a2 v42 d371 i35
+[wait-beat 192]
+_p42 v41 d59; _f5 v35 d78 i45; _a4 v38 d78 i45; _d5 v41 d78 i45
+[wait-beat 192]
+_p36 v69 d78
+[wait-beat 4]
+_p42 v68 d73
+[wait-beat 188]
+_f5 v35 d78 i45; _a4 v36 d78 i45; _d5 v37 d78 i45; _d4 v60 d78 i25; _p42 v45 d78; _a4 v63 d117 i24; _d2 v60 d146 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d68; _a4 v65 d98 i24; _d4 v53 d137 i25; _p38 v66 d137; _d2 v55 d215 i35
+[wait-beat 96]
+_d5 v39 d49 i45; _a4 v34 d54 i45; _f5 v34 d54 i45
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v40 d78 i45; _a4 v37 d78 i45; _p42 v42 d78; _a4 v63 d98 i24; _f4 v61 d98 i25; _f2 v57 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _f2 v59 d195 i35; _f4 v55 d195 i25; _a4 v67 d332 i24
+[wait-beat 192]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _d5 v42 d78 i45; _p42 v47 d78; _a3 v45 d107 i25; _a1 v44 d137 i35
+[wait-beat 192]
+_p42 v65 d78; _p36 v69 d78; _a4 v64 d151 i24; _p38 v66 d156; _a3 v55 d342 i25; _a1 v53 d527 i35
+[wait-beat 192]
+_f5 v40 d78 i45; _d5 v44 d78 i45; _a4 v41 d78 i45; _p42 v44 d78; _a4 v65 d205 i24
+[wait-beat 192]
+_p36 v69 d78; _p42 v71 d98
+[wait-beat 16]
+_c5 v71 d352 i24
+[wait-beat 176]
+_f5 v36 d39 i45; _a4 v37 d39 i45; _d5 v44 d39 i45; _p42 v40 d59; _d4 v44 d78 i25; _d2 v55 d112 i35
+[wait-beat 96]
+_a4 v35 d78 i45; _d5 v37 d78 i45; _f5 v36 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d78; _p38 v69 d156; _d2 v63 d176 i35; _d4 v61 d195 i25
+[wait-beat 12]
+_a4 v83 d386 i24
+[wait-beat 84]
+_a4 v36 d49 i45; _f5 v36 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_d5 v41 d39 i45; _f5 v37 d78 i45; _a4 v36 d78 i45; _f4 v49 d78 i25; _p42 v44 d78; _f2 v57 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v62 d98; _f2 v57 d234 i35; _f4 v55 d234 i25
+[wait-beat 12]
+_g4 v74 d376 i24
+[wait-beat 180]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _d5 v39 d78 i45; _p42 v40 d78; _g2 v48 d215 i35; _g4 v49 d234 i25
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d98; _p38 v64 d137; _a4 v48 d283 i25; _a2 v50 d459 i35
+[wait-beat 12]
+_f4 v74 d234 i24
+[wait-beat 180]
+_f5 v38 d78 i45; _d5 v39 d78 i45; _a4 v39 d78 i45; _p44 v55 d117
+[wait-beat 196]
+_p36 v69 d73; _p42 v51 d112
+[wait-beat 12]
+_f4 v74 d176 i24
+[wait-beat 176]
+_c5 v40 d39 i45; _e5 v38 d59 i45; _g4 v39 d78 i45; _c4 v48 d98 i25; _p42 v51 d98; _c2 v60 d117 i35
+[wait-beat 8]
+_g4 v64 d88 i24
+[wait-beat 88]
+_c5 v41 d88 i45; _e5 v37 d88 i45; _g4 v31 d88 i45
+[wait-beat 96]
+_p42 v62 d98; _p36 v69 d98; _p38 v66 d156; _c4 v51 d176 i25; _c2 v69 d195 i35
+[wait-beat 12]
+_g4 v63 d884 i24
+[wait-beat 84]
+_g4 v32 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45
+[wait-beat 96]
+_e5 v39 d78 i45; _g4 v34 d78 i45; _c5 v39 d78 i45; _p42 v38 d78; _e4 v51 d117 i25; _e2 v66 d176 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _e4 v53 d137 i25; _e2 v64 d190 i35
+[wait-beat 192]
+_g4 v38 d78 i45; _c5 v44 d78 i45; _e5 v38 d78 i45; _p42 v34 d98; _g3 v53 d107 i25; _g1 v44 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v71 d98; _p38 v66 d156; _g3 v55 d303 i25; _g1 v40 d645 i35
+[wait-beat 192]
+_c5 v40 d78 i45; _g4 v38 d78 i45; _e5 v37 d78 i45; _p42 v40 d98
+[wait-beat 192]
+_p36 v69 d98; _p42 v62 d117
+[wait-beat 192]
+_g4 v40 d78 i45; _c5 v41 d78 i45; _e5 v39 d78 i45; _p42 v22 d78; _c4 v46 d98 i25; _c2 v53 d142 i35
+[wait-beat 96]
+_c5 v38 d78 i45; _g4 v29 d78 i45; _e5 v32 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v64 d132; _p38 v60 d156; _c2 v66 d176 i35; _c4 v55 d195 i25
+[wait-beat 96]
+_g4 v36 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45
+[wait-beat 96]
+_c5 v41 d78 i45; _e5 v39 d78 i45; _p42 v45 d78; _g4 v36 d98 i45; _e4 v55 d98 i25; _e2 v59 d137 i35
+[wait-beat 192]
+_g4 v22 d39 i45; _c5 v23 d78 i45; _e5 v26 d78 i45; _p36 v69 d78; _p42 v54 d98; _e4 v55 d234 i25; _e2 v64 d273 i35
+[wait-beat 192]
+_g4 v35 d78 i45; _c5 v36 d78 i45; _e5 v33 d78 i45; _p44 v41 d117; _f4 v40 d215 i25; _f2 v46 d234 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v47 d98; _p38 v66 d156; _g4 v50 d391 i25; _g2 v44 d488 i35
+[wait-beat 192]
+_c5 v38 d78 i45; _g4 v37 d98 i45; _e5 v34 d98 i45; _p44 v64 d107
+[wait-beat 192]
+_p42 v45 d78; _p36 v69 d78
+[wait-beat 28]
+_a4 v33 d2783 i48
+[wait-beat 164]
+_a4 v37 d54 i45; _d5 v41 d54 i45; _f5 v37 d78 i45; _p42 v51 d83; _d2 v60 d98 i35; _a4 v69 d98 i24; _d4 v51 d98 i25
+[wait-beat 96]
+_a4 v28 d78 i45; _d5 v38 d78 i45; _f5 v34 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v64 d98; _d4 v60 d156 i25; _p38 v60 d156; _d2 v64 d186 i35
+[wait-beat 12]
+_a4 v61 d103 i24
+[wait-beat 84]
+_a4 v30 d39 i45; _f5 v33 d39 i45; _d5 v42 d44 i45
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v41 d78 i45; _f4 v53 d78 i25; _p42 v37 d78; _a4 v34 d98 i45; _f2 v55 d137 i35
+[wait-beat 16]
+_a4 v65 d98 i24
+[wait-beat 180]
+_p36 v69 d63; _a4 v30 d73 i45; _d5 v39 d73 i45; _f5 v34 d73 i45; _p42 v65 d93; _f2 v59 d190 i35; _f4 v57 d210 i25
+[wait-beat 12]
+_a4 v67 d430 i24
+[wait-beat 176]
+_f5 v35 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v39 d78; _a3 v41 d93 i25; _a1 v49 d137 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d107; _p38 v64 d137; _g4 v63 d215 i24; _a3 v46 d508 i25; _a1 v41 d586 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v42 d78
+[wait-beat 4]
+_f4 v61 d112 i24
+[wait-beat 188]
+_p36 v69 d78; _p42 v62 d98
+[wait-beat 16]
+_g4 v69 d195 i24
+[wait-beat 176]
+_f5 v32 d39 i45; _a4 v35 d39 i45; _p42 v43 d59; _d5 v41 d68 i45; _a4 v61 d98 i24; _d2 v55 d117 i35; _d4 v46 d117 i25
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v71 d112; _p38 v72 d137; _d4 v50 d195 i25; _d2 v63 d215 i35; _a4 v61 d605 i24
+[wait-beat 96]
+_a4 v33 d39 i45; _f5 v33 d39 i45; _d5 v39 d39 i45
+[wait-beat 96]
+_f5 v44 d78 i45; _d5 v44 d78 i45; _a4 v36 d78 i45; _p42 v42 d98; _f4 v55 d107 i25; _f2 v57 d117 i35
+[wait-beat 176]
+_c5 v43 d488 i48
+[wait-beat 16]
+_a4 v28 d78 i45; _d5 v34 d78 i45; _f5 v31 d78 i45; _p36 v69 d78; _p42 v65 d98; _f2 v57 d215 i35; _f4 v53 d244 i25
+[wait-beat 192]
+_a4 v39 d78 i45; _f5 v36 d78 i45; _d5 v40 d78 i45; _p42 v36 d78; _g2 v44 d215 i35; _g4 v48 d234 i25
+[wait-beat 192]
+_p36 v69 d98; _p42 v71 d112; _p38 v69 d151; _a4 v40 d303 i25; _d5 v38 d449 i48; _a2 v40 d464 i35
+[wait-beat 192]
+_f5 v31 d59 i45; _a4 v36 d78 i45; _d5 v37 d98 i45; _p42 v38 d98
+[wait-beat 192]
+_p36 v69 d88; _p42 v64 d117; _a4 v17 d3750 i48
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v39 d78 i45; _d5 v44 d78 i45; _p42 v42 d78; _a4 v65 d112 i24; _d2 v63 d117 i35; _d4 v57 d117 i25
+[wait-beat 96]
+_f5 v36 d78 i45; _d5 v39 d78 i45; _a4 v32 d78 i45
+[wait-beat 96]
+_p42 v65 d78; _p36 v69 d93; _a4 v60 d107 i24; _p38 v58 d132; _d2 v60 d190 i35; _d4 v55 d195 i25
+[wait-beat 96]
+_a4 v33 d78 i45; _f5 v36 d78 i45; _d5 v41 d78 i45
+[wait-beat 96]
+_d5 v37 d78 i45; _a4 v36 d78 i45; _f5 v37 d78 i45; _p42 v44 d78; _a4 v61 d98 i24; _f4 v40 d98 i25; _f2 v59 d137 i35
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v31 d78 i45; _d5 v36 d78 i45; _p36 v69 d78; _p42 v68 d98; _f2 v59 d195 i35; _f4 v50 d215 i25; _a4 v65 d381 i24
+[wait-beat 192]
+_f5 v37 d78 i45; _d5 v42 d78 i45; _a4 v39 d78 i45; _p42 v39 d78; _a3 v39 d98 i25; _a1 v43 d137 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d98; _a4 v53 d137 i24; _p38 v66 d137; _a3 v55 d410 i25; _a1 v46 d605 i35
+[wait-beat 192]
+_f5 v35 d78 i45; _a4 v37 d78 i45; _d5 v40 d78 i45; _p42 v39 d78; _a4 v58 d156 i24
+[wait-beat 196]
+_p42 v71 d73; _p36 v69 d73
+[wait-beat 4]
+_c5 v65 d381 i24
+[wait-beat 184]
+_f5 v34 d39 i45; _a4 v36 d39 i45; _d5 v41 d59 i45; _d4 v49 d78 i25; _p42 v38 d78; _d2 v47 d98 i35
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v37 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p38 v69 d98; _p42 v64 d103; _d4 v55 d156 i25; _d2 v60 d176 i35
+[wait-beat 16]
+_a4 v69 d332 i24
+[wait-beat 80]
+_f5 v34 d78 i45; _d5 v36 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_f5 v35 d78 i45; _a4 v36 d78 i45; _d5 v39 d78 i45; _f4 v53 d98 i25; _p42 v35 d98; _f2 v54 d117 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v36 d78 i45; _d5 v39 d78 i45; _p36 v69 d78; _p42 v65 d117; _f4 v57 d229 i25; _f2 v59 d234 i35
+[wait-beat 16]
+_g4 v67 d371 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v34 d78; _g2 v47 d210 i35; _g4 v41 d234 i25
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d112; _p38 v66 d137; _f4 v67 d254 i24; _a4 v60 d312 i25; _a2 v43 d464 i35
+[wait-beat 192]
+_f5 v37 d78 i45; _a4 v40 d78 i45; _d5 v39 d78 i45; _p42 v42 d88
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d98; _g4 v30 d2363 i48
+[wait-beat 16]
+_f4 v65 d195 i24
+[wait-beat 176]
+_g4 v31 d39 i45; _e5 v36 d39 i45; _c5 v41 d44 i45; _c4 v51 d78 i25; _p42 v40 d78; _c2 v63 d117 i35
+[wait-beat 28]
+_g4 v55 d83 i24
+[wait-beat 68]
+_g4 v37 d78 i45; _e5 v37 d78 i45; _c5 v44 d78 i45
+[wait-beat 96]
+_p36 v69 d83; _p42 v64 d117; _p38 v66 d132; _c4 v61 d195 i25; _c2 v66 d215 i35
+[wait-beat 28]
+_g4 v58 d1216 i24
+[wait-beat 68]
+_g4 v29 d49 i45; _c5 v40 d49 i45; _e5 v37 d73 i45
+[wait-beat 96]
+_g4 v37 d78 i45; _c5 v41 d78 i45; _e5 v39 d83 i45; _e4 v50 d98 i25; _p42 v37 d98; _e2 v55 d156 i35
+[wait-beat 192]
+_p36 v69 d73; _g4 v34 d78 i45; _e5 v36 d78 i45; _c5 v40 d78 i45; _p42 v62 d98; _e4 v51 d186 i25; _e2 v57 d195 i35
+[wait-beat 192]
+_g4 v41 d78 i45; _c5 v44 d78 i45; _e5 v38 d78 i45; _p42 v35 d78; _g3 v54 d88 i25; _g1 v49 d117 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d132; _p38 v66 d137; _g3 v57 d381 i25; _g1 v47 d596 i35
+[wait-beat 192]
+_e5 v37 d78 i45; _c5 v40 d78 i45; _g4 v39 d78 i45; _p42 v38 d98
+[wait-beat 196]
+_p36 v69 d93; _p42 v62 d112
+[wait-beat 188]
+_c5 v39 d39 i45; _g4 v39 d78 i45; _e5 v36 d78 i45; _c4 v45 d78 i25; _c2 v49 d98 i35; _p42 v40 d98
+[wait-beat 96]
+_c5 v37 d78 i45; _e5 v32 d78 i45; _g4 v28 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v65 d107; _p38 v60 d137; _c4 v55 d176 i25; _c2 v69 d234 i35
+[wait-beat 96]
+_c5 v36 d39 i45; _g4 v32 d49 i45; _e5 v32 d49 i45
+[wait-beat 96]
+_e5 v37 d78 i45; _c5 v40 d78 i45; _g4 v32 d78 i45; _e4 v53 d78 i25; _p42 v37 d78; _e2 v55 d117 i35
+[wait-beat 192]
+_c5 v37 d78 i45; _g4 v34 d78 i45; _e5 v34 d78 i45; _p36 v69 d78; _p42 v65 d117; _e4 v57 d195 i25; _e2 v59 d234 i35; _c5 v55 d259 i48
+[wait-beat 192]
+_g4 v37 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45; _p42 v40 d78; _f4 v53 d195 i25; _f2 v40 d234 i35; _d5 v55 d273 i48
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d117; _p38 v66 d127; _e5 v46 d234 i48; _g4 v64 d264 i25; _g2 v45 d391 i35
+[wait-beat 184]
+_f5 v37 d225 i48
+[wait-beat 8]
+_c5 v37 d78 i45; _e5 v34 d78 i45; _g4 v34 d78 i45; _p44 v55 d78
+[wait-beat 192]
+_p36 v69 d78; _p42 v51 d98; _d2 v57 d156 i35; _d5 v26 d2441 i48; _f3 v25 d3340 i48; _d4 v20 d3477 i48; _a3 v38 d3633 i60; _f4 v43 d3672 i60; _d4 v38 d3730 i60
+[wait-beat 16]
+_d4 v73 d117 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v38 d78 i45; _d5 v44 d78 i45; _d5 v53 d78 i25; _p42 v42 d78; _d2 v44 d98 i35
+[wait-beat 28]
+_d4 v63 d98 i24
+[wait-beat 68]
+_f5 v39 d78 i45; _a4 v33 d78 i45; _d5 v39 d78 i45; _d5 v45 d98 i25
+[wait-beat 32]
+_f4 v67 d137 i24
+[wait-beat 64]
+_p36 v69 d78; _p42 v64 d112; _d4 v41 d117 i25; _p38 v60 d117; _d2 v57 d156 i35
+[wait-beat 128]
+_f4 v65 d117 i24
+[wait-beat 64]
+_d5 v45 d59 i25; _f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v46 d78 i45; _p42 v32 d78; _d2 v42 d107 i35
+[wait-beat 32]
+_d4 v61 d1309 i24
+[wait-beat 64]
+_f5 v36 d78 i45; _a4 v32 d78 i45; _d5 v37 d78 i45; _d5 v45 d98 i25
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d98; _d4 v48 d137 i25; _d2 v57 d156 i35
+[wait-beat 192]
+_f5 v29 d39 i45; _a4 v32 d39 i45; _d5 v44 d59 i45; _d5 v43 d78 i25; _p42 v38 d78; _d2 v38 d98 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v44 d78 i45; _d5 v45 d98 i25
+[wait-beat 96]
+_d4 v46 d93 i25; _p36 v69 d98; _p42 v64 d117; _p38 v76 d137; _d2 v57 d156 i35
+[wait-beat 192]
+_f5 v36 d39 i45; _d5 v43 d59 i25; _d5 v44 d68 i45; _a4 v38 d78 i45; _p42 v44 d78; _d2 v39 d107 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _d5 v39 d78 i45; _a4 v37 d78 i45; _d5 v45 d98 i25
+[wait-beat 96]
+_p36 v69 d98; _d4 v46 d117 i25; _p42 v65 d117; _d2 v64 d176 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v40 d78 i45; _d5 v40 d78 i45; _d5 v45 d78 i25; _p42 v38 d78; _d2 v42 d98 i35
+[wait-beat 96]
+_d5 v42 d78 i25; _f5 v38 d98 i45; _d5 v39 d98 i45; _a4 v37 d98 i45
+[wait-beat 96]
+_p36 v69 d78; _d4 v45 d132 i25; _p42 v62 d132; _d2 v57 d156 i35; _p38 v66 d176
+[wait-beat 192]
+_f5 v40 d78 i45; _a4 v39 d78 i45; _d5 v43 d78 i25; _p42 v45 d78; _d2 v42 d98 i35; _d5 v47 d98 i45; _d5 v43 d137 i48
+[wait-beat 88]
+_e5 v44 d127 i48
+[wait-beat 8]
+_f5 v35 d54 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _d5 v36 d78 i25
+[wait-beat 80]
+_f5 v45 d391 i48
+[wait-beat 20]
+_p36 v69 d73; _p42 v62 d112; _d4 v45 d122 i25; _d2 v57 d132 i35
+[wait-beat 188]
+_f5 v38 d39 i45; _d5 v44 d59 i45; _d5 v46 d59 i25; _a4 v37 d78 i45; _p42 v47 d98; _d2 v44 d107 i35
+[wait-beat 96]
+_a4 v33 d98 i45; _e5 v42 d371 i48
+[wait-beat 4]
+_f5 v32 d73 i45; _d5 v37 d73 i45; _d5 v41 d73 i25
+[wait-beat 92]
+_d4 v48 d88 i25; _p42 v59 d98; _p36 v69 d98; _p38 v72 d137; _d2 v57 d176 i35
+[wait-beat 176]
+_d5 v41 d254 i48
+[wait-beat 16]
+_d5 v51 d59 i25; _f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v44 d78 i45; _p44 v60 d98; _d4 v58 d186 i24; _d2 v47 d239 i35
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v30 d78 i45; _a4 v31 d78 i45; _d5 v49 d98 i25
+[wait-beat 96]
+_p36 v69 d78; _p42 v55 d117; _c#4 v67 d122 i25; _c#2 v60 d156 i35; _e4 v61 d156 i24; _e5 v33 d2422 i48; _c#4 v27 d3438 i48; _a3 v37 d3613 i60; _a4 v29 d3613 i48; _c#4 v40 d3633 i60; _e4 v26 d3652 i60
+[wait-beat 192]
+_c#5 v52 d59 i25; _a4 v36 d78 i45; _e5 v37 d78 i45; _c#5 v42 d78 i45; _p42 v50 d78; _c#2 v49 d98 i35; _e4 v61 d117 i24
+[wait-beat 96]
+_c#5 v39 d78 i45; _e5 v36 d78 i45; _a4 v35 d98 i45; _c#5 v50 d98 i25
+[wait-beat 16]
+_g4 v64 d137 i24
+[wait-beat 80]
+_p36 v69 d78; _p42 v64 d98; _c#4 v56 d117 i25; _p38 v72 d137; _c#2 v61 d142 i35
+[wait-beat 112]
+_g4 v65 d137 i24
+[wait-beat 80]
+_c#5 v53 d68 i25; _a4 v39 d78 i45; _e5 v40 d78 i45; _c#5 v45 d78 i45; _p42 v44 d98; _c#2 v46 d107 i35
+[wait-beat 16]
+_e4 v55 d2578 i24
+[wait-beat 80]
+_e5 v33 d78 i45; _c#5 v37 d78 i45; _a4 v31 d78 i45; _c#5 v50 d78 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d117; _c#2 v56 d146 i35; _c#4 v56 d156 i25
+[wait-beat 192]
+_e5 v38 d39 i45; _c#5 v44 d39 i45; _c#5 v50 d59 i25; _a4 v36 d78 i45; _p42 v44 d78; _c#2 v42 d103 i35
+[wait-beat 96]
+_e5 v35 d78 i45; _c#5 v36 d78 i45; _a4 v30 d78 i45; _c#5 v45 d88 i25
+[wait-beat 96]
+_p36 v69 d78; _c#2 v52 d88 i35; _p42 v64 d127; _p38 v69 d176; _c#4 v51 d234 i25
+[wait-beat 192]
+_c#5 v51 d54 i25; _a4 v36 d78 i45; _e5 v37 d78 i45; _c#5 v42 d78 i45; _p42 v48 d78; _c#2 v55 d195 i35
+[wait-beat 96]
+_e5 v35 d78 i45; _c#5 v41 d78 i45; _a4 v32 d78 i45; _c#5 v50 d98 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v58 d117; _c#2 v52 d156 i35; _c#4 v55 d264 i25
+[wait-beat 192]
+_c#5 v55 d59 i25; _a4 v34 d78 i45; _e5 v37 d78 i45; _c#5 v43 d78 i45; _p42 v39 d98; _c#2 v49 d117 i35
+[wait-beat 96]
+_a4 v29 d78 i45; _c#5 v36 d78 i45; _e5 v31 d78 i45; _c#5 v50 d98 i25
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d107; _p38 v60 d122; _c#2 v56 d156 i35; _c#4 v56 d234 i25
+[wait-beat 192]
+_c#5 v51 d59 i25; _a4 v36 d78 i45; _e5 v38 d78 i45; _c#5 v43 d78 i45; _p42 v40 d98; _c#2 v43 d117 i35; _e5 v37 d156 i48
+[wait-beat 88]
+_f5 v40 d137 i48
+[wait-beat 8]
+_e5 v32 d78 i45; _c#5 v36 d78 i45; _a4 v29 d78 i45; _c#5 v50 d88 i25
+[wait-beat 80]
+_g5 v36 d361 i48
+[wait-beat 16]
+_p42 v59 d98; _p36 v69 d98; _c#2 v58 d117 i35; _c#4 v51 d234 i25
+[wait-beat 192]
+_c#5 v44 d39 i45; _c#5 v50 d59 i25; _a4 v37 d78 i45; _e5 v39 d78 i45; _p42 v45 d78; _c#2 v49 d98 i35
+[wait-beat 96]
+_e5 v36 d78 i45; _a4 v32 d78 i45; _c#5 v38 d78 i45; _c#5 v48 d83 i25; _f5 v43 d317 i48
+[wait-beat 96]
+_p42 v60 d78; _p36 v69 d98; _c#2 v55 d137 i35; _p38 v64 d176; _c#4 v52 d293 i25
+[wait-beat 164]
+_e5 v33 d249 i48
+[wait-beat 12]
+_e4 v57 d195 i24
+[wait-beat 16]
+_a4 v29 d39 i45; _e5 v39 d49 i45; _c#5 v45 d59 i45; _c#5 v51 d68 i25; _p44 v51 d78; _a1 v63 d195 i35
+[wait-beat 96]
+_e5 v34 d78 i45; _c#5 v39 d78 i45; _a4 v36 d78 i45; _c#5 v50 d78 i25
+[wait-beat 96]
+_f5 v37 d586 i48; _d4 v26 d1436 i48; _a4 v35 d1562 i48
+[wait-beat 4]
+_p36 v69 d93; _p42 v55 d112; _d2 v52 d171 i35; _d4 v49 d220 i25; _d4 v34 d1704 i60; _f4 v38 d1792 i60; _a3 v36 d4409 i60
+[wait-beat 12]
+_f4 v77 d430 i24
+[wait-beat 176]
+_d5 v51 d59 i25; _a4 v37 d78 i45; _f5 v34 d78 i45; _d5 v44 d78 i45; _p42 v40 d78; _d2 v47 d117 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _d5 v47 d98 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v64 d117; _d2 v52 d156 i35; _d4 v51 d156 i25; _p38 v66 d171; _a4 v68 d176 i24
+[wait-beat 192]
+_d5 v49 d59 i25; _a4 v38 d78 i45; _f5 v38 d78 i45; _d5 v46 d78 i45; _p42 v46 d78; _d2 v42 d132 i35; _f5 v38 d151 i48
+[wait-beat 16]
+_f4 v69 d781 i24
+[wait-beat 76]
+_g5 v40 d137 i48
+[wait-beat 4]
+_d5 v37 d39 i45; _a4 v34 d98 i45; _f5 v35 d98 i45; _d5 v49 d98 i25
+[wait-beat 80]
+_a5 v36 d371 i48
+[wait-beat 16]
+_p42 v58 d98; _p36 v69 d98; _d2 v54 d176 i35; _d4 v49 d195 i25
+[wait-beat 192]
+_a4 v36 d49 i45; _f5 v36 d49 i45; _d5 v51 d59 i25; _d5 v44 d68 i45; _p42 v44 d78; _d2 v45 d117 i35
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _d5 v46 d98 i25; _g5 v44 d322 i48
+[wait-beat 96]
+_p36 v69 d78; _p42 v58 d98; _d2 v57 d156 i35; _p38 v69 d156; _d4 v50 d273 i25
+[wait-beat 160]
+_f5 v41 d244 i48
+[wait-beat 32]
+_f5 v36 d78 i45; _a4 v34 d78 i45; _d5 v41 d78 i45; _d5 v49 d78 i25; _p42 v44 d78; _d2 v44 d117 i35; _f4 v63 d156 i24
+[wait-beat 96]
+_d5 v38 d39 i45; _a4 v37 d78 i45; _d5 v45 d78 i25; _f5 v36 d98 i45
+[wait-beat 80]
+_e4 v30 d1504 i48; _c#5 v35 d1660 i48
+[wait-beat 16]
+_p36 v69 d98; _p42 v60 d107; _e2 v55 d176 i35; _e4 v51 d234 i25; _g5 v38 d586 i48; _c#4 v43 d1660 i60; _g4 v38 d1680 i60; _e4 v32 d1704 i60
+[wait-beat 4]
+_g4 v74 d386 i24
+[wait-beat 188]
+_e5 v50 d59 i25; _g5 v42 d78 i45; _a4 v42 d78 i45; _c#5 v45 d78 i45; _p42 v40 d88; _e2 v45 d132 i35
+[wait-beat 96]
+_c#5 v42 d78 i45; _g5 v37 d78 i45; _e5 v46 d78 i25; _a4 v36 d93 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v59 d137; _a#4 v67 d156 i24; _p38 v76 d166; _e2 v57 d176 i35; _e4 v50 d190 i25
+[wait-beat 192]
+_e5 v50 d59 i25; _g5 v44 d78 i45; _a4 v42 d78 i45; _c#5 v43 d78 i45; _p42 v47 d78; _e2 v43 d122 i35
+[wait-beat 12]
+_g5 v41 d122 i48
+[wait-beat 4]
+_g4 v71 d762 i24
+[wait-beat 76]
+_a5 v40 d122 i48
+[wait-beat 4]
+_g5 v37 d98 i45
+[wait-beat 4]
+_c#5 v42 d34 i45; _e5 v45 d83 i25; _a4 v39 d93 i45
+[wait-beat 88]
+_a#5 v48 d317 i48
+[wait-beat 4]
+_p36 v69 d78; _p42 v57 d98; _e2 v55 d176 i35; _e4 v47 d225 i25
+[wait-beat 192]
+_e5 v50 d59 i25; _g5 v41 d78 i45; _a4 v40 d78 i45; _c#5 v43 d78 i45; _p42 v44 d78; _e2 v44 d132 i35
+[wait-beat 80]
+_a5 v44 d352 i48
+[wait-beat 16]
+_g5 v40 d78 i45; _c#5 v42 d78 i45; _a4 v38 d78 i45; _e5 v45 d98 i25
+[wait-beat 96]
+_p42 v59 d78; _p36 v69 d98; _p38 v66 d166; _e2 v54 d176 i35; _e4 v49 d273 i25
+[wait-beat 176]
+_g5 v42 d244 i48
+[wait-beat 16]
+_e5 v48 d59 i25; _a4 v38 d78 i45; _g5 v41 d78 i45; _c#5 v44 d78 i45; _p44 v51 d78; _g4 v69 d186 i24; _e2 v49 d215 i35
+[wait-beat 96]
+_a4 v39 d78 i45; _c#5 v41 d78 i45; _e5 v45 d78 i25; _g5 v35 d98 i45
+[wait-beat 88]
+_a5 v37 d938 i48; _f4 v37 d1660 i48; _d5 v33 d3975 i48
+[wait-beat 8]
+_p42 v52 d98; _p36 v69 d98; _f2 v50 d176 i35; _f4 v51 d215 i25; _a4 v29 d1816 i60; _f4 v36 d1846 i60; _d4 v33 d4160 i60
+[wait-beat 28]
+_a4 v80 d435 i24
+[wait-beat 164]
+_f5 v53 d54 i25; _a4 v37 d78 i45; _f5 v44 d78 i45; _d5 v44 d78 i45; _p42 v46 d78; _f2 v45 d137 i35
+[wait-beat 96]
+_f5 v47 d78 i45; _d5 v44 d78 i45; _a4 v39 d78 i45; _f5 v55 d78 i25
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d107; _f2 v55 d156 i35; _f4 v51 d156 i25; _p38 v66 d166
+[wait-beat 16]
+_f5 v74 d195 i24
+[wait-beat 176]
+_f5 v53 d59 i25; _a4 v38 d78 i45; _f5 v39 d78 i45; _d5 v42 d78 i45; _p42 v46 d78; _f2 v48 d117 i35
+[wait-beat 16]
+_d5 v74 d938 i24
+[wait-beat 80]
+_d5 v40 d78 i45; _f5 v40 d78 i45; _a4 v37 d78 i45; _f5 v50 d83 i25
+[wait-beat 96]
+_d6 v34 d508 i48
+[wait-beat 4]
+_p36 v69 d93; _p42 v58 d112; _f2 v55 d151 i35; _f4 v50 d229 i25
+[wait-beat 188]
+_f5 v55 d54 i25; _a4 v39 d78 i45; _f5 v39 d78 i45; _d5 v41 d78 i45; _p42 v46 d78; _f2 v49 d137 i35
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v38 d78 i45; _a4 v36 d78 i45; _f5 v51 d98 i25
+[wait-beat 96]
+_p42 v60 d98; _p36 v69 d98; _f2 v59 d156 i35; _p38 v76 d156; _f4 v53 d254 i25; _a5 v39 d488 i48
+[wait-beat 192]
+_f5 v55 d68 i25; _a4 v36 d78 i45; _f5 v40 d78 i45; _d5 v42 d78 i45; _p42 v39 d98; _f2 v59 d195 i35; _a4 v68 d234 i24
+[wait-beat 96]
+_f5 v44 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _f5 v53 d98 i25
+[wait-beat 80]
+_g4 v38 d2144 i48; _b5 v29 d2144 i48
+[wait-beat 16]
+_p36 v69 d98; _p42 v64 d117; _g4 v53 d156 i25; _g2 v57 d190 i35; _g4 v37 d2314 i60; _b4 v29 d2329 i60
+[wait-beat 8]
+_b4 v64 d1992 i24
+[wait-beat 184]
+_g5 v51 d49 i25; _b4 v39 d78 i45; _g5 v37 d78 i45; _d5 v44 d78 i45; _p42 v44 d78; _g2 v55 d156 i35
+[wait-beat 96]
+_b4 v39 d78 i45; _d5 v40 d78 i45; _g5 v53 d88 i25; _g5 v38 d98 i45
+[wait-beat 96]
+_p42 v65 d78; _p36 v69 d78; _g2 v57 d156 i35; _p38 v72 d156; _g4 v60 d264 i25
+[wait-beat 192]
+_g5 v53 d68 i25; _b4 v37 d78 i45; _g5 v34 d78 i45; _d5 v41 d78 i45; _p42 v48 d78; _g2 v57 d117 i35
+[wait-beat 96]
+_g5 v39 d78 i45; _d5 v42 d78 i45; _b4 v39 d78 i45; _g5 v54 d78 i25
+[wait-beat 96]
+_p36 v69 d68; _p42 v64 d78; _g2 v53 d137 i35; _g4 v67 d215 i25
+[wait-beat 192]
+_g5 v54 d49 i25; _b4 v38 d78 i45; _g5 v39 d78 i45; _d5 v47 d78 i45; _p42 v58 d78; _g2 v57 d117 i35
+[wait-beat 96]
+_g5 v30 d78 i45; _b4 v39 d78 i45; _d5 v39 d78 i45; _g5 v49 d78 i25
+[wait-beat 96]
+_g4 v61 d78 i25; _p42 v64 d83; _p36 v69 d98; _g2 v54 d137 i35; _p38 v62 d156
+[wait-beat 96]
+_g4 v50 d78 i25
+[wait-beat 96]
+_b4 v39 d39 i45; _g5 v55 d59 i25; _g5 v38 d68 i45; _d5 v46 d68 i45; _p44 v62 d73; _g2 v57 d215 i35
+[wait-beat 96]
+_g5 v38 d78 i45; _d5 v41 d78 i45; _b4 v36 d78 i45; _g5 v53 d78 i25
+[wait-beat 96]
+_p42 v71 d78; _d5 v46 d117 i45; _p36 v69 d117; _g5 v42 d137 i45; _b4 v39 d137 i45; _g4 v75 d156 i25; _p38 v51 d176; _g1 v55 d938 i35
+[wait-beat 1152]
+_p44 v68 d98; _p38 v72 d186
+[wait-beat 384]
+_p36 v69 d98; _a4 v29 d820 i48; _d5 v31 d859 i48
+[wait-beat 4]
+_p42 v62 d93; _d2 v66 d112 i35; _f4 v38 d796 i60; _a3 v38 d796 i60; _d4 v38 d835 i60; _f4 v83 d972 i24
+[wait-beat 12]
+_f5 v32 d801 i48
+[wait-beat 176]
+_f5 v38 d39 i45; _d5 v49 d63 i45; _a4 v44 d68 i45; _p42 v38 d73; _d2 v52 d98 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _d5 v40 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v68 d112; _d2 v66 d171 i35; _p38 v66 d176
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v42 d78 i45; _a4 v36 d78 i45; _p42 v44 d98; _d2 v49 d117 i35
+[wait-beat 176]
+_e5 v40 d781 i48; _a4 v43 d801 i48; _c#5 v46 d859 i48
+[wait-beat 16]
+_p36 v69 d98; _p42 v65 d107; _d2 v60 d137 i35; _a3 v40 d762 i60; _e4 v38 d801 i60; _c#4 v45 d830 i60
+[wait-beat 32]
+_e4 v77 d957 i24
+[wait-beat 160]
+_a4 v42 d78 i45; _e5 v40 d78 i45; _c#5 v48 d78 i45; _p42 v36 d98; _d2 v55 d107 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _d2 v59 d137 i35; _p38 v66 d156
+[wait-beat 192]
+_d2 v37 d68 i35; _e5 v40 d78 i45; _a4 v42 d78 i45; _c#5 v47 d78 i45; _p42 v37 d78
+[wait-beat 96]
+_d2 v59 d78 i35
+[wait-beat 80]
+_f4 v43 d293 i48; _a4 v46 d327 i48; _d5 v40 d430 i48
+[wait-beat 16]
+_p42 v62 d78; _p36 v69 d98; _d2 v55 d117 i35; _f3 v43 d312 i60; _a3 v43 d332 i60; _d4 v41 d400 i60
+[wait-beat 32]
+_d4 v73 d430 i24
+[wait-beat 160]
+_f5 v35 d49 i45; _a4 v37 d49 i45; _p42 v44 d59; _d5 v44 d73 i45; _d2 v57 d117 i35
+[wait-beat 96]
+_a4 v37 d78 i45; _d5 v42 d78 i45; _f5 v39 d78 i45
+[wait-beat 88]
+_a4 v43 d342 i48; _e5 v36 d342 i48; _c#5 v40 d361 i48
+[wait-beat 8]
+_p36 v69 d78; _p42 v68 d98; _d2 v66 d137 i35; _p38 v66 d156; _a3 v42 d322 i60; _e4 v40 d332 i60; _c#4 v44 d342 i60
+[wait-beat 12]
+_e4 v73 d483 i24
+[wait-beat 180]
+_a4 v42 d78 i45; _e5 v42 d78 i45; _p42 v44 d78; _c#5 v47 d98 i45; _d2 v47 d107 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _d2 v66 d156 i35; _a3 v41 d332 i60; _f4 v47 d332 i60; _f5 v46 d337 i48; _d4 v43 d352 i60; _a4 v41 d352 i48; _d5 v42 d356 i48
+[wait-beat 16]
+_f4 v74 d449 i24
+[wait-beat 176]
+_d5 v46 d78 i45; _a4 v44 d78 i45; _p42 v49 d78; _f5 v44 d98 i45; _d2 v43 d103 i35
+[wait-beat 188]
+_d5 v40 d337 i48
+[wait-beat 4]
+_p36 v69 d78; _p42 v62 d98; _d2 v57 d117 i35; _p38 v76 d156; _g5 v45 d273 i48; _a4 v36 d322 i48; _d4 v43 d381 i60; _a3 v43 d381 i60; _g4 v47 d410 i60; _g4 v73 d459 i24
+[wait-beat 192]
+_a4 v41 d78 i45; _d5 v44 d78 i45; _g5 v44 d78 i45; _p44 v49 d88; _d2 v49 d137 i35
+[wait-beat 96]
+_c2 v59 d78 i35
+[wait-beat 96]
+_f4 v68 d1875 i24
+[wait-beat 4]
+_p36 v69 d73; _p42 v57 d93; _a#1 v76 d151 i35; _d4 v41 d1704 i60; _a#3 v41 d1733 i60; _f5 v31 d1743 i48; _f4 v34 d1772 i60; _a#4 v37 d1772 i48; _d5 v34 d1772 i48
+[wait-beat 188]
+_a#4 v36 d78 i45; _f5 v32 d78 i45; _d5 v36 d78 i45; _p42 v46 d78; _a#1 v57 d146 i35
+[wait-beat 96]
+_f5 v44 d78 i45; _d5 v46 d78 i45; _a#4 v32 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d98; _a#1 v60 d146 i35; _p38 v72 d176
+[wait-beat 96]
+_a#4 v34 d78 i45; _f5 v34 d78 i45; _d5 v39 d78 i45
+[wait-beat 96]
+_d5 v34 d78 i45; _f5 v34 d78 i45; _p42 v45 d78; _a#4 v28 d83 i45; _a#1 v50 d98 i35
+[wait-beat 192]
+_a#4 v34 d78 i45; _f5 v36 d78 i45; _d5 v33 d78 i45; _p42 v65 d78; _p36 v69 d78; _a#1 v66 d146 i35
+[wait-beat 192]
+_a#4 v36 d78 i45; _d5 v44 d78 i45; _f5 v42 d78 i45; _p42 v47 d78; _a#1 v54 d117 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _a#1 v63 d146 i35; _p38 v76 d215
+[wait-beat 192]
+_a#4 v41 d78 i45; _f5 v41 d78 i45; _d5 v44 d78 i45; _p42 v51 d78; _a#1 v52 d137 i35
+[wait-beat 160]
+_a4 v33 d1768 i48; _c#5 v32 d1816 i48; _e5 v12 d1816 i48
+[wait-beat 32]
+_p42 v62 d98; _p36 v69 d98; _a1 v69 d146 i35; _e4 v65 d1582 i24; _a3 v38 d1719 i60; _c#4 v43 d1738 i60; _e4 v34 d1758 i60
+[wait-beat 192]
+_e5 v32 d49 i45; _c#5 v47 d49 i45; _p42 v41 d59; _a4 v37 d78 i45; _a1 v54 d137 i35
+[wait-beat 96]
+_e5 v31 d78 i45; _c#5 v45 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v65 d98; _p36 v69 d98; _a1 v55 d156 i35; _p38 v76 d166
+[wait-beat 96]
+_e5 v32 d49 i45; _a4 v36 d49 i45; _c#5 v44 d73 i45
+[wait-beat 96]
+_e5 v39 d78 i45; _c#5 v47 d78 i45; _a4 v39 d78 i45; _p42 v49 d98; _a1 v52 d137 i35
+[wait-beat 192]
+_a4 v37 d78 i45; _e5 v34 d78 i45; _c#5 v42 d78 i45; _p36 v69 d78; _p42 v48 d98; _a1 v66 d171 i35
+[wait-beat 192]
+_a4 v44 d78 i45; _e5 v39 d78 i45; _c#5 v45 d78 i45; _p44 v51 d98; _a1 v51 d137 i35
+[wait-beat 192]
+_p42 v34 d93; _p36 v69 d117; _a1 v55 d137 i35; _p38 v69 d166
+[wait-beat 192]
+_a4 v42 d78 i45; _e5 v38 d78 i45; _c#5 v47 d78 i45; _p44 v65 d98; _a1 v48 d117 i35
+[wait-beat 96]
+_a1 v36 d39 i35
+[wait-beat 76]
+_a4 v40 d806 i48
+[wait-beat 4]
+_d5 v37 d835 i48; _f5 v41 d840 i48
+[wait-beat 16]
+_p42 v50 d78; _p36 v69 d98; _d2 v66 d156 i35; _a3 v41 d762 i60; _d4 v45 d820 i60; _f4 v42 d879 i60
+[wait-beat 16]
+_f4 v74 d879 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v46 d78 i45; _p42 v52 d78; _d2 v52 d137 i35
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v44 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v78 d98; _p36 v69 d98; _d2 v55 d107 i35; _p38 v72 d171
+[wait-beat 96]
+_a4 v37 d78 i45; _f5 v37 d78 i45; _d5 v49 d78 i45
+[wait-beat 96]
+_d5 v49 d78 i45; _f5 v44 d88 i45; _a4 v40 d88 i45; _p42 v48 d98; _d2 v55 d137 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _e2 v64 d293 i35; _c4 v42 d332 i60; _g4 v45 d352 i60; _e4 v42 d352 i60; _g5 v48 d371 i48; _e4 v41 d449 i48; _g4 v74 d479 i24
+[wait-beat 32]
+_c5 v49 d327 i48
+[wait-beat 160]
+_c5 v46 d78 i45; _g5 v41 d78 i45; _e5 v47 d78 i45; _p42 v45 d78; _e3 v57 d195 i35
+[wait-beat 176]
+_a4 v68 d508 i24
+[wait-beat 16]
+_p36 v69 d98; _p42 v71 d107; _p38 v69 d171; _f2 v66 d215 i35; _f4 v54 d312 i48; _c4 v41 d352 i60; _a4 v45 d352 i60; _f4 v45 d386 i60
+[wait-beat 16]
+_c5 v46 d303 i48; _a5 v50 d352 i48
+[wait-beat 176]
+_c5 v47 d78 i45; _f5 v53 d78 i45; _a5 v41 d98 i45; _p42 v42 d98; _f3 v57 d195 i35
+[wait-beat 192]
+_b1 v34 d59 i35; _p36 v69 d78; _a#1 v61 d98 i35; _p42 v65 d98; _a#4 v47 d664 i48; _d4 v43 d771 i60; _a#3 v43 d771 i60; _g4 v39 d1777 i60; _g5 v38 d1787 i48
+[wait-beat 16]
+_g4 v73 d781 i24; _a#3 v45 d928 i48
+[wait-beat 176]
+_p42 v35 d59; _g5 v37 d78 i45; _d5 v42 d78 i45; _a#4 v39 d78 i45; _a#1 v60 d117 i35
+[wait-beat 96]
+_g5 v42 d78 i45; _d5 v41 d78 i45; _a#4 v42 d88 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v65 d117; _p38 v69 d137; _a#1 v66 d146 i35
+[wait-beat 96]
+_a#4 v35 d78 i45; _g5 v37 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_g5 v41 d78 i45; _d5 v46 d78 i45; _a#4 v42 d78 i45; _p42 v38 d78; _a#1 v61 d254 i35
+[wait-beat 176]
+_c5 v29 d820 i48; _e5 v31 d938 i48; _c4 v27 d947 i48
+[wait-beat 16]
+_p42 v60 d98; _p36 v69 d98; _c2 v63 d156 i35; _c4 v38 d781 i60; _e4 v36 d859 i60
+[wait-beat 8]
+_g4 v69 d928 i24
+[wait-beat 184]
+_g5 v44 d78 i45; _c5 v46 d78 i45; _e5 v51 d78 i45; _p42 v42 d78; _c2 v53 d137 i35
+[wait-beat 192]
+_p42 v65 d98; _p36 v69 d98; _c2 v59 d137 i35; _p38 v60 d156
+[wait-beat 192]
+_c5 v44 d78 i45; _g5 v44 d78 i45; _e5 v47 d78 i45; _p42 v36 d98; _c2 v54 d254 i35
+[wait-beat 176]
+_f5 v20 d3281 i48
+[wait-beat 16]
+_p36 v69 d78; _p42 v60 d98; _f1 v57 d312 i35; _c5 v34 d1875 i48; _f4 v65 d2466 i24; _f4 v25 d3223 i48; _a4 v32 d3242 i48; _a3 v38 d3477 i60; _f4 v31 d3477 i60; _c4 v38 d3535 i60
+[wait-beat 192]
+_f5 v37 d39 i45; _c5 v44 d39 i45; _a4 v36 d49 i45; _p42 v43 d88; _f2 v50 d98 i35
+[wait-beat 96]
+_a4 v40 d78 i45; _c5 v42 d78 i45; _f5 v38 d78 i45
+[wait-beat 96]
+_p42 v62 d78; _p36 v69 d98; _p38 v66 d137; _f2 v57 d186 i35
+[wait-beat 96]
+_c5 v41 d39 i45
+[wait-beat 4]
+_a4 v32 d34 i45; _f5 v32 d39 i45
+[wait-beat 92]
+_c5 v46 d78 i45; _p42 v40 d78; _a4 v41 d88 i45; _f5 v42 d88 i45; _f1 v52 d176 i35
+[wait-beat 192]
+_f5 v35 d39 i45; _a4 v36 d39 i45; _c5 v39 d49 i45; _p36 v69 d78; _p42 v58 d98; _f1 v57 d156 i35
+[wait-beat 192]
+_f5 v36 d39 i45; _c5 v42 d49 i45; _p42 v44 d78; _a4 v41 d93 i45; _f1 v52 d117 i35
+[wait-beat 192]
+_p42 v64 d78; _p36 v69 d98; _f1 v53 d117 i35; _p38 v69 d156
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v36 d78 i45; _c5 v39 d78 i45; _f1 v54 d98 i35; _p42 v45 d98
+[wait-beat 96]
+_f2 v53 d98 i35
+[wait-beat 100]
+_p42 v68 d93; _p36 v69 d93; _f1 v57 d161 i35
+[wait-beat 188]
+_c5 v37 d49 i45; _f5 v33 d54 i45; _a4 v34 d78 i45; _p42 v38 d98; _f1 v53 d117 i35
+[wait-beat 96]
+_c5 v39 d78 i45; _a4 v37 d78 i45; _f5 v38 d83 i45
+[wait-beat 96]
+_p42 v71 d98; _p36 v69 d98; _f1 v57 d103 i35; _p38 v72 d176
+[wait-beat 96]
+_f5 v32 d78 i45; _a4 v36 d78 i45; _c5 v39 d78 i45
+[wait-beat 96]
+_c5 v41 d78 i45; _p42 v44 d78; _f5 v36 d88 i45; _a4 v36 d88 i45; _f1 v52 d117 i35
+[wait-beat 192]
+_f5 v31 d78 i45; _c5 v33 d78 i45; _p36 v69 d78; _p42 v60 d83; _a4 v29 d98 i45; _f1 v54 d137 i35
+[wait-beat 192]
+_p42 v53 d88; _f5 v39 d98 i45; _a4 v37 d98 i45; _c5 v39 d98 i45; _f1 v50 d137 i35
+[wait-beat 192]
+_p42 v64 d59; _p36 v69 d98; _f1 v52 d137 i35; _p38 v64 d137
+[wait-beat 192]
+_a4 v34 d39 i45; _f5 v35 d78 i45; _c5 v39 d78 i45; _p44 v68 d78; _f1 v52 d98 i35
+[wait-beat 192]
+_p42 v71 d78; _p36 v69 d117; _d2 v69 d146 i35; _a3 v40 d820 i60; _f4 v40 d840 i60; _d4 v38 d850 i60; _f4 v77 d938 i24
+[wait-beat 8]
+_a4 v34 d811 i48
+[wait-beat 8]
+_f5 v35 d815 i48; _d5 v34 d854 i48; _d4 v40 d918 i48
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v42 d78 i45; _d5 v51 d78 i45; _p42 v45 d78; _d2 v48 d112 i35
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v39 d78 i45; _a4 v37 d78 i45
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d98; _p38 v66 d117; _d2 v69 d137 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v46 d78 i45
+[wait-beat 96]
+_p42 v39 d78; _d5 v44 d93 i45; _f5 v40 d98 i45; _a4 v38 d98 i45; _d2 v49 d107 i35
+[wait-beat 192]
+_p42 v62 d78; _p36 v69 d98; _d2 v64 d146 i35; _a3 v38 d752 i60; _a4 v44 d762 i48; _c#5 v46 d781 i48; _e4 v39 d801 i60; _c#4 v43 d820 i60; _e4 v71 d938 i24
+[wait-beat 4]
+_e5 v42 d815 i48
+[wait-beat 188]
+_a4 v41 d78 i45; _e5 v39 d78 i45; _c#5 v45 d78 i45; _p42 v44 d78; _d2 v42 d98 i35
+[wait-beat 192]
+_p42 v62 d78; _p36 v69 d98; _d2 v59 d117 i35; _p38 v64 d156
+[wait-beat 192]
+_d2 v42 d78 i35; _a4 v40 d78 i45; _e5 v38 d78 i45; _c#5 v44 d78 i45; _p42 v40 d78
+[wait-beat 96]
+_d2 v50 d59 i35
+[wait-beat 92]
+_f4 v40 d430 i48
+[wait-beat 4]
+_p42 v59 d78; _p36 v69 d78; _d2 v63 d156 i35; _f3 v45 d312 i60; _a3 v46 d352 i60; _a4 v41 d352 i48; _d4 v41 d400 i60
+[wait-beat 8]
+_d5 v45 d400 i48
+[wait-beat 8]
+_d4 v73 d410 i24
+[wait-beat 176]
+_f5 v39 d78 i45; _a4 v44 d78 i45; _d5 v46 d78 i45; _p42 v40 d78; _d2 v51 d117 i35
+[wait-beat 96]
+_d5 v47 d78 i45; _f5 v38 d78 i45; _a4 v37 d78 i45
+[wait-beat 96]
+_p42 v60 d78; _p36 v69 d98; _p38 v64 d117; _d2 v54 d137 i35; _a3 v43 d308 i60; _e4 v38 d312 i60; _c#4 v44 d332 i60; _a4 v45 d332 i48; _c#5 v43 d371 i48; _e5 v41 d371 i48; _e4 v68 d430 i24
+[wait-beat 192]
+_e5 v46 d49 i45; _c#5 v48 d49 i45; _a4 v46 d73 i45; _p42 v38 d78; _d2 v47 d117 i35
+[wait-beat 192]
+_p42 v64 d78; _p36 v69 d78; _d2 v57 d151 i35; _f4 v47 d327 i60; _a3 v41 d332 i60; _f5 v46 d332 i48; _d4 v46 d342 i60; _d5 v43 d352 i48; _a4 v43 d352 i48; _f4 v69 d459 i24
+[wait-beat 192]
+_f5 v44 d78 i45; _a4 v44 d78 i45; _d5 v46 d78 i45; _d2 v44 d98 i35; _p42 v43 d98
+[wait-beat 192]
+_p36 v69 d78; _p42 v62 d98; _d2 v52 d117 i35; _p38 v64 d137; _g5 v45 d234 i48; _a4 v40 d293 i48; _d5 v40 d303 i48; _a3 v42 d332 i60; _d4 v47 d352 i60; _g4 v52 d371 i60; _g4 v73 d430 i24
+[wait-beat 192]
+_a4 v44 d78 i45; _g5 v46 d78 i45; _d5 v46 d78 i45; _p44 v60 d78; _d2 v52 d98 i35
+[wait-beat 96]
+_a1 v60 d117 i35
+[wait-beat 88]
+_f5 v36 d1729 i48; _d5 v37 d1826 i48; _a#3 v37 d1846 i48
+[wait-beat 8]
+_p42 v50 d93; _p36 v69 d98; _a#1 v63 d156 i35; _d4 v43 d1709 i60; _a#3 v44 d1787 i60; _f4 v39 d1797 i60; _f4 v71 d1875 i24
+[wait-beat 16]
+_a#4 v32 d1699 i48
+[wait-beat 176]
+_f5 v36 d78 i45; _a#4 v41 d78 i45; _d5 v38 d78 i45; _p42 v44 d78; _a#1 v52 d117 i35
+[wait-beat 96]
+_d5 v42 d78 i45; _a#4 v34 d78 i45; _f5 v44 d88 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v71 d98; _a#1 v55 d137 i35; _p38 v69 d156
+[wait-beat 96]
+_a#4 v33 d78 i45; _f5 v36 d78 i45; _d5 v38 d78 i45
+[wait-beat 96]
+_f5 v42 d78 i45; _d5 v40 d78 i45; _p42 v38 d78; _a#4 v34 d88 i45; _a#1 v55 d107 i35
+[wait-beat 192]
+_a#4 v30 d78 i45; _d5 v37 d78 i45; _p42 v65 d88; _p36 v69 d88; _f5 v34 d98 i45; _a#1 v63 d117 i35
+[wait-beat 192]
+_d5 v46 d78 i45; _a#4 v43 d78 i45; _f5 v42 d78 i45; _p42 v41 d78; _a#1 v55 d112 i35
+[wait-beat 192]
+_p36 v69 d68; _p42 v68 d78; _p38 v72 d98; _a#1 v66 d137 i35
+[wait-beat 192]
+_a#4 v44 d78 i45; _d5 v46 d78 i45; _f5 v40 d78 i45; _p42 v42 d98; _a#1 v61 d234 i35
+[wait-beat 168]
+_e5 v27 d1885 i48
+[wait-beat 20]
+_a4 v33 d1714 i48; _c#5 v30 d1826 i48; _a3 v30 d1909 i48
+[wait-beat 4]
+_p42 v62 d78; _p36 v69 d98; _a1 v66 d176 i35; _c#4 v43 d1680 i60; _a3 v35 d1719 i60; _e4 v29 d1758 i60
+[wait-beat 16]
+_e4 v60 d1597 i24
+[wait-beat 176]
+_c#5 v45 d39 i45; _e5 v30 d49 i45; _a4 v38 d49 i45; _p42 v39 d78; _a1 v52 d117 i35
+[wait-beat 96]
+_c#5 v43 d78 i45; _e5 v34 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _a1 v59 d117 i35; _p42 v64 d117; _p38 v64 d137
+[wait-beat 96]
+_e5 v29 d39 i45; _c#5 v47 d39 i45; _a4 v36 d44 i45
+[wait-beat 96]
+_e5 v34 d39 i45; _c#5 v44 d78 i45; _a4 v34 d78 i45; _p42 v34 d98; _a1 v53 d117 i35
+[wait-beat 196]
+_a4 v34 d34 i45; _e5 v31 d39 i45; _c#5 v42 d63 i45; _p42 v64 d73; _p36 v69 d73; _a1 v57 d132 i35
+[wait-beat 188]
+_e5 v35 d54 i45; _c#5 v45 d54 i45; _a4 v38 d59 i45; _p42 v37 d78; _a1 v47 d117 i35
+[wait-beat 192]
+_p42 v57 d78; _p36 v69 d78; _p38 v69 d137; _a1 v55 d146 i35
+[wait-beat 192]
+_g#1 v33 d39 i35; _e5 v37 d49 i45; _a4 v42 d49 i45; _p42 v39 d59; _c#5 v48 d78 i45; _a1 v50 d215 i35
+[wait-beat 184]
+_a4 v37 d781 i48; _d4 v35 d908 i48; _f5 v38 d947 i48
+[wait-beat 8]
+_p36 v69 d78; _f4 v69 d879 i24
+[wait-beat 4]
+_p42 v65 d73; _d2 v50 d132 i35; _a3 v41 d698 i60; _d4 v43 d796 i60; _f4 v46 d854 i60
+[wait-beat 188]
+_f5 v32 d39 i45; _p42 v31 d59; _a4 v37 d78 i45; _d5 v40 d78 i45; _d2 v45 d98 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v44 d78 i45; _a4 v35 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v65 d112; _d2 v54 d137 i35; _p38 v72 d156
+[wait-beat 96]
+_d5 v40 d49 i45; _a4 v27 d54 i45; _f5 v29 d54 i45
+[wait-beat 96]
+_d5 v46 d78 i45; _f5 v44 d78 i45; _a4 v37 d78 i45; _p42 v37 d78; _d2 v52 d156 i35
+[wait-beat 176]
+_g4 v67 d479 i24
+[wait-beat 12]
+_e4 v38 d449 i48
+[wait-beat 4]
+_p36 v69 d78; _p42 v64 d98; _e2 v55 d293 i35; _g4 v46 d352 i60; _c5 v37 d352 i48; _c4 v39 d361 i60; _e4 v39 d371 i60; _g5 v39 d371 i48
+[wait-beat 192]
+_p42 v34 d59; _g5 v40 d78 i45; _e5 v46 d78 i45; _c5 v46 d78 i45; _e3 v50 d234 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d117; _p38 v76 d156; _f2 v64 d215 i35; _c4 v41 d327 i60; _a4 v45 d332 i60; _f4 v47 d342 i60; _f4 v38 d366 i48; _a4 v64 d469 i24
+[wait-beat 8]
+_c5 v42 d293 i48; _a5 v44 d356 i48
+[wait-beat 184]
+_f5 v44 d54 i45; _c5 v42 d78 i45; _p42 v38 d78; _a5 v36 d98 i45; _f3 v50 d215 i35
+[wait-beat 188]
+_g4 v65 d786 i24
+[wait-beat 4]
+_p36 v69 d98; _a#1 v61 d107 i35; _p42 v64 d117; _a#3 v44 d742 i60; _d4 v43 d762 i60; _g4 v38 d1738 i60; _g5 v30 d1797 i48
+[wait-beat 8]
+_d5 v41 d732 i48; _a#4 v38 d742 i48
+[wait-beat 184]
+_g5 v32 d78 i45; _a#4 v35 d78 i45; _d5 v39 d78 i45; _p42 v35 d78; _a#1 v55 d98 i35
+[wait-beat 96]
+_d5 v42 d78 i45; _g5 v39 d78 i45; _a#4 v42 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d98; _a#1 v60 d107 i35; _p38 v76 d117
+[wait-beat 96]
+_g5 v36 d49 i45; _a#4 v35 d49 i45; _d5 v44 d49 i45
+[wait-beat 96]
+_p42 v35 d78; _d5 v44 d88 i45; _g5 v39 d88 i45; _a#4 v41 d88 i45; _a#1 v61 d234 i35
+[wait-beat 188]
+_c4 v30 d723 i48; _c5 v35 d767 i48
+[wait-beat 4]
+_p42 v53 d98; _p36 v69 d98; _c2 v59 d137 i35; _c4 v38 d776 i60; _e4 v39 d840 i60; _e5 v32 d869 i48; _g4 v61 d918 i24
+[wait-beat 192]
+_g5 v36 d54 i45; _c5 v42 d78 i45; _e5 v42 d78 i45; _p42 v44 d78; _c2 v49 d117 i35
+[wait-beat 192]
+_p42 v68 d98; _p36 v69 d98; _c2 v57 d117 i35; _p38 v80 d156
+[wait-beat 192]
+_c5 v42 d78 i45; _g5 v37 d78 i45; _e5 v40 d78 i45; _p42 v39 d78; _c2 v60 d234 i35
+[wait-beat 188]
+_c5 v37 d1875 i48; _f5 v30 d3306 i48
+[wait-beat 8]
+_p42 v75 d73; _p36 v69 d73; _f1 v55 d132 i35; _f4 v60 d1968 i24; _a3 v38 d3530 i60; _c4 v38 d3667 i60; _f4 v35 d3726 i60
+[wait-beat 12]
+_f4 v32 d3223 i48; _a4 v33 d3315 i48
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v33 d78 i45; _c5 v41 d78 i45; _p42 v36 d78; _f1 v50 d117 i35
+[wait-beat 96]
+_c5 v39 d78 i45; _f5 v36 d88 i45; _a4 v34 d88 i45
+[wait-beat 96]
+_p42 v71 d98; _p36 v69 d98; _f1 v52 d117 i35; _p38 v76 d156
+[wait-beat 96]
+_f5 v37 d39 i45; _a4 v38 d49 i45; _c5 v47 d68 i45
+[wait-beat 96]
+_c5 v44 d78 i45; _f5 v44 d78 i45; _a4 v39 d78 i45; _p42 v47 d112; _f1 v52 d137 i35
+[wait-beat 192]
+_f5 v39 d78 i45; _a4 v41 d78 i45; _c5 v47 d78 i45; _p36 v69 d78; _p42 v47 d117; _f1 v54 d137 i35
+[wait-beat 192]
+_a4 v44 d78 i45; _c5 v47 d78 i45; _f5 v40 d88 i45; _p44 v64 d98; _f1 v57 d117 i35
+[wait-beat 192]
+_p36 v69 d98; _f1 v57 d117 i35; _p42 v54 d117; _p38 v72 d151
+[wait-beat 192]
+_f5 v39 d78 i45; _a4 v41 d78 i45; _c5 v46 d78 i45; _p44 v60 d98; _f1 v66 d107 i35
+[wait-beat 96]
+_f2 v57 d112 i35
+[wait-beat 96]
+_p42 v49 d78; _p36 v69 d98; _f1 v57 d146 i35
+[wait-beat 192]
+_a4 v35 d78 i45; _c5 v44 d78 i45; _f5 v34 d78 i45; _p42 v45 d78; _f1 v54 d117 i35
+[wait-beat 96]
+_a4 v36 d78 i45; _c5 v40 d78 i45; _f5 v37 d78 i45
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d98; _f1 v54 d117 i35; _p38 v69 d137
+[wait-beat 96]
+_f5 v29 d49 i45; _a4 v31 d49 i45; _c5 v40 d49 i45
+[wait-beat 96]
+_c5 v44 d78 i45; _a4 v39 d78 i45; _p42 v42 d78; _f5 v40 d83 i45; _f1 v52 d107 i35
+[wait-beat 192]
+_f5 v37 d39 i45; _a4 v40 d78 i45; _c5 v44 d78 i45; _p42 v49 d78; _p36 v69 d98; _f1 v52 d117 i35
+[wait-beat 192]
+_f5 v40 d78 i45; _a4 v44 d78 i45; _c5 v44 d78 i45; _p42 v55 d112; _f1 v50 d117 i35
+[wait-beat 192]
+_p42 v58 d98; _p36 v69 d98; _f1 v54 d117 i35; _p38 v69 d176
+[wait-beat 192]
+_f5 v41 d78 i45; _c5 v42 d78 i45; _a4 v40 d78 i45; _p44 v59 d78; _f1 v49 d98 i35
+[wait-beat 192]
+_p42 v57 d112; _p36 v69 d117; _d2 v59 d166 i35; _f3 v27 d6982 i60; _a3 v31 d6992 i60; _d4 v32 d6992 i60
+[wait-beat 8]
+_d5 v41 d2803 i48
+[wait-beat 184]
+_a4 v36 d78 i45; _f5 v37 d78 i45; _d5 v40 d78 i45; _p42 v48 d78; _d2 v39 d98 i35
+[wait-beat 96]
+_d5 v39 d49 i45; _f5 v36 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d98; _p38 v58 d137; _d2 v64 d146 i35
+[wait-beat 96]
+_f5 v37 d54 i45; _a4 v39 d54 i45; _d5 v46 d54 i45
+[wait-beat 96]
+_f5 v44 d78 i45; _a4 v38 d78 i45; _d5 v44 d78 i45; _p42 v41 d78; _d2 v41 d98 i35
+[wait-beat 192]
+_p36 v69 d98
+[wait-beat 4]
+_f5 v37 d73 i45; _d5 v39 d73 i45; _a4 v36 d73 i45; _p42 v57 d73; _d2 v54 d146 i35
+[wait-beat 188]
+_d5 v46 d78 i45; _f5 v40 d78 i45; _a4 v44 d88 i45; _p42 v59 d98; _d2 v34 d117 i35
+[wait-beat 192]
+_p42 v43 d78; _p36 v69 d117; _d2 v63 d156 i35; _p38 v58 d176
+[wait-beat 192]
+_f5 v39 d39 i45; _a4 v39 d78 i45; _d5 v44 d78 i45; _p42 v58 d88; _d2 v34 d98 i35
+[wait-beat 192]
+_p42 v45 d78; _p36 v69 d117; _d2 v53 d137 i35
+[wait-beat 192]
+_d2 v36 d78 i35; _f5 v36 d78 i45; _a4 v39 d78 i45; _d5 v44 d78 i45; _p42 v50 d98
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v44 d78 i45; _a4 v37 d83 i45
+[wait-beat 96]
+_p42 v59 d98; _p36 v69 d98; _d2 v66 d137 i35; _p38 v69 d151
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v46 d78 i45
+[wait-beat 96]
+_f5 v49 d78 i45; _d5 v49 d78 i45; _a4 v37 d78 i45; _d2 v36 d98 i35; _p42 v43 d98
+[wait-beat 192]
+_d2 v45 d78 i35; _a4 v34 d78 i45; _a5 v42 d78 i45; _p42 v57 d98; _p36 v69 d107; _c5 v44 d469 i48
+[wait-beat 192]
+_g#5 v50 d59 i45; _g#4 v36 d59 i45; _p42 v54 d98; _c2 v64 d254 i35
+[wait-beat 192]
+_g5 v40 d59 i45; _p42 v62 d78; _g4 v41 d98 i45; _p36 v69 d98; _p38 v64 d166; _d2 v52 d410 i35; _d5 v35 d459 i48
+[wait-beat 192]
+_f5 v44 d68 i45; _f4 v39 d78 i45; _p44 v59 d78
+[wait-beat 192]
+_p42 v51 d59; _d2 v48 d98 i35; _a4 v38 d117 i48; _p36 v69 d117
+[wait-beat 96]
+_g4 v32 d156 i48
+[wait-beat 96]
+_f5 v29 d39 i45; _d2 v45 d78 i35; _a4 v32 d78 i45; _d5 v34 d78 i45; _p42 v51 d78; _a4 v34 d3105 i48
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v44 d78 i45; _a4 v37 d78 i45
+[wait-beat 96]
+_p42 v71 d98; _d2 v52 d117 i35; _p36 v69 d117; _p38 v69 d137
+[wait-beat 96]
+_a4 v30 d39 i45; _f5 v32 d49 i45; _d5 v47 d59 i45
+[wait-beat 96]
+_d5 v40 d78 i45; _a4 v35 d78 i45; _p42 v47 d78; _f5 v36 d83 i45; _d2 v47 d98 i35
+[wait-beat 196]
+_f5 v37 d44 i45; _d5 v44 d44 i45; _a4 v39 d44 i45; _p42 v68 d73; _p36 v69 d93; _d2 v55 d132 i35
+[wait-beat 188]
+_f5 v39 d78 i45; _p42 v52 d78; _a4 v42 d88 i45; _d5 v44 d88 i45; _d2 v41 d98 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v75 d98; _d2 v60 d146 i35; _p38 v66 d146
+[wait-beat 192]
+_f5 v39 d39 i45; _p42 v37 d59; _a4 v42 d78 i45; _d5 v46 d78 i45; _d2 v42 d98 i35
+[wait-beat 192]
+_p36 v69 d78
+[wait-beat 4]
+_p42 v75 d54; _d2 v54 d132 i35
+[wait-beat 188]
+_f5 v28 d39 i45; _p42 v49 d59; _a4 v33 d78 i45; _d5 v42 d78 i45; _d2 v40 d98 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _d5 v42 d78 i45; _a4 v34 d83 i45
+[wait-beat 96]
+_p42 v65 d78; _p36 v69 d112; _d2 v63 d117 i35; _p38 v72 d156
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v35 d78 i45; _d5 v41 d78 i45
+[wait-beat 96]
+_d5 v46 d54 i45; _f5 v41 d78 i45; _a4 v34 d78 i45; _d2 v41 d98 i35; _p42 v58 d98
+[wait-beat 192]
+_a4 v32 d78 i45; _a5 v51 d78 i45; _p42 v65 d78; _p36 v69 d107; _d2 v53 d161 i35
+[wait-beat 192]
+_g#4 v32 d59 i45; _g#5 v47 d59 i45; _p42 v60 d98; _c2 v57 d186 i35
+[wait-beat 192]
+_g5 v37 d68 i45; _p42 v68 d78; _p36 v69 d78; _g4 v36 d88 i45; _p38 v64 d117; _d2 v63 d352 i35
+[wait-beat 192]
+_p44 v68 d59; _f5 v44 d68 i45; _f4 v32 d78 i45
+[wait-beat 192]
+_p42 v57 d63; _p36 v69 d78
+[wait-beat 16]
+_a4 v34 d2812 i48
+[wait-beat 176]
+_f5 v34 d73 i45; _d2 v60 d78 i35; _a4 v34 d78 i45; _p42 v52 d78; _d5 v37 d98 i45
+[wait-beat 28]
+_a4 v68 d103 i24
+[wait-beat 68]
+_d5 v44 d78 i45; _f5 v40 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d78; _p38 v66 d117; _d2 v66 d195 i35
+[wait-beat 16]
+_a4 v69 d117 i24
+[wait-beat 80]
+_f5 v38 d78 i45; _a4 v38 d78 i45; _d5 v46 d78 i45
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v40 d78 i45; _a4 v39 d78 i45; _p42 v42 d78; _f2 v66 d137 i35
+[wait-beat 32]
+_a4 v69 d78 i24
+[wait-beat 160]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v41 d78 i45; _p36 v69 d78; _p42 v64 d88; _f2 v59 d176 i35
+[wait-beat 32]
+_a4 v68 d361 i24
+[wait-beat 160]
+_f5 v40 d78 i45; _a4 v40 d78 i45; _d5 v46 d78 i45; _p42 v40 d78; _a1 v49 d176 i35
+[wait-beat 192]
+_p42 v62 d59; _p36 v69 d78; _p38 v64 d117; _a1 v51 d527 i35
+[wait-beat 16]
+_g4 v74 d156 i24
+[wait-beat 176]
+_f5 v38 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v39 d78
+[wait-beat 12]
+_f4 v63 d83 i24
+[wait-beat 184]
+_p42 v64 d73; _p36 v69 d73
+[wait-beat 12]
+_g4 v73 d176 i24
+[wait-beat 176]
+_a4 v34 d39 i45; _f5 v33 d39 i45; _d5 v41 d68 i45; _p42 v43 d78; _d2 v54 d107 i35; _a4 v63 d117 i24
+[wait-beat 96]
+_f5 v36 d78 i45; _a4 v32 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d98; _p38 v64 d137; _d2 v66 d195 i35; _a4 v67 d566 i24
+[wait-beat 96]
+_a4 v32 d39 i45; _f5 v32 d49 i45; _d5 v41 d49 i45
+[wait-beat 96]
+_p42 v40 d59; _f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _f2 v54 d117 i35
+[wait-beat 176]
+_c5 v45 d488 i48
+[wait-beat 16]
+_a4 v27 d78 i45; _f5 v31 d78 i45; _d5 v33 d78 i45; _p42 v64 d78; _p36 v69 d98; _f2 v64 d273 i35
+[wait-beat 192]
+_f5 v39 d78 i45; _a4 v39 d78 i45; _d5 v41 d78 i45; _p42 v47 d78; _g2 v52 d234 i35
+[wait-beat 192]
+_p42 v64 d59; _p36 v69 d98; _p38 v69 d156; _a2 v42 d371 i35; _d5 v41 d469 i48
+[wait-beat 192]
+_p42 v41 d59; _f5 v35 d78 i45; _a4 v38 d78 i45; _d5 v41 d78 i45
+[wait-beat 192]
+_p42 v68 d78; _p36 v69 d78
+[wait-beat 16]
+_a4 v33 d137 i48
+[wait-beat 112]
+_g4 v27 d156 i48
+[wait-beat 64]
+_f5 v35 d78 i45; _a4 v36 d78 i45; _d5 v37 d78 i45; _p42 v45 d78; _a4 v63 d117 i24; _d2 v60 d146 i35
+[wait-beat 48]
+_a4 v30 d2520 i48
+[wait-beat 48]
+_f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d68; _p38 v66 d137; _d2 v55 d215 i35
+[wait-beat 4]
+_a4 v65 d93 i24
+[wait-beat 92]
+_a4 v34 d49 i45; _f5 v34 d49 i45; _d5 v39 d49 i45
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v40 d78 i45; _a4 v37 d78 i45; _p42 v42 d78; _a4 v63 d98 i24; _f2 v57 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _f2 v59 d195 i35; _a4 v67 d332 i24
+[wait-beat 192]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _d5 v42 d78 i45; _p42 v47 d78; _a1 v44 d137 i35
+[wait-beat 192]
+_p42 v65 d78; _p36 v69 d78; _a4 v64 d146 i24; _p38 v66 d156; _a1 v53 d527 i35
+[wait-beat 192]
+_f5 v40 d78 i45; _d5 v44 d78 i45; _a4 v41 d78 i45; _p42 v44 d78; _a4 v65 d210 i24
+[wait-beat 192]
+_p36 v69 d78; _p42 v71 d98
+[wait-beat 16]
+_c5 v71 d352 i24
+[wait-beat 176]
+_f5 v36 d39 i45; _a4 v37 d39 i45; _d5 v44 d39 i45; _p42 v40 d59; _d2 v55 d107 i35
+[wait-beat 96]
+_a4 v35 d78 i45; _d5 v37 d78 i45; _f5 v36 d78 i45
+[wait-beat 96]
+_p42 v68 d59; _p36 v69 d78; _p38 v69 d156; _d2 v63 d176 i35
+[wait-beat 16]
+_a4 v83 d381 i24
+[wait-beat 80]
+_a4 v36 d54 i45; _f5 v36 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_d5 v41 d39 i45; _f5 v37 d78 i45; _a4 v36 d78 i45; _p42 v44 d78; _f2 v57 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v62 d98; _f2 v57 d234 i35; _g4 v40 d469 i48
+[wait-beat 12]
+_g4 v74 d376 i24
+[wait-beat 180]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _d5 v39 d78 i45; _p42 v40 d78; _g2 v48 d215 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d98; _p38 v64 d137; _a2 v50 d459 i35; _f4 v36 d464 i48
+[wait-beat 12]
+_f4 v74 d239 i24
+[wait-beat 180]
+_f5 v38 d78 i45; _d5 v39 d78 i45; _a4 v39 d78 i45; _p44 v55 d117
+[wait-beat 184]
+_g4 v34 d2764 i48
+[wait-beat 8]
+_p36 v69 d78; _p42 v51 d117
+[wait-beat 16]
+_f4 v74 d176 i24
+[wait-beat 176]
+_c5 v40 d39 i45; _e5 v38 d59 i45; _g4 v39 d78 i45; _p42 v51 d98; _c2 v60 d117 i35
+[wait-beat 12]
+_g4 v64 d83 i24
+[wait-beat 84]
+_c5 v41 d93 i45; _e5 v37 d93 i45; _g4 v31 d93 i45
+[wait-beat 96]
+_p42 v62 d98; _p36 v69 d98; _p38 v66 d156; _c2 v69 d195 i35
+[wait-beat 16]
+_g4 v63 d879 i24
+[wait-beat 80]
+_g4 v32 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45
+[wait-beat 96]
+_e5 v39 d78 i45; _g4 v34 d78 i45; _c5 v39 d78 i45; _p42 v38 d78; _e2 v66 d176 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _e2 v64 d186 i35
+[wait-beat 192]
+_g4 v38 d78 i45; _c5 v44 d78 i45; _e5 v38 d78 i45; _p42 v34 d98; _g1 v44 d156 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v71 d98; _p38 v66 d156; _g1 v40 d645 i35
+[wait-beat 192]
+_c5 v40 d78 i45; _g4 v38 d78 i45; _e5 v37 d78 i45; _p42 v40 d98
+[wait-beat 192]
+_p36 v69 d98; _p42 v62 d117
+[wait-beat 192]
+_g4 v40 d78 i45; _c5 v41 d78 i45; _e5 v39 d78 i45; _p42 v22 d78; _c2 v53 d151 i35
+[wait-beat 96]
+_c5 v38 d78 i45; _g4 v29 d78 i45; _e5 v32 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v64 d137; _p38 v60 d156; _c2 v66 d176 i35
+[wait-beat 96]
+_g4 v36 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45
+[wait-beat 96]
+_c5 v41 d78 i45; _e5 v39 d78 i45; _p42 v45 d78; _g4 v36 d98 i45; _e2 v59 d137 i35
+[wait-beat 160]
+_c5 v43 d273 i48
+[wait-beat 32]
+_g4 v22 d39 i45; _c5 v23 d78 i45; _e5 v26 d78 i45; _p36 v69 d78; _p42 v54 d98; _e2 v64 d273 i35
+[wait-beat 172]
+_d5 v40 d239 i48
+[wait-beat 20]
+_g4 v35 d78 i45; _c5 v36 d78 i45; _e5 v33 d78 i45; _p44 v41 d117; _f2 v46 d234 i35
+[wait-beat 176]
+_e5 v40 d254 i48
+[wait-beat 16]
+_p36 v69 d78; _p42 v47 d98; _p38 v66 d156; _g2 v44 d488 i35
+[wait-beat 188]
+_f5 v44 d239 i48
+[wait-beat 4]
+_c5 v38 d78 i45; _g4 v37 d98 i45; _e5 v34 d98 i45; _p44 v64 d112
+[wait-beat 192]
+_p42 v45 d78; _p36 v69 d78; _d5 v30 d2793 i48
+[wait-beat 192]
+_a4 v37 d54 i45; _d5 v41 d54 i45; _f5 v37 d78 i45; _p42 v51 d88; _d2 v60 d98 i35; _a4 v69 d98 i24
+[wait-beat 96]
+_a4 v28 d78 i45; _d5 v38 d78 i45; _f5 v34 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v64 d98; _p38 v60 d156; _d2 v64 d186 i35
+[wait-beat 12]
+_a4 v61 d103 i24
+[wait-beat 84]
+_a4 v30 d39 i45; _f5 v33 d39 i45; _d5 v42 d44 i45
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v41 d78 i45; _p42 v37 d78; _a4 v34 d98 i45; _f2 v55 d137 i35
+[wait-beat 16]
+_a4 v65 d98 i24
+[wait-beat 176]
+_p36 v69 d68; _a4 v30 d78 i45; _d5 v39 d78 i45; _f5 v34 d78 i45; _p42 v65 d98; _f2 v59 d195 i35
+[wait-beat 16]
+_a4 v67 d430 i24
+[wait-beat 176]
+_f5 v35 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v39 d78; _a1 v49 d137 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d112; _p38 v64 d137; _g4 v63 d215 i24; _a1 v41 d586 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v42 d78
+[wait-beat 4]
+_f4 v61 d112 i24
+[wait-beat 188]
+_p36 v69 d78; _p42 v62 d98
+[wait-beat 16]
+_g4 v69 d195 i24
+[wait-beat 176]
+_f5 v32 d39 i45; _a4 v35 d39 i45; _p42 v43 d59; _d5 v41 d73 i45; _a4 v61 d98 i24; _d2 v55 d117 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v40 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v71 d107; _p38 v72 d137; _d2 v63 d215 i35
+[wait-beat 4]
+_a4 v61 d601 i24
+[wait-beat 92]
+_a4 v33 d39 i45; _f5 v33 d39 i45; _d5 v39 d39 i45
+[wait-beat 96]
+_f5 v44 d78 i45; _d5 v44 d78 i45; _a4 v36 d78 i45; _p42 v42 d98; _f2 v57 d117 i35
+[wait-beat 192]
+_a4 v28 d78 i45; _d5 v34 d78 i45; _f5 v31 d78 i45; _p36 v69 d78; _p42 v65 d98; _f2 v57 d215 i35; _c5 v40 d469 i48
+[wait-beat 192]
+_a4 v39 d78 i45; _f5 v36 d78 i45; _d5 v40 d78 i45; _p42 v36 d78; _g2 v44 d215 i35
+[wait-beat 192]
+_p36 v69 d98; _p42 v71 d107; _p38 v69 d146; _d5 v35 d444 i48; _a2 v40 d459 i35
+[wait-beat 192]
+_f5 v31 d59 i45; _a4 v36 d78 i45; _d5 v37 d98 i45; _p42 v38 d98
+[wait-beat 176]
+_a4 v33 d156 i48
+[wait-beat 20]
+_p36 v69 d83; _p42 v64 d112
+[wait-beat 92]
+_g4 v28 d146 i48
+[wait-beat 88]
+_a4 v30 d2588 i48
+[wait-beat 8]
+_f5 v34 d78 i45; _a4 v39 d78 i45; _d5 v44 d78 i45; _p42 v42 d78; _a4 v65 d107 i24; _d2 v63 d117 i35
+[wait-beat 96]
+_f5 v36 d78 i45; _d5 v39 d78 i45; _a4 v32 d78 i45
+[wait-beat 96]
+_p42 v65 d78; _p36 v69 d88; _a4 v60 d103 i24; _p38 v58 d137; _d2 v60 d186 i35
+[wait-beat 96]
+_a4 v33 d78 i45; _f5 v36 d78 i45; _d5 v41 d78 i45
+[wait-beat 96]
+_d5 v37 d78 i45; _a4 v36 d78 i45; _f5 v37 d78 i45; _p42 v44 d78; _a4 v61 d98 i24; _f2 v59 d137 i35
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v31 d78 i45; _d5 v36 d78 i45; _p36 v69 d78; _p42 v68 d98; _f2 v59 d195 i35; _a4 v65 d381 i24
+[wait-beat 192]
+_f5 v37 d78 i45; _d5 v42 d78 i45; _a4 v39 d78 i45; _p42 v39 d78; _a1 v43 d137 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d98; _a4 v53 d137 i24; _p38 v66 d137; _a1 v46 d605 i35
+[wait-beat 192]
+_f5 v35 d78 i45; _a4 v37 d78 i45; _d5 v40 d78 i45; _p42 v39 d78; _a4 v58 d156 i24
+[wait-beat 192]
+_p42 v71 d78; _p36 v69 d78
+[wait-beat 4]
+_c5 v65 d386 i24
+[wait-beat 188]
+_f5 v34 d39 i45; _a4 v36 d39 i45; _d5 v41 d59 i45; _p42 v38 d78; _d2 v47 d98 i35
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v37 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p38 v69 d98; _p42 v64 d112; _d2 v60 d176 i35
+[wait-beat 16]
+_a4 v69 d332 i24
+[wait-beat 80]
+_f5 v34 d78 i45; _d5 v36 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_f5 v35 d78 i45; _a4 v36 d78 i45; _d5 v39 d78 i45; _p42 v35 d98; _f2 v54 d117 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v36 d78 i45; _d5 v39 d78 i45; _p36 v69 d78; _p42 v65 d117; _f2 v59 d234 i35; _g4 v43 d488 i48
+[wait-beat 16]
+_g4 v67 d371 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v42 d78 i45; _p42 v34 d78; _g2 v47 d205 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d107; _p38 v66 d137; _a2 v43 d459 i35
+[wait-beat 4]
+_f4 v67 d244 i24
+[wait-beat 12]
+_f4 v36 d449 i48
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v40 d78 i45; _d5 v39 d78 i45; _p42 v42 d93
+[wait-beat 192]
+_p36 v69 d78; _p42 v64 d98; _g4 v32 d2832 i48
+[wait-beat 16]
+_f4 v65 d195 i24
+[wait-beat 176]
+_g4 v31 d39 i45; _e5 v36 d39 i45; _c5 v41 d44 i45; _p42 v40 d78; _c2 v63 d117 i35
+[wait-beat 24]
+_g4 v55 d88 i24
+[wait-beat 72]
+_g4 v37 d78 i45; _e5 v37 d78 i45; _c5 v44 d78 i45
+[wait-beat 96]
+_p36 v69 d93; _p42 v64 d122; _p38 v66 d132; _c2 v66 d215 i35
+[wait-beat 24]
+_g4 v58 d1221 i24
+[wait-beat 72]
+_g4 v29 d54 i45; _c5 v40 d54 i45; _e5 v37 d68 i45
+[wait-beat 96]
+_g4 v37 d78 i45; _c5 v41 d78 i45; _e5 v39 d88 i45; _p42 v37 d98; _e2 v55 d156 i35
+[wait-beat 192]
+_p36 v69 d68
+[wait-beat 4]
+_g4 v34 d73 i45; _e5 v36 d73 i45; _c5 v40 d73 i45; _p42 v62 d93; _e2 v57 d190 i35
+[wait-beat 188]
+_g4 v41 d78 i45; _c5 v44 d78 i45; _e5 v38 d78 i45; _p42 v35 d78; _g1 v49 d117 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d132; _p38 v66 d137; _g1 v47 d596 i35
+[wait-beat 192]
+_e5 v37 d78 i45; _c5 v40 d78 i45; _g4 v39 d78 i45; _p42 v38 d98
+[wait-beat 192]
+_p36 v69 d98; _p42 v62 d117
+[wait-beat 192]
+_c5 v39 d39 i45; _g4 v39 d78 i45; _e5 v36 d78 i45; _c2 v49 d98 i35; _p42 v40 d98
+[wait-beat 96]
+_c5 v37 d78 i45; _e5 v32 d78 i45; _g4 v28 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v65 d112; _p38 v60 d137; _c2 v69 d234 i35
+[wait-beat 96]
+_c5 v36 d39 i45; _g4 v32 d49 i45; _e5 v32 d49 i45
+[wait-beat 96]
+_e5 v37 d78 i45; _c5 v40 d78 i45; _g4 v32 d78 i45; _p42 v37 d78; _e2 v55 d117 i35
+[wait-beat 192]
+_c5 v37 d78 i45; _g4 v34 d78 i45; _e5 v34 d78 i45; _p36 v69 d78; _p42 v65 d117; _e2 v59 d234 i35; _c5 v58 d234 i48
+[wait-beat 192]
+_g4 v37 d78 i45; _c5 v39 d78 i45; _e5 v36 d78 i45; _p42 v40 d78; _f2 v40 d234 i35; _d5 v49 d234 i48
+[wait-beat 192]
+_p36 v69 d78; _p42 v68 d117; _p38 v66 d127; _e5 v48 d234 i48; _g2 v45 d391 i35
+[wait-beat 192]
+_c5 v37 d78 i45; _e5 v34 d78 i45; _g4 v34 d78 i45; _p44 v55 d78; _f5 v40 d215 i48
+[wait-beat 192]
+_p36 v69 d78; _p42 v51 d98; _d2 v57 d156 i35; _a3 v31 d3418 i48; _f4 v25 d3516 i48; _f4 v39 d3730 i60; _d4 v41 d3770 i60; _a3 v42 d7344 i60
+[wait-beat 16]
+_d4 v73 d117 i24; _d5 v30 d2422 i48
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v38 d78 i45; _d5 v44 d78 i45; _p42 v42 d78; _d2 v44 d98 i35
+[wait-beat 28]
+_d4 v63 d103 i24
+[wait-beat 68]
+_f5 v39 d78 i45; _a4 v33 d78 i45; _d5 v39 d78 i45
+[wait-beat 32]
+_f4 v67 d137 i24
+[wait-beat 64]
+_p36 v69 d78; _p42 v64 d107; _p38 v60 d117; _d2 v57 d156 i35
+[wait-beat 128]
+_f4 v65 d117 i24
+[wait-beat 64]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v46 d78 i45; _p42 v32 d78; _d2 v42 d107 i35
+[wait-beat 32]
+_d4 v61 d1309 i24
+[wait-beat 64]
+_f5 v36 d78 i45; _a4 v32 d78 i45; _d5 v37 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d98; _d2 v57 d156 i35
+[wait-beat 192]
+_f5 v29 d39 i45; _a4 v32 d39 i45; _d5 v44 d59 i45; _p42 v38 d78; _d2 v38 d98 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v64 d117; _p38 v76 d137; _d2 v57 d156 i35
+[wait-beat 192]
+_f5 v36 d39 i45; _d5 v44 d73 i45; _a4 v38 d78 i45; _p42 v44 d78; _d2 v39 d112 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _d5 v39 d78 i45; _a4 v37 d78 i45
+[wait-beat 100]
+_p36 v69 d93; _p42 v65 d112; _d2 v64 d171 i35
+[wait-beat 188]
+_f5 v36 d78 i45; _a4 v40 d78 i45; _d5 v40 d78 i45; _p42 v38 d78; _d2 v42 d98 i35
+[wait-beat 96]
+_f5 v38 d98 i45; _d5 v39 d98 i45; _a4 v37 d98 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d127; _d2 v57 d156 i35; _p38 v66 d176
+[wait-beat 192]
+_f5 v40 d78 i45; _a4 v39 d78 i45; _p42 v45 d78; _d2 v42 d98 i35; _d5 v47 d98 i45
+[wait-beat 4]
+_d5 v58 d151 i48
+[wait-beat 92]
+_f5 v35 d49 i45; _d5 v39 d78 i45; _a4 v34 d78 i45
+[wait-beat 4]
+_e5 v50 d151 i48
+[wait-beat 92]
+_p36 v69 d78; _p42 v62 d117; _d2 v57 d137 i35
+[wait-beat 16]
+_f5 v58 d371 i48
+[wait-beat 176]
+_f5 v38 d39 i45; _d5 v44 d59 i45; _a4 v37 d78 i45; _p42 v47 d98; _d2 v44 d107 i35
+[wait-beat 96]
+_f5 v32 d78 i45; _d5 v37 d78 i45; _a4 v33 d98 i45
+[wait-beat 28]
+_e5 v50 d337 i48
+[wait-beat 68]
+_p42 v59 d98; _p36 v69 d98; _p38 v72 d137; _d2 v57 d176 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _d5 v44 d78 i45; _p44 v60 d98; _d4 v58 d190 i24; _d2 v47 d244 i35
+[wait-beat 16]
+_d5 v44 d234 i48
+[wait-beat 80]
+_d5 v37 d78 i45; _f5 v30 d78 i45; _a4 v31 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v55 d117; _c#2 v60 d156 i35; _e4 v61 d156 i24; _c#4 v36 d3633 i60; _e4 v30 d3652 i60
+[wait-beat 8]
+_e5 v36 d2383 i48
+[wait-beat 24]
+_c#4 v38 d3379 i48; _a4 v34 d3496 i48
+[wait-beat 160]
+_a4 v36 d78 i45; _e5 v37 d78 i45; _c#5 v42 d78 i45; _p42 v50 d78; _c#2 v49 d98 i35; _e4 v61 d122 i24
+[wait-beat 96]
+_c#5 v39 d78 i45; _e5 v36 d78 i45; _a4 v35 d98 i45
+[wait-beat 16]
+_g4 v64 d137 i24
+[wait-beat 80]
+_p36 v69 d78; _p42 v64 d98; _p38 v72 d137; _c#2 v61 d146 i35
+[wait-beat 112]
+_g4 v65 d137 i24
+[wait-beat 80]
+_a4 v39 d78 i45; _e5 v40 d78 i45; _c#5 v45 d78 i45; _p42 v44 d98; _c#2 v46 d107 i35
+[wait-beat 16]
+_e4 v55 d2578 i24
+[wait-beat 80]
+_e5 v33 d78 i45; _c#5 v37 d78 i45; _a4 v31 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d117; _c#2 v56 d146 i35
+[wait-beat 192]
+_e5 v38 d39 i45; _c#5 v44 d39 i45; _a4 v36 d78 i45; _p42 v44 d78; _c#2 v42 d112 i35
+[wait-beat 96]
+_e5 v35 d78 i45; _c#5 v36 d78 i45; _a4 v30 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _c#2 v52 d88 i35; _p42 v64 d132; _p38 v69 d176
+[wait-beat 192]
+_a4 v36 d78 i45; _e5 v37 d78 i45; _c#5 v42 d78 i45; _p42 v48 d78; _c#2 v55 d195 i35
+[wait-beat 96]
+_e5 v35 d78 i45; _c#5 v41 d78 i45; _a4 v32 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v58 d117; _c#2 v52 d156 i35
+[wait-beat 192]
+_a4 v34 d78 i45; _e5 v37 d78 i45; _c#5 v43 d78 i45; _p42 v39 d98; _c#2 v49 d117 i35
+[wait-beat 96]
+_a4 v29 d78 i45; _c#5 v36 d78 i45; _e5 v31 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d107; _p38 v60 d132; _c#2 v56 d156 i35
+[wait-beat 192]
+_a4 v36 d78 i45; _e5 v38 d78 i45; _c#5 v43 d78 i45; _p42 v40 d98; _c#2 v43 d117 i35; _e5 v52 d156 i48
+[wait-beat 96]
+_e5 v32 d78 i45; _c#5 v36 d78 i45; _a4 v29 d78 i45; _f5 v54 d137 i48
+[wait-beat 96]
+_p36 v69 d98; _g5 v48 d371 i48
+[wait-beat 4]
+_p42 v59 d93; _c#2 v58 d112 i35
+[wait-beat 188]
+_c#5 v44 d39 i45; _a4 v37 d78 i45; _e5 v39 d78 i45; _p42 v45 d78; _c#2 v49 d98 i35
+[wait-beat 96]
+_e5 v36 d78 i45; _a4 v32 d78 i45; _c#5 v38 d78 i45
+[wait-beat 16]
+_f5 v54 d317 i48
+[wait-beat 80]
+_p42 v60 d78; _p36 v69 d98; _c#2 v55 d137 i35; _p38 v64 d176
+[wait-beat 176]
+_e4 v57 d195 i24; _e5 v32 d254 i48
+[wait-beat 16]
+_a4 v29 d39 i45; _e5 v39 d49 i45; _c#5 v45 d59 i45; _p44 v51 d78; _a1 v63 d195 i35
+[wait-beat 80]
+_d4 v25 d1699 i48
+[wait-beat 16]
+_e5 v34 d78 i45; _c#5 v39 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v55 d117; _d2 v52 d176 i35; _f5 v41 d586 i48; _a4 v37 d1660 i48; _d4 v36 d1680 i60; _f4 v36 d1885 i60; _a3 v34 d4355 i60
+[wait-beat 16]
+_f4 v77 d430 i24
+[wait-beat 176]
+_a4 v37 d78 i45; _f5 v34 d78 i45; _d5 v44 d78 i45; _p42 v40 d78; _d2 v47 d117 i35
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v64 d117; _d2 v52 d156 i35; _p38 v66 d166; _a4 v68 d176 i24
+[wait-beat 192]
+_a4 v38 d78 i45; _f5 v38 d78 i45; _d5 v46 d78 i45; _p42 v46 d78; _d2 v42 d137 i35
+[wait-beat 12]
+_f5 v40 d142 i48
+[wait-beat 4]
+_f4 v69 d781 i24
+[wait-beat 80]
+_d5 v37 d39 i45; _a4 v34 d98 i45; _f5 v35 d98 i45; _g5 v41 d137 i48
+[wait-beat 96]
+_p42 v58 d98; _p36 v69 d98; _d2 v54 d176 i35; _a5 v40 d371 i48
+[wait-beat 192]
+_a4 v36 d49 i45; _f5 v36 d49 i45; _d5 v44 d73 i45; _p42 v44 d78; _d2 v45 d117 i35
+[wait-beat 96]
+_f5 v39 d78 i45; _d5 v39 d78 i45; _a4 v34 d78 i45; _g5 v43 d332 i48
+[wait-beat 96]
+_p36 v69 d78; _p42 v58 d98; _d2 v57 d156 i35; _p38 v69 d156
+[wait-beat 172]
+_f5 v44 d288 i48
+[wait-beat 20]
+_f5 v36 d78 i45; _a4 v34 d78 i45; _d5 v41 d78 i45; _p42 v44 d78; _d2 v44 d117 i35; _f4 v63 d156 i24
+[wait-beat 96]
+_d5 v38 d39 i45; _a4 v37 d78 i45; _f5 v36 d98 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d112; _e2 v55 d176 i35; _c#4 v42 d1719 i60; _g4 v34 d1738 i60; _e4 v29 d1758 i60
+[wait-beat 8]
+_g4 v74 d381 i24
+[wait-beat 8]
+_g5 v44 d625 i48
+[wait-beat 16]
+_e4 v36 d1401 i48; _c#5 v47 d1504 i48
+[wait-beat 160]
+_g5 v42 d78 i45; _a4 v42 d78 i45; _c#5 v45 d78 i45; _p42 v40 d83; _e2 v45 d132 i35
+[wait-beat 96]
+_c#5 v42 d78 i45; _g5 v37 d78 i45; _a4 v36 d88 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v59 d137; _a#4 v67 d156 i24; _p38 v76 d161; _e2 v57 d176 i35
+[wait-beat 192]
+_g5 v44 d78 i45; _a4 v42 d78 i45; _c#5 v43 d78 i45; _p42 v47 d78; _e2 v43 d122 i35
+[wait-beat 16]
+_g4 v71 d762 i24
+[wait-beat 16]
+_g5 v43 d137 i48
+[wait-beat 64]
+_c#5 v42 d39 i45; _a4 v39 d98 i45; _g5 v37 d98 i45
+[wait-beat 4]
+_a5 v44 d151 i48
+[wait-beat 96]
+_p36 v69 d73; _p42 v57 d93; _e2 v55 d171 i35
+[wait-beat 4]
+_a#5 v52 d322 i48
+[wait-beat 184]
+_g5 v41 d78 i45; _a4 v40 d78 i45; _c#5 v43 d78 i45; _p42 v44 d78; _e2 v44 d132 i35
+[wait-beat 96]
+_g5 v40 d78 i45; _c#5 v42 d78 i45; _a4 v38 d78 i45; _a5 v46 d312 i48
+[wait-beat 96]
+_p42 v59 d78; _p36 v69 d98; _p38 v66 d171; _e2 v54 d176 i35
+[wait-beat 160]
+_g5 v42 d234 i48
+[wait-beat 32]
+_a4 v38 d78 i45; _g5 v41 d78 i45; _c#5 v44 d78 i45; _p44 v51 d78; _g4 v69 d186 i24; _e2 v49 d215 i35
+[wait-beat 96]
+_a4 v39 d78 i45; _c#5 v41 d78 i45; _g5 v35 d98 i45
+[wait-beat 76]
+_f4 v30 d1743 i48; _a5 v36 d1880 i48; _d5 v29 d3862 i48
+[wait-beat 20]
+_p42 v52 d98; _p36 v69 d98; _f2 v50 d176 i35; _a4 v39 d1855 i60; _f4 v38 d1875 i60; _d4 v28 d4004 i60
+[wait-beat 24]
+_a4 v80 d439 i24
+[wait-beat 168]
+_a4 v37 d78 i45; _f5 v44 d78 i45; _d5 v44 d78 i45; _p42 v46 d78; _f2 v45 d137 i35
+[wait-beat 96]
+_f5 v47 d78 i45; _d5 v44 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v60 d112; _f2 v55 d156 i35; _p38 v66 d166
+[wait-beat 16]
+_f5 v74 d195 i24
+[wait-beat 176]
+_a4 v38 d78 i45; _f5 v39 d78 i45; _d5 v42 d78 i45; _p42 v46 d78; _f2 v48 d117 i35
+[wait-beat 16]
+_d5 v74 d938 i24
+[wait-beat 80]
+_d5 v40 d78 i45; _f5 v40 d78 i45; _a4 v37 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v58 d117; _f2 v55 d156 i35
+[wait-beat 192]
+_a4 v39 d78 i45; _f5 v39 d78 i45; _d5 v41 d78 i45; _p42 v46 d78; _f2 v49 d137 i35
+[wait-beat 96]
+_d5 v37 d78 i45; _f5 v38 d78 i45; _a4 v36 d78 i45
+[wait-beat 96]
+_p42 v60 d98; _p36 v69 d98; _f2 v59 d156 i35; _p38 v76 d156
+[wait-beat 192]
+_a4 v36 d78 i45; _f5 v40 d78 i45; _d5 v42 d78 i45; _p42 v39 d98; _f2 v59 d195 i35; _a4 v68 d234 i24
+[wait-beat 96]
+_a4 v34 d78 i45
+[wait-beat 4]
+_f5 v44 d73 i45; _d5 v39 d73 i45
+[wait-beat 44]
+_b5 v26 d2061 i48
+[wait-beat 16]
+_g4 v24 d2041 i48
+[wait-beat 32]
+_p36 v69 d98; _p42 v64 d117; _g2 v57 d186 i35; _b4 v37 d2090 i60; _g4 v38 d2090 i60
+[wait-beat 8]
+_b4 v64 d1992 i24
+[wait-beat 184]
+_b4 v39 d78 i45; _g5 v37 d78 i45; _d5 v44 d78 i45; _p42 v44 d78; _g2 v55 d156 i35
+[wait-beat 96]
+_b4 v39 d78 i45; _d5 v40 d78 i45; _g5 v38 d98 i45
+[wait-beat 96]
+_p42 v65 d78; _p36 v69 d78; _g2 v57 d156 i35; _p38 v72 d156
+[wait-beat 192]
+_b4 v37 d78 i45; _g5 v34 d78 i45; _d5 v41 d78 i45; _p42 v48 d78; _g2 v57 d122 i35
+[wait-beat 96]
+_g5 v39 d78 i45; _d5 v42 d78 i45; _b4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d73; _p42 v64 d78; _g2 v53 d137 i35
+[wait-beat 192]
+_b4 v38 d78 i45; _g5 v39 d78 i45; _d5 v47 d78 i45; _p42 v58 d78; _g2 v57 d122 i35
+[wait-beat 96]
+_g5 v30 d78 i45; _b4 v39 d78 i45; _d5 v39 d78 i45
+[wait-beat 96]
+_p42 v64 d93; _p36 v69 d98; _g2 v54 d137 i35; _p38 v62 d156
+[wait-beat 192]
+_b4 v39 d39 i45; _g5 v38 d73 i45; _d5 v46 d73 i45; _p44 v62 d78; _g2 v57 d215 i35
+[wait-beat 96]
+_g5 v38 d78 i45; _d5 v41 d78 i45; _b4 v36 d78 i45
+[wait-beat 100]
+_p42 v71 d73; _d5 v46 d112 i45; _p36 v69 d112; _g5 v42 d132 i45; _b4 v39 d132 i45; _p38 v51 d171; _g1 v55 d933 i35
+[wait-beat 1148]
+_p44 v68 d98; _p38 v72 d186
+[wait-beat 364]
+_a4 v31 d796 i48; _d5 v34 d864 i48
+[wait-beat 20]
+_p42 v62 d98; _p36 v69 d98; _d2 v66 d117 i35; _f5 v35 d781 i48; _f4 v38 d850 i60; _a3 v38 d859 i60; _d4 v40 d879 i60; _f4 v83 d977 i24
+[wait-beat 192]
+_f5 v38 d39 i45; _a4 v44 d73 i45; _d5 v49 d73 i45; _p42 v38 d78; _d2 v52 d98 i35
+[wait-beat 96]
+_f5 v38 d78 i45; _d5 v40 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v68 d112; _d2 v66 d166 i35; _p38 v66 d176
+[wait-beat 96]
+_f5 v37 d78 i45; _a4 v36 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_f5 v37 d78 i45; _d5 v42 d78 i45; _a4 v36 d78 i45; _p42 v44 d98; _d2 v49 d117 i35
+[wait-beat 160]
+_a4 v37 d781 i48; _e5 v36 d820 i48; _c#5 v37 d830 i48
+[wait-beat 32]
+_p36 v69 d98; _p42 v65 d107; _d2 v60 d137 i35; _a3 v38 d811 i60; _e4 v36 d811 i60; _c#4 v43 d859 i60
+[wait-beat 32]
+_e4 v77 d957 i24
+[wait-beat 160]
+_a4 v42 d78 i45; _e5 v40 d78 i45; _c#5 v48 d78 i45; _p42 v36 d98; _d2 v55 d112 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v65 d98; _d2 v59 d137 i35; _p38 v66 d156
+[wait-beat 192]
+_d2 v37 d63 i35; _e5 v40 d78 i45; _a4 v42 d78 i45; _c#5 v47 d78 i45; _p42 v37 d78
+[wait-beat 96]
+_d2 v59 d78 i35
+[wait-beat 80]
+_f4 v42 d308 i48; _a4 v43 d332 i48; _d5 v40 d449 i48
+[wait-beat 16]
+_p42 v62 d78; _p36 v69 d98; _d2 v55 d117 i35; _f3 v45 d293 i60; _a3 v45 d342 i60; _d4 v38 d371 i60
+[wait-beat 32]
+_d4 v73 d430 i24
+[wait-beat 160]
+_f5 v35 d54 i45; _a4 v37 d54 i45; _p42 v44 d59; _d5 v44 d68 i45; _d2 v57 d117 i35
+[wait-beat 96]
+_a4 v37 d78 i45; _d5 v42 d78 i45; _f5 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d98; _d2 v66 d137 i35; _p38 v66 d156; _a3 v42 d332 i60; _e4 v39 d332 i60; _a4 v41 d332 i48; _c#4 v44 d352 i60; _e5 v35 d352 i48; _c#5 v40 d371 i48
+[wait-beat 8]
+_e4 v73 d483 i24
+[wait-beat 184]
+_a4 v42 d78 i45; _e5 v42 d78 i45; _p42 v44 d78; _c#5 v47 d98 i45; _d2 v47 d107 i35
+[wait-beat 192]
+_p36 v69 d98; _a4 v40 d332 i48; _f5 v42 d332 i48; _d5 v40 d352 i48
+[wait-beat 4]
+_p42 v64 d93; _d2 v66 d151 i35; _a3 v41 d327 i60; _f4 v45 d347 i60; _d4 v45 d347 i60
+[wait-beat 12]
+_f4 v74 d449 i24
+[wait-beat 176]
+_d5 v46 d78 i45; _a4 v44 d78 i45; _p42 v49 d78; _f5 v44 d98 i45; _d2 v43 d107 i35
+[wait-beat 192]
+_p36 v69 d78; _p42 v62 d98; _d2 v57 d117 i35; _p38 v76 d156; _g5 v41 d312 i48; _a3 v41 d332 i60; _a4 v35 d332 i48; _d5 v34 d356 i48; _d4 v46 d391 i60; _g4 v48 d391 i60; _g4 v73 d459 i24
+[wait-beat 192]
+_a4 v41 d78 i45; _d5 v44 d78 i45; _g5 v44 d78 i45; _p44 v49 d88; _d2 v49 d132 i35
+[wait-beat 96]
+_c2 v59 d78 i35
+[wait-beat 96]
+_p36 v69 d78; _p42 v57 d98; _a#1 v76 d156 i35; _a#3 v42 d1680 i60; _d4 v38 d1680 i60; _f4 v34 d1719 i60; _f5 v32 d1738 i48; _d5 v34 d1816 i48; _f4 v68 d1875 i24
+[wait-beat 16]
+_a#4 v37 d1738 i48
+[wait-beat 176]
+_a#4 v36 d78 i45; _f5 v32 d78 i45; _d5 v36 d78 i45; _p42 v46 d78; _a#1 v57 d146 i35
+[wait-beat 96]
+_f5 v44 d78 i45; _d5 v46 d78 i45; _a#4 v32 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v62 d98; _a#1 v60 d151 i35; _p38 v72 d176
+[wait-beat 96]
+_a#4 v34 d78 i45; _f5 v34 d78 i45; _d5 v39 d78 i45
+[wait-beat 96]
+_d5 v34 d78 i45; _f5 v34 d78 i45; _p42 v45 d78; _a#4 v28 d83 i45; _a#1 v50 d98 i35
+[wait-beat 192]
+_a#4 v34 d78 i45; _f5 v36 d78 i45; _d5 v33 d78 i45; _p42 v65 d78; _p36 v69 d78; _a#1 v66 d146 i35
+[wait-beat 192]
+_a#4 v36 d78 i45; _d5 v44 d78 i45; _f5 v42 d78 i45; _p42 v47 d78; _a#1 v54 d117 i35
+[wait-beat 192]
+_p42 v64 d98; _p36 v69 d98; _a#1 v63 d151 i35; _p38 v76 d215
+[wait-beat 192]
+_a#4 v41 d78 i45; _f5 v41 d78 i45; _d5 v44 d78 i45; _p42 v51 d78; _a#1 v52 d137 i35
+[wait-beat 176]
+_a4 v33 d1758 i48; _c#5 v28 d1797 i48; _e5 v30 d1836 i48
+[wait-beat 16]
+_p42 v62 d98; _p36 v69 d98; _a1 v69 d146 i35; _e4 v65 d1582 i24; _c#4 v41 d1758 i60; _a3 v38 d1758 i60; _e4 v35 d1816 i60
+[wait-beat 192]
+_e5 v32 d49 i45; _c#5 v47 d49 i45; _p42 v41 d59; _a4 v37 d78 i45; _a1 v54 d137 i35
+[wait-beat 96]
+_e5 v31 d78 i45; _c#5 v45 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v65 d98; _p36 v69 d98; _a1 v55 d156 i35; _p38 v76 d166
+[wait-beat 96]
+_c#5 v44 d73 i45
+[wait-beat 4]
+_e5 v32 d44 i45; _a4 v36 d44 i45
+[wait-beat 92]
+_e5 v39 d78 i45; _c#5 v47 d78 i45; _a4 v39 d78 i45; _p42 v49 d98; _a1 v52 d137 i35
+[wait-beat 192]
+_a4 v37 d78 i45; _e5 v34 d78 i45; _c#5 v42 d78 i45; _p36 v69 d78; _p42 v48 d98; _a1 v66 d166 i35
+[wait-beat 192]
+_a4 v44 d78 i45; _e5 v39 d78 i45; _c#5 v45 d78 i45; _p44 v51 d98; _a1 v51 d137 i35
+[wait-beat 192]
+_p42 v34 d93; _p36 v69 d117; _a1 v55 d137 i35; _p38 v69 d171
+[wait-beat 192]
+_a4 v42 d78 i45; _e5 v38 d78 i45; _c#5 v47 d78 i45; _p44 v65 d98; _a1 v48 d117 i35
+[wait-beat 96]
+_a1 v36 d39 i35
+[wait-beat 80]
+_d4 v41 d918 i48; _f5 v38 d938 i48
+[wait-beat 16]
+_p36 v69 d98
+[wait-beat 4]
+_p42 v50 d73; _d2 v66 d151 i35; _a3 v41 d718 i60; _a4 v40 d718 i48; _d4 v43 d835 i60; _f4 v42 d894 i60
+[wait-beat 12]
+_f4 v74 d879 i24
+[wait-beat 176]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _d5 v46 d78 i45; _p42 v52 d78; _d2 v52 d137 i35
+[wait-beat 96]
+_f5 v41 d78 i45; _d5 v44 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v78 d98; _p36 v69 d98; _d2 v55 d103 i35; _p38 v72 d171
+[wait-beat 96]
+_a4 v37 d78 i45; _f5 v37 d78 i45; _d5 v49 d78 i45
+[wait-beat 96]
+_d5 v49 d78 i45; _f5 v44 d88 i45; _a4 v40 d88 i45; _p42 v48 d98; _d2 v55 d137 i35
+[wait-beat 184]
+_c5 v43 d361 i48; _g5 v37 d459 i48
+[wait-beat 8]
+_p42 v64 d98; _p36 v69 d98; _e2 v64 d293 i35; _c4 v46 d371 i60; _g4 v42 d371 i60; _e4 v38 d391 i60; _g4 v74 d479 i24
+[wait-beat 16]
+_e4 v43 d430 i48
+[wait-beat 176]
+_c5 v46 d78 i45; _g5 v41 d78 i45; _e5 v47 d78 i45; _p42 v45 d78; _e3 v57 d195 i35
+[wait-beat 176]
+_a4 v68 d508 i24
+[wait-beat 16]
+_p36 v69 d98; _p42 v71 d112; _p38 v69 d166; _f2 v66 d215 i35; _c5 v41 d293 i48; _c4 v42 d332 i60; _a4 v47 d332 i60; _a5 v34 d352 i48; _f4 v47 d391 i60; _f4 v43 d400 i48
+[wait-beat 192]
+_c5 v47 d78 i45; _f5 v53 d78 i45; _a5 v41 d98 i45; _p42 v42 d98; _f3 v57 d195 i35
+[wait-beat 192]
+_b1 v34 d59 i35; _p36 v69 d78; _a#1 v61 d98 i35; _p42 v65 d98; _d5 v41 d674 i48; _a#4 v36 d713 i48; _d4 v46 d801 i60; _a#3 v43 d801 i60; _g4 v42 d898 i48; _g5 v32 d1719 i48; _g4 v45 d1797 i60
+[wait-beat 16]
+_g4 v73 d781 i24
+[wait-beat 176]
+_p42 v35 d59; _g5 v37 d78 i45; _d5 v42 d78 i45; _a#4 v39 d78 i45; _a#1 v60 d117 i35
+[wait-beat 96]
+_g5 v42 d78 i45; _d5 v41 d78 i45; _a#4 v42 d88 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v65 d117; _p38 v69 d137; _a#1 v66 d146 i35
+[wait-beat 96]
+_a#4 v35 d78 i45; _g5 v37 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_g5 v41 d78 i45; _d5 v46 d78 i45; _a#4 v42 d78 i45; _p42 v38 d78; _a#1 v61 d254 i35
+[wait-beat 168]
+_e5 v31 d889 i48; _c4 v30 d889 i48
+[wait-beat 24]
+_p42 v60 d98; _p36 v69 d98; _c2 v63 d156 i35; _c5 v37 d723 i48; _c4 v41 d820 i60; _e4 v41 d879 i60
+[wait-beat 12]
+_g4 v69 d928 i24
+[wait-beat 180]
+_g5 v44 d78 i45; _c5 v46 d78 i45; _e5 v51 d78 i45; _p42 v42 d78; _c2 v53 d137 i35
+[wait-beat 192]
+_p42 v65 d98; _p36 v69 d98; _c2 v59 d137 i35; _p38 v60 d156
+[wait-beat 192]
+_c5 v44 d78 i45; _g5 v44 d78 i45; _e5 v47 d78 i45; _p42 v36 d98; _c2 v54 d254 i35
+[wait-beat 160]
+_f4 v30 d2988 i48; _f5 v30 d3008 i48
+[wait-beat 28]
+_a4 v29 d2935 i48
+[wait-beat 4]
+_c5 v32 d2969 i48
+[wait-beat 4]
+_p36 v69 d73; _p42 v60 d93; _f1 v57 d308 i35; _f4 v65 d2456 i24; _a3 v36 d3569 i60; _f4 v30 d3569 i60; _c4 v36 d3589 i60
+[wait-beat 188]
+_f5 v37 d39 i45; _c5 v44 d39 i45; _a4 v36 d49 i45; _p42 v43 d93; _f2 v50 d98 i35
+[wait-beat 96]
+_a4 v40 d78 i45; _c5 v42 d78 i45; _f5 v38 d78 i45
+[wait-beat 96]
+_p42 v62 d78; _p36 v69 d98; _p38 v66 d137; _f2 v57 d186 i35
+[wait-beat 96]
+_a4 v32 d39 i45; _c5 v41 d39 i45; _f5 v32 d44 i45
+[wait-beat 96]
+_c5 v46 d78 i45; _p42 v40 d78; _a4 v41 d88 i45; _f5 v42 d88 i45; _f1 v52 d176 i35
+[wait-beat 192]
+_f5 v35 d39 i45; _a4 v36 d39 i45; _c5 v39 d49 i45; _p36 v69 d78; _p42 v58 d98; _f1 v57 d156 i35
+[wait-beat 192]
+_f5 v36 d39 i45; _c5 v42 d49 i45; _p42 v44 d78; _a4 v41 d93 i45; _f1 v52 d117 i35
+[wait-beat 192]
+_p42 v64 d78; _p36 v69 d98; _f1 v53 d117 i35; _p38 v69 d156
+[wait-beat 192]
+_f5 v34 d78 i45; _a4 v36 d78 i45; _c5 v39 d78 i45; _f1 v54 d98 i35; _p42 v45 d98
+[wait-beat 96]
+_f2 v53 d98 i35
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d98; _f1 v57 d161 i35
+[wait-beat 192]
+_f5 v33 d49 i45; _c5 v37 d49 i45; _a4 v34 d78 i45; _p42 v38 d98; _f1 v53 d117 i35
+[wait-beat 96]
+_c5 v39 d78 i45; _a4 v37 d78 i45; _f5 v38 d88 i45
+[wait-beat 96]
+_p42 v71 d98; _p36 v69 d98; _f1 v57 d112 i35; _p38 v72 d176
+[wait-beat 96]
+_f5 v32 d78 i45; _a4 v36 d78 i45; _c5 v39 d78 i45
+[wait-beat 96]
+_c5 v41 d78 i45; _p42 v44 d78; _f5 v36 d88 i45; _a4 v36 d88 i45; _f1 v52 d117 i35
+[wait-beat 192]
+_f5 v31 d78 i45; _c5 v33 d78 i45; _p36 v69 d78; _p42 v60 d83; _a4 v29 d98 i45; _f1 v54 d137 i35
+[wait-beat 192]
+_p42 v53 d88; _f5 v39 d98 i45; _a4 v37 d98 i45; _c5 v39 d98 i45; _f1 v50 d137 i35
+[wait-beat 192]
+_p42 v64 d59; _p36 v69 d98; _f1 v52 d137 i35; _p38 v64 d137
+[wait-beat 192]
+_a4 v34 d39 i45; _f5 v35 d78 i45; _c5 v39 d78 i45; _p44 v68 d78; _f1 v52 d98 i35
+[wait-beat 188]
+_a4 v42 d796 i48; _f5 v43 d806 i48; _d5 v35 d864 i48
+[wait-beat 4]
+_p36 v69 d98; _p42 v65 d112; _d2 v57 d117 i35; _f4 v41 d840 i60; _a3 v38 d840 i60; _d4 v40 d859 i60; _f4 v74 d947 i24
+[wait-beat 192]
+_a4 v42 d39 i45; _d2 v45 d78 i35; _f5 v39 d78 i45; _d5 v51 d78 i45; _p42 v47 d98
+[wait-beat 96]
+_f5 v44 d78 i45; _a4 v44 d78 i45; _d5 v44 d78 i45
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d107; _d2 v57 d156 i35; _p38 v69 d176
+[wait-beat 192]
+_a4 v46 d78 i45; _d5 v49 d78 i45; _f5 v46 d98 i45; _p42 v45 d98; _d2 v46 d103 i35
+[wait-beat 176]
+_a4 v41 d732 i48; _c#5 v41 d801 i48; _e5 v39 d820 i48
+[wait-beat 20]
+_p42 v62 d93; _p36 v69 d103; _d2 v59 d151 i35; _a3 v39 d815 i60; _e4 v28 d835 i60; _c#4 v43 d874 i60; _e4 v64 d933 i24
+[wait-beat 188]
+_a4 v35 d39 i45; _c#5 v47 d78 i45; _e5 v39 d78 i45; _p42 v37 d78; _d2 v37 d98 i35
+[wait-beat 96]
+_e5 v36 d78 i45; _a4 v33 d78 i45; _c#5 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v65 d117; _d2 v63 d137 i35; _p38 v62 d137
+[wait-beat 192]
+_d2 v45 d78 i35; _a4 v42 d78 i45; _e5 v40 d78 i45; _c#5 v47 d78 i45; _p42 v41 d78
+[wait-beat 96]
+_d2 v50 d78 i35
+[wait-beat 80]
+_f4 v41 d430 i48
+[wait-beat 16]
+_p42 v64 d78; _p36 v69 d98; _d2 v57 d117 i35; _f3 v45 d312 i60; _a4 v43 d342 i48; _a3 v45 d352 i60; _d5 v44 d405 i48; _d4 v40 d410 i60
+[wait-beat 16]
+_d4 v71 d400 i24
+[wait-beat 176]
+_f5 v42 d78 i45; _a4 v44 d78 i45; _d5 v49 d78 i45; _p42 v45 d78; _d2 v48 d98 i35
+[wait-beat 96]
+_d5 v44 d59 i45; _a4 v37 d93 i45; _f5 v37 d93 i45
+[wait-beat 96]
+_p42 v64 d98; _p36 v69 d98; _d2 v57 d137 i35; _p38 v76 d137; _a3 v42 d332 i60; _a4 v46 d332 i48; _e4 v39 d342 i60; _e5 v41 d352 i48; _c#5 v46 d352 i48; _c#4 v40 d371 i60; _e4 v62 d518 i24
+[wait-beat 192]
+_a4 v46 d78 i45; _e5 v44 d78 i45; _c#5 v48 d78 i45; _p42 v45 d78; _d2 v44 d83 i35
+[wait-beat 192]
+_p42 v68 d93; _p36 v69 d98; _d2 v57 d117 i35; _a3 v41 d352 i60; _d4 v43 d366 i60; _f4 v43 d366 i60
+[wait-beat 8]
+_f5 v48 d337 i48
+[wait-beat 8]
+_a4 v43 d327 i48; _d5 v45 d332 i48; _f4 v67 d449 i24
+[wait-beat 176]
+_f5 v38 d78 i45; _a4 v40 d78 i45; _d5 v41 d78 i45; _p42 v45 d78; _d2 v43 d98 i35
+[wait-beat 96]
+_d5 v42 d78 i45; _a4 v36 d78 i45; _f5 v39 d78 i45
+[wait-beat 96]
+_p42 v64 d78; _p36 v69 d98; _d2 v55 d112 i35; _p38 v76 d137; _g5 v48 d293 i48; _d5 v42 d332 i48; _a4 v45 d332 i48; _a3 v42 d352 i60; _d4 v46 d410 i60; _g4 v48 d410 i60
+[wait-beat 12]
+_g4 v65 d493 i24
+[wait-beat 180]
+_d5 v44 d78 i45; _a4 v44 d78 i45; _g5 v46 d78 i45; _p44 v55 d78; _d2 v50 d122 i35
+[wait-beat 96]
+_c2 v55 d98 i35
+[wait-beat 96]
+_p36 v69 d98; _p42 v55 d107; _a#1 v69 d137 i35; _a#3 v44 d1719 i60; _f5 v27 d1719 i48; _d4 v41 d1758 i60; _f4 v34 d1807 i60
+[wait-beat 16]
+_a#4 v37 d1719 i48; _d5 v41 d1787 i48
+[wait-beat 12]
+_f4 v61 d1851 i24
+[wait-beat 164]
+_f5 v36 d78 i45; _a#4 v41 d78 i45; _d5 v39 d78 i45; _p42 v40 d78; _a#1 v51 d117 i35
+[wait-beat 96]
+_f5 v39 d39 i45; _d5 v42 d78 i45; _a#4 v37 d78 i45
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d98; _p38 v76 d137; _a#1 v58 d146 i35
+[wait-beat 192]
+_a#4 v42 d78 i45; _d5 v46 d78 i45; _f5 v44 d78 i45; _p42 v38 d78; _a#1 v47 d98 i35
+[wait-beat 192]
+_p36 v69 d88; _p42 v65 d98; _a#1 v63 d137 i35
+[wait-beat 192]
+_a#4 v43 d78 i45; _f5 v42 d78 i45; _d5 v46 d78 i45; _a#1 v50 d98 i35; _p42 v40 d98
+[wait-beat 192]
+_p42 v68 d98; _p36 v69 d117; _a#1 v63 d137 i35; _p38 v76 d156
+[wait-beat 192]
+_d5 v44 d78 i45; _f5 v41 d78 i45; _a#4 v42 d78 i45; _p42 v36 d98; _a#1 v56 d176 i35
+[wait-beat 172]
+_a4 v31 d1733 i48; _c#5 v35 d1821 i48; _e5 v30 d1860 i48
+[wait-beat 24]
+_p42 v62 d93; _p36 v69 d93; _a1 v52 d151 i35; _c#4 v41 d1675 i60; _a3 v38 d1714 i60; _e4 v26 d1733 i60; _e4 v62 d1792 i24
+[wait-beat 188]
+_a4 v38 d49 i45; _e5 v35 d54 i45; _c#5 v48 d59 i45; _p42 v38 d78; _a1 v51 d117 i35
+[wait-beat 96]
+_a4 v37 d78 i45
+[wait-beat 4]
+_c#5 v39 d73 i45; _e5 v33 d83 i45
+[wait-beat 92]
+_p42 v62 d98; _p36 v69 d98; _a1 v57 d137 i35; _p38 v76 d137
+[wait-beat 96]
+_c#5 v43 d39 i45; _e5 v32 d49 i45; _a4 v34 d49 i45
+[wait-beat 96]
+_c#5 v45 d49 i45; _a4 v39 d78 i45; _p42 v38 d78; _e5 v37 d88 i45; _a1 v49 d112 i35
+[wait-beat 192]
+_a4 v38 d54 i45; _c#5 v43 d54 i45; _p42 v50 d78; _e5 v37 d93 i45; _p36 v69 d98; _a1 v57 d137 i35
+[wait-beat 192]
+_c#5 v48 d49 i45; _a4 v44 d78 i45; _e5 v46 d78 i45; _p44 v57 d78; _a1 v44 d137 i35
+[wait-beat 192]
+_p42 v39 d98; _p36 v69 d112; _a1 v54 d137 i35; _p38 v80 d137
+[wait-beat 192]
+_e5 v39 d78 i45; _a4 v44 d78 i45; _c#5 v47 d78 i45; _p44 v58 d78; _a1 v51 d98 i35
+[wait-beat 96]
+_a1 v46 d29 i35
+[wait-beat 80]
+_f4 v71 d898 i24; _d4 v39 d928 i48
+[wait-beat 16]
+_p42 v48 d78; _p36 v69 d98; _d2 v54 d156 i35; _a4 v34 d742 i48; _a3 v40 d801 i60; _d4 v43 d840 i60; _f4 v41 d879 i60; _f5 v36 d938 i48
+[wait-beat 192]
+_f5 v37 d78 i45; _a4 v40 d78 i45; _d5 v44 d78 i45; _p42 v42 d78; _d2 v47 d137 i35
+[wait-beat 96]
+_a4 v39 d78 i45; _d5 v44 d78 i45; _f5 v40 d88 i45
+[wait-beat 96]
+_p42 v71 d98; _p36 v69 d98; _d2 v54 d137 i35; _p38 v72 d137
+[wait-beat 192]
+_a4 v46 d78 i45; _d5 v51 d78 i45; _p42 v44 d78; _f5 v44 d98 i45; _d2 v52 d146 i35
+[wait-beat 176]
+_g4 v68 d488 i24
+[wait-beat 16]
+_p42 v65 d98; _p36 v69 d103; _e4 v40 d352 i60; _c4 v42 d361 i60; _g4 v41 d361 i60; _g5 v34 d430 i48; _e4 v42 d430 i48; _e2 v54 d449 i35
+[wait-beat 28]
+_c5 v42 d298 i48
+[wait-beat 164]
+_g5 v41 d78 i45; _e5 v44 d78 i45; _c5 v44 d78 i45; _p42 v44 d78; _e3 v49 d176 i35
+[wait-beat 176]
+_f4 v43 d449 i48
+[wait-beat 16]
+_p42 v68 d93; _p36 v69 d98; _p38 v80 d137; _f2 v72 d254 i35; _c5 v39 d312 i48; _a4 v43 d352 i60; _c4 v40 d371 i60; _a5 v36 d381 i48; _f4 v43 d391 i60; _a4 v68 d464 i24
+[wait-beat 192]
+_c5 v41 d78 i45; _a5 v39 d78 i45; _f5 v46 d78 i45; _p42 v39 d78; _f3 v50 d215 i35
+[wait-beat 176]
+_g4 v41 d962 i48; _g5 v34 d1758 i48
+[wait-beat 4]
+_g4 v67 d835 i24
+[wait-beat 12]
+_a#1 v60 d98 i35; _p36 v69 d98; _p42 v68 d117; _d4 v43 d762 i60; _a#3 v43 d762 i60; _g4 v41 d1777 i60
+[wait-beat 16]
+_a#4 v36 d659 i48; _d5 v40 d684 i48
+[wait-beat 176]
+_d5 v44 d78 i45; _g5 v38 d78 i45; _a#4 v39 d78 i45; _a#1 v54 d88 i35; _p42 v39 d98
+[wait-beat 96]
+_d5 v38 d78 i45; _g5 v36 d78 i45; _a#4 v39 d78 i45
+[wait-beat 96]
+_p36 v69 d78; _p42 v68 d107; _p38 v76 d137; _a#1 v61 d156 i35
+[wait-beat 96]
+_d5 v41 d39 i45; _g5 v36 d44 i45; _a#4 v38 d44 i45
+[wait-beat 96]
+_d5 v42 d78 i45; _a#4 v42 d78 i45; _p42 v40 d78; _g5 v42 d83 i45; _a#1 v56 d293 i35
+[wait-beat 176]
+_c5 v34 d781 i48; _e5 v30 d898 i48
+[wait-beat 16]
+_p36 v69 d107
+[wait-beat 4]
+_g5 v23 d34 i45; _c5 v36 d73 i45; _e5 v35 d73 i45; _p42 v68 d93; _c2 v57 d132 i35; _c4 v40 d835 i60; _e4 v38 d874 i60; _c4 v33 d913 i48
+[wait-beat 28]
+_g4 v67 d898 i24
+[wait-beat 160]
+_p42 v35 d59; _g5 v37 d78 i45; _e5 v41 d78 i45; _c5 v42 d78 i45; _c2 v49 d137 i35
+[wait-beat 192]
+_p42 v64 d78; _p36 v69 d112; _c2 v54 d137 i35; _p38 v76 d156
+[wait-beat 192]
+_c5 v38 d78 i45; _g5 v37 d78 i45; _e5 v44 d78 i45; _p44 v51 d98; _c2 v53 d234 i35
+[wait-beat 172]
+_f5 v21 d2837 i48
+[wait-beat 12]
+_f4 v27 d2803 i48
+[wait-beat 8]
+_p42 v55 d98; _p36 v69 d107; _f2 v59 d176 i35; _c5 v31 d1836 i48; _a4 v29 d2773 i48; _a3 v34 d3535 i60; _f4 v38 d3564 i60; _c4 v41 d3574 i60
+[wait-beat 16]
+_f4 v64 d2578 i24
+[wait-beat 176]
+_f5 v35 d78 i45; _a4 v32 d78 i45; _c5 v39 d78 i45; _p42 v47 d78; _f1 v43 d156 i35
+[wait-beat 96]
+_c5 v46 d78 i45; _f5 v38 d78 i45; _a4 v40 d78 i45
+[wait-beat 96]
+_p36 v69 d98; _p42 v68 d112; _f1 v46 d151 i35; _p38 v80 d156
+[wait-beat 96]
+_a4 v27 d39 i45; _f5 v36 d49 i45; _c5 v37 d49 i45
+[wait-beat 96]
+_c5 v46 d93 i45; _f5 v44 d93 i45; _a4 v44 d93 i45; _p42 v40 d98; _f1 v47 d176 i35
+[wait-beat 192]
+_a4 v32 d49 i45; _c5 v37 d49 i45; _f5 v35 d68 i45; _p42 v64 d78; _p36 v69 d107; _f1 v44 d137 i35
+[wait-beat 192]
+_f5 v42 d78 i45; _a4 v44 d78 i45; _c5 v46 d78 i45; _p42 v44 d78; _f1 v44 d98 i35
+[wait-beat 192]
+_p42 v68 d78; _p36 v69 d107; _f1 v54 d117 i35; _p38 v76 d137
+[wait-beat 192]
+_a4 v38 d78 i45; _f5 v37 d78 i45; _c5 v40 d78 i45; _p42 v38 d78; _f1 v52 d107 i35
+[wait-beat 96]
+_f2 v54 d117 i35
+[wait-beat 96]
+_p36 v69 d112; _p42 v64 d137; _f1 v57 d146 i35
+[wait-beat 192]
+_c5 v38 d78 i45; _a4 v30 d78 i45; _f5 v34 d78 i45; _p42 v40 d78; _f1 v45 d137 i35
+[wait-beat 96]
+_a4 v36 d78 i45; _f5 v37 d78 i45; _c5 v41 d78 i45
+[wait-beat 96]
+_p42 v68 d78; _p36 v69 d107; _f1 v50 d117 i35; _p38 v76 d137
+[wait-beat 96]
+_c5 v39 d78 i45
+[wait-beat 4]
+_a4 v33 d73 i45; _f5 v33 d73 i45
+[wait-beat 92]
+_c5 v39 d78 i45; _p42 v38 d78; _a4 v34 d88 i45; _f5 v38 d88 i45; _f1 v50 d107 i35
+[wait-beat 196]
+_f5 v30 d34 i45; _a4 v28 d44 i45; _c5 v36 d44 i45; _p42 v55 d73; _p36 v69 d93; _f1 v51 d249 i35
+[wait-beat 188]
+_f5 v37 d78 i45; _a4 v39 d78 i45; _c5 v42 d78 i45; _p44 v57 d78; _f2 v54 d254 i35
+[wait-beat 192]
+_p42 v39 d78; _p38 v76 d117; _p36 v69 d117; _f1 v50 d273 i35
+[wait-beat 192]
+_c5 v42 d49 i45; _f5 v39 d78 i45; _a4 v40 d78 i45; _p44 v62 d78; _f2 v52 d215 i35
+[wait-beat 192]
+_p42 v48 d78; _p36 v69 d98; _d2 v52 d107 i35; _a4 v41 d781 i48; _f4 v38 d820 i60; _f5 v44 d820 i48; _a3 v38 d830 i60; _d5 v42 d840 i48; _d4 v39 d850 i60; _f4 v69 d938 i24
+[wait-beat 192]
+_f5 v39 d39 i45; _a4 v37 d78 i45; _d5 v44 d78 i45; _p42 v52 d78; _d2 v48 d98 i35
+[wait-beat 96]
+_d5 v35 d78 i45; _f5 v36 d78 i45; _a4 v35 d83 i45
+[wait-beat 96]
+_p42 v71 d98; _p36 v69 d98; _d2 v55 d137 i35; _p38 v76 d146
+[wait-beat 192]
+_a4 v44 d78 i45; _f5 v46 d78 i45; _d5 v49 d78 i45; _p42 v40 d98; _d2 v48 d117 i35
+[wait-beat 176]
+_a4 v40 d781 i48; _c#5 v41 d820 i48; _e5 v38 d820 i48
+[wait-beat 16]
+_p36 v69 d107; _d2 v55 d117 i35; _p42 v64 d137; _a3 v40 d801 i60; _e4 v38 d801 i60; _c#4 v46 d859 i60; _e4 v67 d957 i24
+[wait-beat 192]
+_a4 v42 d78 i45; _e5 v40 d78 i45; _c#5 v48 d98 i45; _p42 v39 d98; _d2 v45 d107 i35
+[wait-beat 192]
+_p42 v65 d98; _p38 v80 d98; _p36 v69 d98; _d2 v54 d117 i35
+[wait-beat 192]
+_d2 v46 d78 i35; _e5 v44 d78 i45; _a4 v44 d78 i45; _c#5 v48 d78 i45; _p42 v41 d98
+[wait-beat 96]
+_d2 v52 d59 i35
+[wait-beat 80]
+_f4 v43 d449 i48
+[wait-beat 16]
+_p36 v69 d88; _d2 v55 d107 i35; _p42 v65 d117; _f3 v46 d312 i60; _a4 v43 d352 i48; _a3 v48 d391 i60; _d5 v44 d400 i48; _d4 v41 d430 i60
+[wait-beat 16]
+_d4 v67 d430 i24
+[wait-beat 176]
+_d2 v51 d78 i35; _f5 v42 d78 i45; _a4 v47 d78 i45; _d5 v47 d78 i45; _p42 v42 d78
+[wait-beat 96]
+_a4 v34 d78 i45; _d5 v46 d78 i45; _f5 v39 d78 i45
+[wait-beat 80]
+_a4 v44 d381 i48; _e5 v42 d425 i48
+[wait-beat 4]
+_c#5 v43 d420 i48
+[wait-beat 12]
+_p36 v69 d98; _d2 v52 d117 i35; _p42 v64 d117; _p38 v80 d117; _a3 v42 d352 i60; _e4 v38 d371 i60; _c#4 v43 d371 i60; _e4 v71 d508 i24
+[wait-beat 192]
+_a4 v44 d78 i45; _e5 v41 d78 i45; _c#5 v45 d78 i45; _p42 v44 d78; _d2 v44 d98 i35
+[wait-beat 192]
+_p42 v62 d98; _p36 v69 d112; _d2 v53 d117 i35; _a4 v48 d332 i48; _f5 v48 d332 i48; _f4 v51 d352 i60; _a3 v41 d352 i60; _d4 v46 d366 i60
+[wait-beat 4]
+_f4 v64 d464 i24
+[wait-beat 28]
+_d5 v43 d312 i48
+[wait-beat 160]
+_f5 v37 d78 i45; _a4 v40 d78 i45; _d5 v44 d78 i45; _p42 v40 d78; _d2 v46 d107 i35
+[wait-beat 96]
+_d5 v40 d88 i45; _f5 v31 d88 i45; _a4 v31 d88 i45
+[wait-beat 80]
+_g5 v46 d293 i48; _a4 v45 d332 i48; _d5 v45 d352 i48
+[wait-beat 16]
+_d2 v53 d98 i35; _p42 v68 d107; _p36 v69 d117; _p38 v76 d137; _a3 v42 d356 i60; _g4 v48 d391 i60; _d4 v43 d410 i60; _g4 v65 d469 i24
+[wait-beat 192]
+_d2 v51 d78 i35; _d5 v49 d78 i45; _a4 v46 d78 i45; _g5 v51 d98 i45; _p44 v49 d98
+[wait-beat 96]
+_a1 v57 d156 i35
+[wait-beat 96]
+_p36 v69 d88; _p42 v59 d117; _a#1 v57 d166 i35; _a#3 v45 d1680 i60; _d4 v41 d1709 i60; _f4 v38 d1724 i60; _d5 v37 d1797 i48; _f4 v65 d1875 i24
+[wait-beat 16]
+_a#4 v36 d1719 i48; _f5 v36 d1719 i48
+[wait-beat 176]
+_f5 v38 d78 i45; _a#4 v42 d78 i45; _d5 v40 d78 i45; _p42 v44 d98; _a#1 v51 d117 i35
+[wait-beat 96]
+_f5 v40 d78 i45; _d5 v47 d78 i45; _a#4 v34 d78 i45
+[wait-beat 96]
+_p36 v69 d107; _a#1 v57 d117 i35; _p42 v68 d117; _p38 v84 d132
+[wait-beat 96]
+_a#4 v25 d78 i45; _f5 v26 d78 i45; _d5 v28 d78 i45
+[wait-beat 96]
+_d5 v36 d78 i45; _p42 v45 d78; _f5 v40 d88 i45; _a#4 v33 d88 i45; _a#1 v51 d112 i35
+[wait-beat 192]
+_f5 v32 d78 i45; _a#4 v26 d78 i45; _d5 v32 d78 i45; _p42 v64 d98; _p36 v69 d117; _a#1 v60 d137 i35
+[wait-beat 192]
+_p42 v43 d59; _a#4 v36 d78 i45; _d5 v42 d78 i45; _f5 v42 d78 i45; _a#1 v43 d98 i35
+[wait-beat 192]
+_p42 v68 d78; _p36 v69 d112; _a#1 v52 d117 i35; _p38 v80 d127
+[wait-beat 192]
+_a#4 v39 d78 i45; _d5 v44 d78 i45; _f5 v41 d78 i45; _p42 v38 d78; _a#1 v55 d215 i35
+[wait-beat 176]
+_a4 v33 d1777 i48; _c#5 v32 d1816 i48; _e5 v27 d1816 i48
+[wait-beat 16]
+_p42 v68 d78; _p36 v69 d117; _a1 v50 d137 i35; _c#4 v43 d1719 i60; _a3 v40 d1738 i60; _e4 v38 d1777 i60; _e4 v69 d1855 i24
+[wait-beat 192]
+_p42 v40 d59; _e5 v37 d78 i45; _a4 v39 d78 i45; _c#5 v47 d78 i45; _a1 v54 d117 i35
+[wait-beat 96]
+_e5 v37 d78 i45; _c#5 v48 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d117; _p38 v80 d137; _a1 v60 d156 i35
+[wait-beat 96]
+_a4 v46 d78 i45; _e5 v40 d78 i45; _c#5 v48 d78 i45
+[wait-beat 96]
+_e5 v37 d78 i45; _c#5 v47 d78 i45; _a4 v36 d78 i45; _p42 v40 d98; _a1 v50 d117 i35
+[wait-beat 192]
+_a4 v42 d78 i45; _e5 v39 d78 i45; _c#5 v47 d78 i45; _p42 v58 d78; _p36 v69 d107; _a1 v57 d137 i35
+[wait-beat 192]
+_a4 v44 d78 i45; _e5 v40 d78 i45; _c#5 v47 d78 i45; _p42 v54 d78; _a1 v53 d117 i35
+[wait-beat 192]
+_p42 v68 d68; _p38 v80 d98; _p36 v69 d98; _a1 v59 d117 i35
+[wait-beat 192]
+_a4 v40 d78 i45; _e5 v39 d78 i45; _c#5 v47 d98 i45; _p44 v62 d98; _a1 v54 d195 i35
+[wait-beat 176]
+_a4 v35 d781 i48; _f5 v34 d820 i48; _d5 v37 d820 i48; _f4 v38 d859 i48
+[wait-beat 16]
+_p36 v69 d98; _p42 v52 d112; _d2 v55 d156 i35; _a3 v38 d781 i60; _d4 v41 d820 i60; _f4 v40 d879 i60
+[wait-beat 16]
+_f4 v73 d864 i24
+[wait-beat 176]
+_d5 v44 d39 i45; _p42 v49 d59; _a4 v42 d78 i45; _f5 v44 d78 i45; _d2 v54 d117 i35
+[wait-beat 96]
+_d5 v40 d73 i45; _f5 v44 d98 i45; _a4 v39 d98 i45
+[wait-beat 96]
+_p42 v68 d98; _p36 v69 d98; _p38 v80 d117; _d2 v52 d137 i35
+[wait-beat 192]
+_f5 v47 d78 i45; _a4 v44 d78 i45; _d5 v49 d78 i45; _p42 v45 d78; _d2 v55 d156 i35
+[wait-beat 176]
+_c5 v42 d352 i48; _g5 v43 d371 i48; _e5 v41 d371 i48
+[wait-beat 16]
+_p36 v69 d117
+[wait-beat 4]
+_p42 v64 d73; _c4 v45 d347 i60; _e4 v35 d366 i60; _g4 v41 d366 i60; _e2 v57 d464 i35; _g4 v68 d483 i24
+[wait-beat 12]
+_e4 v36 d371 i48
+[wait-beat 176]
+_e5 v47 d78 i45; _c5 v46 d78 i45; _g5 v40 d78 i45; _p42 v48 d78; _e3 v52 d117 i35
+[wait-beat 188]
+_c5 v40 d317 i48; _a5 v41 d337 i48; _f5 v44 d366 i48; _f4 v41 d376 i48
+[wait-beat 4]
+_p42 v64 d107; _p36 v69 d117; _p38 v80 d146; _f2 v55 d225 i35; _a4 v45 d332 i60; _c4 v41 d347 i60; _f4 v45 d371 i60
+[wait-beat 8]
+_a4 v61 d498 i24
+[wait-beat 184]
+_f5 v51 d78 i45; _c5 v44 d78 i45; _p42 v46 d78; _a5 v41 d98 i45; _f3 v53 d215 i35
+[wait-beat 192]
+_p42 v64 d78; _a#1 v63 d107 i35; _p36 v69 d107; _d4 v45 d693 i60; _a#3 v43 d703 i60; _g4 v42 d1680 i48; _g4 v40 d1772 i60
+[wait-beat 12]
+_a#4 v39 d688 i48; _d5 v42 d718 i48; _g5 v30 d1704 i48
+[wait-beat 12]
+_g4 v64 d767 i24
+[wait-beat 168]
+_g5 v41 d78 i45; _d5 v49 d78 i45; _a#4 v43 d78 i45; _p42 v38 d78; _a#1 v54 d98 i35
+[wait-beat 96]
+_d5 v39 d78 i45; _a#4 v41 d78 i45; _g5 v37 d78 i45
+[wait-beat 96]
+_p36 v69 d112; _p42 v68 d117; _a#1 v60 d137 i35; _p38 v80 d151
+[wait-beat 192]
+_g5 v47 d78 i45; _d5 v49 d78 i45; _a#4 v47 d78 i45; _p42 v38 d98; _a#1 v60 d273 i35
+[wait-beat 176]
+_c5 v37 d781 i48; _e5 v36 d898 i48
+[wait-beat 16]
+_p42 v65 d117; _p36 v69 d117; _c2 v57 d137 i35; _c4 v39 d840 i60; _e4 v39 d898 i60
+[wait-beat 12]
+_c4 v27 d884 i48
+[wait-beat 20]
+_g4 v65 d898 i24
+[wait-beat 160]
+_g5 v42 d78 i45; _c5 v44 d78 i45; _e5 v49 d78 i45; _p42 v37 d78; _c2 v51 d117 i35
+[wait-beat 192]
+_p42 v65 d107; _p38 v76 d127; _p36 v69 d127; _c2 v57 d137 i35
+[wait-beat 192]
+_g5 v42 d59 i45; _e5 v47 d78 i45; _c5 v44 d98 i45; _p42 v38 d98; _c2 v59 d254 i35
+[wait-beat 168]
+_c5 v31 d3086 i48; _f4 v33 d3213 i48; _f5 v21 d3252 i48
+[wait-beat 24]
+_p42 v62 d98; _p36 v69 d117; _f1 v60 d293 i35; _a4 v32 d3232 i48; _c4 v38 d3477 i60; _a3 v39 d3477 i60; _f4 v36 d3496 i60
+[wait-beat 16]
+_f4 v64 d2603 i24
+[wait-beat 176]
+_c5 v47 d49 i45; _f2 v51 d78 i35; _f5 v41 d78 i45; _a4 v44 d78 i45; _p42 v41 d78
+[wait-beat 96]
+_c5 v44 d88 i45; _f5 v39 d88 i45; _a4 v40 d88 i45
+[wait-beat 96]
+_p42 v65 d107; _p36 v69 d107; _p38 v76 d137; _f2 v50 d156 i35
+[wait-beat 192]
+_f5 v44 d78 i45; _c5 v47 d78 i45; _a4 v42 d78 i45; _p42 v40 d78; _f1 v54 d117 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v37 d78 i45; _c5 v39 d88 i45; _p42 v65 d98; _p36 v69 d98; _f1 v50 d117 i35
+[wait-beat 192]
+_c5 v39 d78 i45; _f5 v37 d78 i45; _a4 v38 d78 i45; _p42 v38 d78; _f1 v54 d107 i35
+[wait-beat 192]
+_p42 v68 d117; _p36 v69 d117; _p38 v76 d137; _f1 v53 d156 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _c5 v37 d78 i45; _a4 v37 d78 i45; _p42 v43 d78; _f2 v52 d88 i35
+[wait-beat 96]
+_f1 v55 d117 i35
+[wait-beat 100]
+_p42 v64 d93; _p36 v69 d103; _f2 v50 d249 i35
+[wait-beat 188]
+_a4 v32 d78 i45; _f5 v36 d78 i45; _c5 v41 d78 i45; _p42 v44 d78; _f1 v53 d122 i35
+[wait-beat 96]
+_c5 v40 d54 i45; _f5 v36 d78 i45; _a4 v36 d98 i45
+[wait-beat 96]
+_p42 v75 d98; _p36 v69 d98; _f1 v52 d112 i35; _p38 v80 d137
+[wait-beat 96]
+_a4 v39 d78 i45; _c5 v44 d78 i45; _f5 v40 d78 i45
+[wait-beat 96]
+_c5 v44 d78 i45; _a4 v38 d78 i45; _p42 v38 d78; _f5 v39 d83 i45; _f1 v53 d117 i35
+[wait-beat 192]
+_f5 v36 d78 i45; _a4 v36 d78 i45; _c5 v38 d78 i45; _p42 v58 d98; _p36 v69 d98; _f1 v57 d107 i35
+[wait-beat 192]
+_f5 v41 d78 i45; _a4 v42 d78 i45; _c5 v47 d78 i45; _f1 v55 d98 i35; _p44 v60 d98
+[wait-beat 192]
+_p42 v54 d98; _p36 v69 d98; _f1 v57 d117 i35; _p38 v80 d117
+[wait-beat 192]
+_c5 v40 d78 i45; _f5 v39 d78 i45; _a4 v39 d78 i45; _p44 v68 d98; _f1 v64 d215 i35
+[wait-beat 192]
+_p42 v60 d78; _p36 v69 d107; _d2 v57 d137 i35; _a3 v42 d820 i60; _f4 v40 d820 i60; _a4 v42 d820 i48; _f5 v45 d825 i48; _d4 v45 d840 i60; _d5 v43 d859 i48
+[wait-beat 16]
+_f4 v62 d918 i24
+[wait-beat 176]
+_d5 v42 d49 i45; _f5 v37 d78 i45; _a4 v39 d78 i45; _p42 v55 d78; _d2 v49 d112 i35
+[wait-beat 96]
+_d5 v44 d78 i45; _f5 v41 d78 i45; _a4 v39 d78 i45
+[wait-beat 96]
+_p42 v75 d98; _p36 v69 d98; _d2 v54 d117 i35; _p38 v76 d117
+[wait-beat 192]
+_f5 v42 d78 i45; _d5 v46 d78 i45; _a4 v44 d78 i45; _p42 v42 d78; _d2 v49 d98 i35
+[wait-beat 176]
+_a4 v42 d781 i48; _e5 v36 d840 i48
+[wait-beat 16]
+_p42 v68 d88; _p36 v69 d98; _d2 v53 d146 i35; _a3 v40 d776 i60; _e4 v37 d781 i60; _c#4 v45 d820 i60
+[wait-beat 8]
+_c#5 v43 d791 i48
+[wait-beat 24]
+_e4 v64 d918 i24
+[wait-beat 160]
+_a4 v44 d78 i45; _e5 v41 d78 i45; _c#5 v47 d78 i45; _p42 v43 d78; _d2 v42 d98 i35
+[wait-beat 192]
+_p42 v71 d98; _p36 v69 d98; _d2 v57 d137 i35; _p38 v76 d137
+[wait-beat 192]
+_a4 v41 d78 i45; _e5 v41 d78 i45; _c#5 v47 d78 i45; _p42 v42 d78; _d2 v47 d93 i35
+[wait-beat 176]
+_f4 v44 d449 i48
+[wait-beat 16]
+_a4 v44 d352 i48; _d5 v48 d410 i48
+[wait-beat 4]
+_p42 v62 d73; _d2 v57 d112 i35; _p36 v69 d122; _f3 v48 d327 i60; _a3 v48 d366 i60; _d4 v43 d405 i60
+[wait-beat 8]
+_d4 v68 d454 i24
+[wait-beat 180]
+_f5 v42 d39 i45; _a4 v44 d78 i45; _d5 v44 d78 i45; _p42 v43 d98; _d2 v50 d107 i35
+[wait-beat 96]
+_d5 v46 d78 i45; _a4 v39 d83 i45; _f5 v41 d98 i45
+[wait-beat 92]
+_a4 v44 d376 i48; _c#5 v47 d396 i48; _e5 v41 d396 i48
+[wait-beat 4]
+_p42 v65 d88; _p36 v69 d88; _d2 v57 d137 i35; _p38 v84 d137; _a3 v43 d322 i60; _e4 v41 d347 i60; _c#4 v51 d347 i60; _e4 v68 d488 i24
+[wait-beat 192]
+_p42 v42 d59; _a4 v44 d78 i45; _e5 v44 d78 i45; _c#5 v50 d78 i45; _d2 v50 d112 i35
+[wait-beat 192]
+_p42 v68 d78; _p36 v69 d98; _d2 v59 d117 i35; _a3 v46 d322 i60; _d4 v46 d332 i60; _f4 v47 d332 i60; _a4 v44 d366 i48; _f5 v46 d366 i48; _d5 v42 d371 i48
+[wait-beat 12]
+_f4 v69 d459 i24
+[wait-beat 180]
+_a4 v46 d78 i45; _d5 v47 d78 i45; _p42 v44 d78; _d2 v52 d107 i35; _f5 v44 d107 i45
+[wait-beat 192]
+_d2 v57 d98 i35; _p42 v68 d98; _p36 v69 d98; _p38 v76 d137; _d4 v46 d332 i60; _a3 v42 d332 i60; _g5 v49 d352 i48; _a4 v46 d356 i48; _g4 v51 d371 i60; _d5 v46 d371 i48; _g4 v67 d464 i24
+[wait-beat 192]
+_d5 v44 d78 i45; _p42 v40 d78; _d2 v50 d98 i35; _g5 v44 d98 i45; _a4 v44 d98 i45
+[wait-beat 96]
+_c2 v52 d78 i35
+[wait-beat 96]
+_p42 v68 d93; _p36 v69 d98; _a#1 v66 d137 i35; _d4 v41 d1699 i60; _a#3 v43 d1738 i60; _f4 v34 d1738 i60; _f4 v63 d1875 i24
+[wait-beat 16]
+_d5 v24 d1797 i48
+[wait-beat 16]
+_a#4 v37 d1733 i48; _f5 v24 d1738 i48
+[wait-beat 160]
+_f5 v36 d78 i45; _d5 v39 d78 i45; _a#4 v41 d78 i45; _p42 v40 d78; _a#1 v56 d103 i35
+[wait-beat 96]
+_f5 v33 d78 i45; _a#4 v33 d78 i45; _d5 v38 d78 i45
+[wait-beat 96]
+_p42 v64 d78; _p36 v69 d98; _a#1 v58 d117 i35; _p38 v84 d137
+[wait-beat 192]
+_d5 v44 d78 i45; _f5 v39 d78 i45; _a#4 v41 d78 i45; _p42 v41 d78; _a#1 v49 d98 i35
+[wait-beat 192]
+_p42 v65 d88; _p36 v69 d88; _a#1 v69 d103 i35
+[wait-beat 192]
+_a#4 v39 d78 i45; _d5 v41 d78 i45; _f5 v39 d78 i45; _p42 v40 d78; _a#1 v55 d88 i35
+[wait-beat 192]
+_p42 v68 d78; _p36 v69 d98; _a#1 v63 d107 i35; _p38 v80 d176
+[wait-beat 192]
+_a#4 v44 d78 i45; _f5 v44 d78 i45; _d5 v47 d78 i45; _p42 v45 d98; _a#1 v69 d195 i35
+[wait-beat 176]
+_a4 v27 d1704 i48; _c#5 v28 d1797 i48; _e5 v27 d1812 i48
+[wait-beat 16]
+_p36 v69 d88; _p42 v62 d98; _a1 v55 d142 i35; _c#4 v36 d1719 i60; _a3 v32 d1738 i60; _e4 v63 d1738 i24; _e4 v22 d1777 i60
+[wait-beat 192]
+_c#5 v56 d39 i45; _e5 v37 d78 i45; _a4 v42 d78 i45; _p42 v44 d78; _a1 v57 d117 i35
+[wait-beat 96]
+_c#5 v43 d78 i45; _a4 v39 d78 i45; _e5 v34 d88 i45
+[wait-beat 96]
+_p36 v69 d93; _p42 v68 d98; _a1 v60 d107 i35; _p38 v76 d137
+[wait-beat 96]
+_c#5 v48 d54 i45; _a4 v44 d78 i45; _e5 v39 d78 i45
+[wait-beat 96]
+_e5 v37 d78 i45; _p42 v45 d78; _c#5 v45 d88 i45; _a4 v37 d88 i45; _a1 v55 d117 i35
+[wait-beat 196]
+_a4 v39 d73 i45; _e5 v38 d73 i45; _c#5 v44 d73 i45; _p42 v52 d73; _p36 v69 d93; _a1 v55 d132 i35
+[wait-beat 188]
+_a4 v44 d78 i45; _c#5 v48 d78 i45; _e5 v39 d78 i45; _a1 v57 d98 i35; _p44 v58 d98
+[wait-beat 192]
+_p42 v44 d59; _p36 v69 d88; _a1 v54 d117 i35; _p38 v84 d156
+[wait-beat 192]
+_a4 v40 d78 i45; _e5 v39 d78 i45; _c#5 v45 d78 i45; _p44 v64 d78; _a1 v63 d234 i35
+[wait-beat 172]
+_f5 v38 d942 i48; _d4 v48 d942 i48
+[wait-beat 20]
+_p42 v46 d98; _p36 v69 d98; _d2 v54 d117 i35; _a3 v40 d732 i60; _a4 v43 d742 i48; _d4 v46 d820 i60; _f4 v41 d859 i60; _f4 v74 d918 i24
+[wait-beat 192]
+_p42 v45 d59; _f5 v39 d78 i45; _a4 v41 d78 i45; _d5 v44 d78 i45; _d2 v57 d107 i35
+[wait-beat 96]
+_d5 v42 d78 i45; _f5 v44 d88 i45; _a4 v39 d88 i45
+[wait-beat 96]
+_p36 v69 d88; _p42 v68 d98; _d2 v57 d112 i35; _p38 v80 d137
+[wait-beat 192]
+_f5 v44 d78 i45; _a4 v47 d78 i45; _d5 v56 d78 i45; _p42 v42 d78; _d2 v57 d117 i35
+[wait-beat 192]
+_p42 v64 d78; _p36 v69 d107; _e2 v63 d273 i35; _c5 v46 d352 i48; _e4 v42 d371 i60; _c4 v43 d381 i60; _g4 v46 d391 i60; _g5 v40 d430 i48; _e4 v43 d430 i48; _g4 v69 d469 i24
+[wait-beat 192]
+_c5 v44 d78 i45; _e5 v49 d78 i45; _p42 v50 d78; _g5 v40 d88 i45; _e3 v53 d215 i35
+[wait-beat 176]
+_f4 v54 d469 i48
+[wait-beat 16]
+_p42 v65 d98; _p36 v69 d98; _p38 v80 d156; _f2 v57 d273 i35; _c5 v44 d288 i48; _c4 v42 d312 i60; _a4 v46 d332 i60; _f4 v48 d352 i60; _a5 v40 d391 i48; _a4 v63 d474 i24
+[wait-beat 192]
+_c5 v44 d78 i45; _a5 v40 d78 i45; _f5 v49 d78 i45; _p42 v46 d78; _f3 v57 d239 i35
+[wait-beat 176]
+_g4 v46 d1709 i48; _g5 v36 d1777 i48
+[wait-beat 16]
+_p42 v62 d78; _a#1 v72 d98 i35; _p36 v69 d98; _a#3 v44 d723 i60; _d4 v43 d762 i60; _g4 v71 d811 i24; _g4 v35 d1768 i60
+[wait-beat 4]
+_a#4 v48 d718 i48
+[wait-beat 188]
+_g5 v41 d78 i45; _a#4 v43 d78 i45; _d5 v46 d78 i45; _p42 v44 d78; _a#1 v61 d88 i35
+[wait-beat 96]
+_g5 v38 d78 i45; _d5 v42 d88 i45; _a#4 v39 d88 i45
+[wait-beat 96]
+_a#1 v63 d98 i35; _p42 v68 d98; _p36 v69 d98; _p38 v80 d156
+[wait-beat 96]
+_g5 v37 d39 i45; _a#4 v39 d78 i45; _d5 v46 d78 i45
+[wait-beat 96]
+_p42 v44 d78; _g5 v39 d98 i45; _d5 v44 d98 i45; _a#4 v41 d98 i45; _a#1 v66 d234 i35
+[wait-beat 176]
+_c5 v30 d781 i48; _e5 v30 d898 i48; _c4 v30 d942 i48
+[wait-beat 16]
+_p42 v65 d78; _p36 v69 d98; _c2 v64 d249 i35; _c4 v41 d801 i60; _e4 v41 d840 i60
+[wait-beat 16]
+_g4 v62 d918 i24
+[wait-beat 176]
+_g5 v41 d78 i45; _c5 v42 d78 i45; _e5 v51 d78 i45; _p42 v47 d78; _c3 v54 d98 i35
+[wait-beat 192]
+_p42 v68 d98; _p36 v69 d98; _c3 v54 d137 i35; _p38 v80 d137
+[wait-beat 192]
+_g5 v39 d78 i45; _c5 v44 d78 i45; _e5 v51 d78 i45; _p42 v47 d78; _c2 v72 d234 i35
+[wait-beat 176]
+_a4 v37 d3721 i48; _f5 v9 d3750 i48; _f4 v37 d3779 i48
+[wait-beat 16]
+_p42 v64 d78; _p36 v69 d98; _f1 v57 d117 i35; _f4 v64 d2871 i24; _a3 v37 d3555 i60; _f4 v34 d3726 i60; _c4 v36 d3730 i60
+[wait-beat 192]
+_f5 v40 d78 i45; _c5 v47 d78 i45; _a4 v42 d78 i45; _p42 v41 d78; _f1 v60 d176 i35
+[wait-beat 96]
+_c5 v44 d78 i45; _f5 v42 d78 i45; _a4 v38 d78 i45
+[wait-beat 96]
+_p42 v64 d59; _p36 v69 d88; _f2 v51 d137 i35; _p38 v80 d176
+[wait-beat 96]
+_f5 v39 d54 i45; _c5 v44 d54 i45; _a4 v40 d54 i45
+[wait-beat 96]
+_p42 v44 d78; _c5 v46 d88 i45; _a4 v39 d88 i45; _f5 v39 d93 i45; _f1 v52 d137 i35
+[wait-beat 192]
+_c5 v44 d78 i45; _a4 v40 d78 i45; _f5 v39 d78 i45; _p42 v64 d78; _p36 v69 d98; _f1 v54 d117 i35
+[wait-beat 192]
+_p42 v41 d59; _f5 v44 d78 i45; _c5 v49 d78 i45; _a4 v44 d78 i45; _f1 v53 d195 i35
+[wait-beat 192]
+_p42 v68 d88; _p36 v69 d98; _f2 v53 d112 i35; _p38 v76 d181
+[wait-beat 192]
+_f5 v41 d78 i45; _a4 v44 d78 i45; _c5 v46 d78 i45; _p42 v37 d78; _f2 v51 d98 i35
+[wait-beat 96]
+_f1 v54 d117 i35
+[wait-beat 96]
+_p42 v62 d78; _p36 v69 d88; _f2 v50 d254 i35
+[wait-beat 192]
+_f5 v35 d49 i45; _a4 v35 d49 i45; _c5 v42 d49 i45; _p42 v44 d78; _f1 v50 d117 i35
+[wait-beat 96]
+_c5 v41 d78 i45; _f5 v39 d78 i45; _a4 v37 d78 i45
+[wait-beat 96]
+_p42 v55 d83; _p36 v69 d107; _f1 v54 d117 i35; _p38 v76 d166
+[wait-beat 96]
+_c5 v40 d39 i45; _a4 v36 d49 i45; _f5 v36 d49 i45
+[wait-beat 96]
+_c5 v42 d78 i45; _p42 v51 d78; _f5 v39 d88 i45; _a4 v37 d88 i45; _f1 v54 d269 i35
+[wait-beat 192]
+_p42 v51 d59; _a4 v37 d78 i45; _c5 v39 d78 i45; _f5 v37 d88 i45; _p36 v69 d103; _f2 v52 d195 i35
+[wait-beat 192]
+_f5 v41 d78 i45; _a4 v40 d78 i45; _c5 v44 d78 i45; _p44 v64 d78; _f1 v55 d234 i35
+[wait-beat 192]
+_p42 v53 d59; _p36 v69 d117; _p38 v84 d166; _f2 v57 d215 i35
+[wait-beat 192]
+_f5 v39 d78 i45; _a4 v39 d78 i45; _c5 v41 d78 i45; _p44 v62 d78; _f1 v57 d234 i35
+[wait-beat 176]
+_d5 v32 d195 i48
+[wait-beat 16]
+_p42 v65 d73; _f5 v39 d78 i45; _d5 v41 d78 i45; _a4 v41 d78 i45; _p36 v69 d117; _d4 v29 d137 i48; _d2 v49 d1465 i35; _f3 v26 d1973 i60; _a3 v21 d1982 i60; _d4 v28 d2007 i60
+[end]

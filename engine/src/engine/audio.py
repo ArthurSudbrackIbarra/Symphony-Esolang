@@ -134,7 +134,7 @@ class Symphony_Audio:
                 # 2. Handle Melodic Tokens (Calculated Note & Dynamic Channel).
                 else:
                     inst_id = (
-                        token.instrument_id if token.instrument_id is not None else 0
+                        token.instrument_id if token.instrument_id is not None else 1
                     )
                     channel = self._assign_channel(inst_id)
 
@@ -159,14 +159,18 @@ class Symphony_Audio:
         # Wake up the scheduler thread to update its wait time.
         self._schedule_update.set()
 
+    def clear_channel_mappings(self):
+        """Clears all instrument to channel mappings."""
+        with self._lock:
+            self._instrument_to_channel.clear()
+            self._next_available_channel = 0
+
     def refresh_audio_player(self):
-        """Closes and re-opens the MIDI device, restoring instrument mappings."""
+        """Closes and re-opens the MIDI device, also clearing channel mappings."""
         with self._lock:
             self.player.close()
             self.player = self._create_audio_player()
-            # Restores melodic instruments to their assigned channels.
-            for inst_id, channel in self._instrument_to_channel.items():
-                self.player.set_instrument(inst_id, channel)
+            self.clear_channel_mappings()
 
     def close_audio_player(self):
         """Waits for all pending notes to finish, then shuts down the thread and device."""
