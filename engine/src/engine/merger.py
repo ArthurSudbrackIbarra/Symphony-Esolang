@@ -10,6 +10,8 @@ from engine.tokens import (
     Set_Default_Velocity_Token,
     Force_Duration_Token,
     Force_Velocity_Token,
+    A_Note_Token,
+    A_Sharp_Note_Token,
 )
 from engine.constants import SHARP_FALLBACK_MAP
 
@@ -163,10 +165,14 @@ class Symphony_Merger:
         assert isinstance(logic, (Base_Note_Token, Percussion_Token))
         assert isinstance(music, (Base_Note_Token, Percussion_Token))
 
-        # Apply logic properties.
+        # Apply logic note properties.
         music.velocity = logic.velocity
         music.duration_ms = logic.duration_ms
         music.ignore_instruction = False
+
+        # If logic note has a label, apply it.
+        if hasattr(logic, "target_label"):
+            music.target_label = logic.target_label  # type: ignore
 
     def _insert_token(self, matrix: List[List], token: Base_Token, row: int, col: int):
         """Safely inserts a token into the matrix."""

@@ -77,13 +77,7 @@ class Base_Note_Token(Base_Token):
         super().__init__(is_macro=False)
         self.pitch = pitch
         self.duration_ms = config.duration_ms
-
-        octave = config.octave
-        if octave is not None and (octave < 0 or octave > 8):
-            raise ValueError(
-                f"Invalid octave {octave} for pitch {pitch}. Must be between 0 and 8."
-            )
-        self.octave = octave
+        self.octave = config.octave
 
         velocity = config.velocity
         if velocity is not None and (velocity < 0 or velocity > 127):
@@ -203,6 +197,12 @@ class A_Note_Token(Base_Note_Token):
         super().__init__(Pitch.A, config)
         self.target_label = target_label
 
+    def to_symphony_syntax(self) -> str:
+        base_syntax = super().to_symphony_syntax()
+        if self.target_label is not None:
+            return f"{base_syntax} :{self.target_label}:"
+        return base_syntax
+
     def __repr__(self):
         return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, InstrumentID={self.instrument_id}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"
 
@@ -213,6 +213,12 @@ class A_Sharp_Note_Token(Base_Note_Token):
     def __init__(self, config: Base_Note_Token_Config, target_label: Union[str, None]):
         super().__init__(Pitch.AS, config)
         self.target_label = target_label
+
+    def to_symphony_syntax(self) -> str:
+        base_syntax = super().to_symphony_syntax()
+        if self.target_label is not None:
+            return f"{base_syntax} :{self.target_label}:"
+        return base_syntax
 
     def __repr__(self):
         return f"{self.__class__.__name__}(Pitch={self.pitch}, Octave={self.octave}, Duration={self.duration_ms}, Velocity={self.velocity}, InstrumentID={self.instrument_id}, Mute={self.mute}, Ignore={self.ignore_instruction}, Label={self.target_label})"

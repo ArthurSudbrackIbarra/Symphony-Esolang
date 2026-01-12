@@ -324,9 +324,10 @@ class Symphony_Stack:
             print(f"Processing Token: {token}")
 
         # 1. Handle Audio immediately (if it's a note).
-        if isinstance(token, (Base_Note_Token, Percussion_Token)) and not token.mute:
+        if isinstance(token, (Base_Note_Token, Percussion_Token)):
             self._apply_note_defaults(token)
-            self.audio_player.play([token])
+            if not token.mute:
+                self.audio_player.play([token])
 
         # 2. Execute logic.
         # We ignore the returned wait times in live mode (or you could time.sleep them).
@@ -414,14 +415,16 @@ class Symphony_Stack:
 
         # 1. Batch audio processing.
         if self.has_started:
-            notes_to_play = [
-                t
-                for t in row
-                if isinstance(t, (Base_Note_Token, Percussion_Token)) and not t.mute
+            notes = [
+                t for t in row if isinstance(t, (Base_Note_Token, Percussion_Token))
             ]
-            for note in notes_to_play:
+            notes_to_play = [n for n in notes if not n.mute]
+
+            # Apply defaults to all notes first.
+            for note in notes:
                 self._apply_note_defaults(note)
 
+            # Play all unmuted notes together.
             if notes_to_play:
                 self.audio_player.play(notes_to_play)
 
