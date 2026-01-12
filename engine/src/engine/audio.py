@@ -3,8 +3,8 @@ import time
 import heapq
 import pygame.midi
 from typing import List, Union, Tuple, Dict
-from engine.constants import PITCH_MAP, MIDI_DRUMS_CHANNEL
-from engine.tokens import Base_Note_Token, Drums_Note_Token
+from engine.constants import PITCH_MAP, MIDI_PERCUSSION_CHANNEL
+from engine.tokens import Base_Note_Token, Percussion_Token
 
 # ! Requires pygame.midi.init() to be called beforehand.
 
@@ -61,7 +61,7 @@ class Symphony_Audio:
         """
         if instrument_id not in self._instrument_to_channel:
             # If the current pointer is at the drum channel, skip it.
-            if self._next_available_channel == MIDI_DRUMS_CHANNEL:
+            if self._next_available_channel == MIDI_PERCUSSION_CHANNEL:
                 self._next_available_channel = (self._next_available_channel + 1) % 16
 
             channel = self._next_available_channel
@@ -70,7 +70,7 @@ class Symphony_Audio:
 
             # Prepare next channel pointer and skip 9 again if needed.
             self._next_available_channel = (self._next_available_channel + 1) % 16
-            if self._next_available_channel == MIDI_DRUMS_CHANNEL:
+            if self._next_available_channel == MIDI_PERCUSSION_CHANNEL:
                 self._next_available_channel = (self._next_available_channel + 1) % 16
 
         return self._instrument_to_channel[instrument_id]
@@ -110,7 +110,14 @@ class Symphony_Audio:
 
             self._schedule_update.clear()
 
-    def play(self, input_data: Union[Base_Note_Token, List[Base_Note_Token]]):
+    def play(
+        self,
+        input_data: Union[
+            Base_Note_Token,
+            Percussion_Token,
+            List[Union[Base_Note_Token, Percussion_Token]],
+        ],
+    ):
         """
         Determines note properties based on token type and triggers MIDI output.
         """
@@ -120,8 +127,8 @@ class Symphony_Audio:
         with self._lock:
             for token in tokens:
                 # 1. Handle Drum Tokens (Direct Note Access & Channel 9).
-                if isinstance(token, Drums_Note_Token):
-                    channel = MIDI_DRUMS_CHANNEL
+                if isinstance(token, Percussion_Token):
+                    channel = MIDI_PERCUSSION_CHANNEL
 
                     # Use direct MIDI note number.
                     note_num = token.note_number

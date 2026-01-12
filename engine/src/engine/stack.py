@@ -1,7 +1,7 @@
 import time
 import math
 import sys
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Union
 from engine.tokens import (
     Base_Token,
     Start_Token,
@@ -20,7 +20,7 @@ from engine.tokens import (
     A_Note_Token,
     A_Sharp_Note_Token,
     B_Note_Token,
-    Drums_Note_Token,
+    Percussion_Token,
     Force_Duration_Token,
     Force_Octave_Token,
     Force_Velocity_Token,
@@ -56,6 +56,7 @@ class Symphony_Stack_Print_Config:
         self.stack = stack
 
 
+# Default configuration constants.
 DEFAULT_PRINT_CONFIG = Symphony_Stack_Print_Config()
 DEFAULT_BPM = 120
 DEFAULT_NOTE_OCTAVE = 3
@@ -158,16 +159,27 @@ class Symphony_Stack:
         """Updates the print configuration."""
         self.print_config = config
 
-    def _apply_note_defaults(self, note: Base_Note_Token):
-        """Helper to apply forced or default values to a note token."""
-        # Octave.
-        if self.forced_octave is not None:
-            note.octave = self.forced_octave
-        else:
-            base_octave = (
-                note.octave if note.octave is not None else self.default_octave
-            )
-            note.octave = max(0, min(8, base_octave + self.octave_offset))
+    def _apply_note_defaults(self, note: Union[Base_Note_Token, Percussion_Token]):
+        """Helper to apply forced or default values to a note/percussion token."""
+        if isinstance(note, Base_Note_Token):
+            # Octave.
+            if self.forced_octave is not None:
+                note.octave = self.forced_octave
+            else:
+                base_octave = (
+                    note.octave if note.octave is not None else self.default_octave
+                )
+                note.octave = max(0, min(8, base_octave + self.octave_offset))
+
+            # Instrument.
+            if self.forced_instrument is not None:
+                note.instrument_id = self.forced_instrument
+            else:
+                note.instrument_id = (
+                    note.instrument_id
+                    if note.instrument_id is not None
+                    else self.default_instrument
+                )
 
         # Duration.
         if self.forced_duration is not None:
@@ -188,16 +200,6 @@ class Symphony_Stack:
                 note.velocity if note.velocity is not None else self.default_velocity
             )
             note.velocity = max(0, min(127, base_velocity + self.velocity_offset))
-
-        # Instrument.
-        if self.forced_instrument is not None:
-            note.instrument_id = self.forced_instrument
-        else:
-            note.instrument_id = (
-                note.instrument_id
-                if note.instrument_id is not None
-                else self.default_instrument
-            )
 
     def _dispatch_instruction(self, token: Base_Token) -> Tuple[float, float]:
         """
@@ -322,7 +324,7 @@ class Symphony_Stack:
             print(f"Processing Token: {token}")
 
         # 1. Handle Audio immediately (if it's a note).
-        if isinstance(token, Base_Note_Token) and not token.mute:
+        if isinstance(token, (Base_Note_Token, Percussion_Token)) and not token.mute:
             self._apply_note_defaults(token)
             self.audio_player.play([token])
 
@@ -336,7 +338,7 @@ class Symphony_Stack:
         # 3. Print stack state.
         if self.print_config.stack:
             print(f"Stack: {self._data_stack} | IP: {self.instruction_pointer}")
-            
+
         # 4. Clear instrument-channel mappings after instruction.
         self.audio_player.clear_channel_mappings()
 
@@ -413,7 +415,9 @@ class Symphony_Stack:
         # 1. Batch audio processing.
         if self.has_started:
             notes_to_play = [
-                t for t in row if isinstance(t, Base_Note_Token) and not t.mute
+                t
+                for t in row
+                if isinstance(t, (Base_Note_Token, Percussion_Token)) and not t.mute
             ]
             for note in notes_to_play:
                 self._apply_note_defaults(note)
@@ -992,7 +996,7 @@ class Symphony_Stack:
                 )
 
         # --- DRUMS: PERCUSSION (No Logic Yet) ---
-        elif isinstance(token, Drums_Note_Token):
+        elif isinstance(token, Percussion_Token):
             if p:
                 print(
                     f"{note_prefix} (Drum Hit: {token.note_number}, {display_v}, {display_d}): no instruction effect"

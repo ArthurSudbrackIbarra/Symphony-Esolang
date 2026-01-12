@@ -1,6 +1,6 @@
 import re
 from typing import List, Union
-from engine.constants import NOTE_CLASSES
+from engine.constants import NOTE_CLASSES_BY_PITCH
 from engine.tokens import (
     Start_Token,
     End_Token,
@@ -25,7 +25,8 @@ from engine.tokens import (
     Add_Duration_Token,
     A_Note_Token,
     A_Sharp_Note_Token,
-    Drums_Note_Token,
+    Percussion_Token_Config,
+    Percussion_Token,
     Force_Octave_Token,
 )
 
@@ -163,22 +164,26 @@ class Symphony_Parser:
             elif p_lower.startswith(":") and p_lower.endswith(":"):
                 target_label = p.strip(":")
 
-        # --- Handle Drum Notes ---
+        # --- Handle Percussion Notes ---
+        
         if note_core.startswith("p"):
             # Extract number from "p36".
-            drum_num_str = note_core.replace("p", "")
-            if not drum_num_str.isdigit():
-                raise ValueError(f"Invalid drum note number: '{note_core}'")
+            note_num_str = note_core.replace("p", "")
+            if not note_num_str.isdigit():
+                raise ValueError(f"Invalid percussion note number: '{note_core}'")
 
-            note_number = int(drum_num_str)
-
-            # Octave and instrument_id are None for drums (irrelevant).
-            config = Base_Note_Token_Config(
-                None, duration, velocity, None, ignore, mute
+            note_number = int(note_num_str)
+            config = Percussion_Token_Config(
+                note_number=note_number,
+                velocity=velocity,
+                duration_ms=duration,
+                ignore_instruction=ignore,
+                mute=mute,
             )
-            return Drums_Note_Token(note_number, config)
+            return Percussion_Token(config)
 
         # --- Handle Melodic Notes ---
+        
         note_match = re.match(r"([a-g])([#b])?(\d)?", note_core)
 
         if not note_match:
@@ -197,7 +202,12 @@ class Symphony_Parser:
 
         pitch = Pitch[pitch_str]
         config = Base_Note_Token_Config(
-            octave, duration, velocity, instrument_id, ignore, mute
+            octave=octave,
+            velocity=velocity,
+            duration_ms=duration,
+            instrument_id=instrument_id,
+            ignore_instruction=ignore,
+            mute=mute,
         )
 
         if pitch == Pitch.A:
@@ -205,4 +215,4 @@ class Symphony_Parser:
         if pitch == Pitch.AS:
             return A_Sharp_Note_Token(config, target_label)
 
-        return NOTE_CLASSES[pitch](config)
+        return NOTE_CLASSES_BY_PITCH[pitch](config)

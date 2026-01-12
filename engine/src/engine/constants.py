@@ -1,3 +1,4 @@
+
 from engine.tokens import (
     Pitch,
     C_Note_Token,
@@ -39,11 +40,11 @@ PITCH_MAP = {
     Pitch.BS: 0,
 }
 
-# List of pitch names for reference.
-PITCH_NAMES = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
+# List of note names for reference.
+NOTE_NAMES = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
 
 # Maps pitch enums to their corresponding Note Token classes.
-NOTE_CLASSES = {
+NOTE_CLASSES_BY_PITCH = {
     # Flats.
     Pitch.CF: B_Note_Token,
     Pitch.DF: C_Sharp_Note_Token,
@@ -72,5 +73,30 @@ NOTE_CLASSES = {
     Pitch.BS: C_Note_Token,
 }
 
+# Maps pitch enums to their string representations.
+NOTE_NAMES_BY_PITCH = {
+    Pitch.CF: "cb",
+    Pitch.C: "c",
+    Pitch.CS: "c#",
+    Pitch.DF: "db",
+    Pitch.D: "d",
+    Pitch.DS: "d#",
+    Pitch.EF: "eb",
+    Pitch.E: "e",
+    Pitch.ES: "e#",
+    Pitch.FF: "fb",
+    Pitch.F: "f",
+    Pitch.FS: "f#",
+    Pitch.GF: "gb",
+    Pitch.G: "g",
+    Pitch.GS: "g#",
+    Pitch.AF: "ab",
+    Pitch.A: "a",
+    Pitch.AS: "a#",
+    Pitch.BF: "bb",
+    Pitch.B: "b",
+    Pitch.BS: "b#",
+}
+
 # Standard General MIDI percussion channel.
-MIDI_DRUMS_CHANNEL = 9
+MIDI_PERCUSSION_CHANNEL = 9

@@ -5,7 +5,7 @@ import math
 import functools
 import pygame.midi
 from typing import Union, Callable, List, Tuple
-from engine.constants import PITCH_NAMES, MIDI_DRUMS_CHANNEL
+from engine.constants import NOTE_NAMES, MIDI_PERCUSSION_CHANNEL
 
 # ! Requires pygame.midi.init() to be called beforehand.
 
@@ -28,7 +28,7 @@ class Symphony_Midi_Manager:
         instrument_id: int,
         ignore_instructions: bool,
         mute: bool,
-        is_drums: bool,
+        is_percussion: bool,
     ) -> str:
         """Formats a note into Symphony text format."""
 
@@ -41,20 +41,22 @@ class Symphony_Midi_Manager:
         # Ensure minimum duration of 1ms to avoid 0.
         safe_duration = max(round(duration_ms), 1)
 
-        # --- DRUMS SYNTAX HANDLER ---
-        if is_drums:
+        # --- PERCUSSION SYNTAX HANDLER ---
+
+        if is_percussion:
             # We use the raw MIDI note number (e.g., 36 for Kick).
             # Syntax: p{note} v{vel} d{dur}.
-            # Duration is often less relevant for drums, but we include it.
+            # Duration is often less relevant for percussion, but we include it.
             return f"{prefix}p{note_num} v{velocity} d{safe_duration}"
 
         # --- STANDARD INSTRUMENT SYNTAX ---
+
         # Safety check for pitch names.
         pitch_idx = note_num % 12
-        if pitch_idx >= len(PITCH_NAMES):
+        if pitch_idx >= len(NOTE_NAMES):
             return ""
 
-        pitch = PITCH_NAMES[pitch_idx]
+        pitch = NOTE_NAMES[pitch_idx]
         octave = (note_num // 12) - 1
 
         # Syntax: {pitch}{octave} v{vel} d{dur} i{id}.
@@ -192,10 +194,10 @@ class Symphony_Midi_Manager:
                 current_tempo = msg.tempo
 
             elif msg.type == "note_on" and msg.velocity > 0:
-                # Store the instrument ID (or mark as drums context).
+                # Store the instrument ID.
                 inst_id = channel_instruments[msg.channel]
 
-                # We store the channel so we can check if it's a drums later.
+                # We store the channel so we can check if it's percussion later.
                 active_starts[(msg.note, msg.channel)] = (
                     abs_ticks,
                     msg.velocity,
@@ -313,11 +315,11 @@ class Symphony_Midi_Manager:
             elif event["type"] == "note":
                 n = event["data"]
 
-                # Check if this is the drums channel.
-                is_drums = n["channel"] == MIDI_DRUMS_CHANNEL
+                # Check if this is the percussion channel.
+                is_percussion = n["channel"] == MIDI_PERCUSSION_CHANNEL
 
                 note_str = self._format_note_string(
-                    n["note"], n["vel"], n["dur"], n["inst"], True, False, is_drums
+                    n["note"], n["vel"], n["dur"], n["inst"], True, False, is_percussion
                 )
 
                 line_buffer.append(note_str)
@@ -406,8 +408,8 @@ class Symphony_Midi_Manager:
                                 start_time, on_velocity = self.active_notes.pop(note)
                                 duration_ms = timestamp - start_time
 
-                                # Check if this is a drums note.
-                                is_drums = channel == MIDI_DRUMS_CHANNEL
+                                # Check if this is a percussion note.
+                                is_percussion = channel == MIDI_PERCUSSION_CHANNEL
 
                                 instruction = self._format_note_string(
                                     note,
@@ -416,7 +418,7 @@ class Symphony_Midi_Manager:
                                     0,
                                     False,
                                     True,
-                                    is_drums,
+                                    is_percussion,
                                 )
                                 on_instruction(instruction)
                                 track.append(
