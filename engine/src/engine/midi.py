@@ -2,21 +2,16 @@ import os
 import tempfile
 import mido
 import math
+import functools
 import pygame.midi
 from typing import Union, Callable, List, Tuple
-from engine.constants import PITCH_NAMES
+from engine.constants import PITCH_NAMES, MIDI_DRUMS_CHANNEL
 
 # ! Requires pygame.midi.init() to be called beforehand.
 
 
 class Symphony_Midi_Manager:
-    # Standard General MIDI uses Channel 10 (Index 9) for percussion.
-    GM_DRUMS_CHANNEL = 9
-
     def __init__(self):
-        # 24 is a standard high-res PPQ (Pulse Per Quarter note) for text conversion.
-        # It allows for triplets (24/3=8) and 16th notes (24/4=6) perfectly.
-        self.resolution = 24
         self.bpm = 120
 
         # Live listener state.
@@ -65,6 +60,48 @@ class Symphony_Midi_Manager:
         # Syntax: {pitch}{octave} v{vel} d{dur} i{id}.
         return f"{prefix}{pitch}{octave} v{velocity} d{safe_duration} i{instrument_id}"
 
+    def _calculate_smart_resolution(self, mid: mido.MidiFile) -> int:
+        """
+        Scans the MIDI file to find the optimal resolution (PPQ) that preserves
+        all note timings without rounding errors.
+        """
+        # 1. Gather all time deltas (gaps between events).
+        all_deltas = set()
+
+        # We must look at tracks individually because mido.merge_tracks converts.
+        # delta-time to absolute-time, which hides the small gaps we need to measure.
+        for track in mid.tracks:
+            for msg in track:
+                if msg.time > 0:
+                    all_deltas.add(msg.time)
+
+        if not all_deltas:
+            # No gaps found, default to standard resolution.
+            # 24 is a standard high-res PPQ (Pulse Per Quarter note) for text conversion.
+            # It allows for triplets (24/3=8) and 16th notes (24/4=6) perfectly.
+            return 24
+
+        # 2. Find the Greatest Common Divisor (GCD) of all gaps.
+        # This tells us the size of the "smallest building block" of time in the song.
+        # e.g., if gaps are 60, 120, and 240, the GCD is 60.
+        gcd_delta = functools.reduce(math.gcd, all_deltas)
+
+        # 3. Calculate Resolution
+        # If the file is 480 ticks per beat, and our smallest block is 60 ticks:
+        # We need 480 / 60 = 8 lines per beat to represent it perfectly.
+        # If the smallest block is 1 tick (unquantized human playing), we use full resolution.
+
+        smart_res = int(mid.ticks_per_beat / gcd_delta)
+
+        # 4. Sanity Check / Clamping
+        MAX_RES = 960
+        if smart_res > MAX_RES:
+            print(f"[Info] Smart resolution {smart_res} capped to {MAX_RES}.")
+            return MAX_RES
+
+        print(f"[Info] Smart resolution calculated: {smart_res} (based on MIDI grid)")
+        return smart_res
+
     # --- Method 1: Improved MIDI File Conversion ---
 
     def convert_file(self, midi_path: str, output_path: str):
@@ -86,6 +123,9 @@ class Symphony_Midi_Manager:
 
         active_starts = {}
         abs_ticks = 0
+
+        # Calculate optimal resolution for this file.
+        file_resolution = self._calculate_smart_resolution(mid)
 
         # Default MIDI tempo (120bpm).
         current_tempo = 500000
@@ -222,7 +262,7 @@ class Symphony_Midi_Manager:
         symphony_lines = [
             "// Auto-generated Symphony file.",
             f"[start]",
-            f"[set-resolution {self.resolution}]",
+            f"[set-resolution {file_resolution}]",
         ]
 
         all_events = []
@@ -240,7 +280,7 @@ class Symphony_Midi_Manager:
         line_buffer = []
 
         # Initialize default tempo.
-        symphony_lines.append(f"[set-bpm {120 * self.resolution}]")
+        symphony_lines.append(f"[set-bpm {120 * file_resolution}]")
 
         for event in all_events:
             event_tick = event["tick"]
@@ -252,7 +292,9 @@ class Symphony_Midi_Manager:
                     symphony_lines.append("; ".join(line_buffer))
                     line_buffer = []
 
-                wait_lines = round((diff / ticks_per_beat) * self.resolution)
+                # Because we calculated resolution based on the GCD,
+                # this division is now mathematically guaranteed to be an integer (or very close).
+                wait_lines = round((diff / ticks_per_beat) * file_resolution)
                 if wait_lines > 0:
                     symphony_lines.append(f"[wait-beat {wait_lines}]")
 
@@ -265,14 +307,14 @@ class Symphony_Midi_Manager:
                     line_buffer = []
 
                 new_bpm = mido.tempo2bpm(event["val"])
-                sy_bpm = math.floor(new_bpm * self.resolution)
+                sy_bpm = math.floor(new_bpm * file_resolution)
                 symphony_lines.append(f"[set-bpm {sy_bpm}]")
 
             elif event["type"] == "note":
                 n = event["data"]
 
                 # Check if this is the drums channel.
-                is_drums = n["channel"] == self.GM_DRUMS_CHANNEL
+                is_drums = n["channel"] == MIDI_DRUMS_CHANNEL
 
                 note_str = self._format_note_string(
                     n["note"], n["vel"], n["dur"], n["inst"], True, False, is_drums
@@ -365,7 +407,7 @@ class Symphony_Midi_Manager:
                                 duration_ms = timestamp - start_time
 
                                 # Check if this is a drums note.
-                                is_drums = channel == self.GM_DRUMS_CHANNEL
+                                is_drums = channel == MIDI_DRUMS_CHANNEL
 
                                 instruction = self._format_note_string(
                                     note,
