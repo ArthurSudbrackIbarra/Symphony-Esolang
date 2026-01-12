@@ -78,8 +78,11 @@ class Symphony_Midi_Manager:
         # 1. Merge all tracks into one sorted stream of messages.
         merged_events = mido.merge_tracks(mid.tracks)
 
-        final_note_events = []  # list of {start_tick, note, vel, duration_ms}
-        tempo_changes = []  # (tick, tempo)
+        # List of {tick, note, vel, dur, inst, channel}.
+        final_note_events = []
+
+        # List of (tick, tempo).
+        tempo_changes = []
 
         active_starts = {}
         abs_ticks = 0
@@ -90,8 +93,55 @@ class Symphony_Midi_Manager:
         # Dictionary to track the instrument for each channel (0-15).
         channel_instruments = {i: 0 for i in range(16)}
 
+        # Track volume per channel (Default to max standard 100 or 127).
+        channel_volume = {i: 127 for i in range(16)}
+
+        # Track sustain pedal state per channel (False = Up, True = Down).
+        sustain_active = {i: False for i in range(16)}
+
+        # We need to buffer "stopped" notes that are being held by the pedal.
+        # format: { channel: [ {note_data...}, ... ] }.
+        sustained_notes_buffer = {i: [] for i in range(16)}
+
         for msg in merged_events:
             abs_ticks += msg.time
+
+            # Handle control changes messages.
+            if msg.type == "control_change":
+
+                # CC 7: Volume.
+                if msg.control == 7:
+                    channel_volume[msg.channel] = msg.value
+
+                # CC 64: Sustain Pedal.
+                elif msg.control == 64:
+                    is_pedal_down = msg.value >= 64
+
+                    # State Change: Pedal Released (Down -> Up).
+                    if sustain_active[msg.channel] and not is_pedal_down:
+                        # Finish all notes that were waiting for pedal release.
+                        for buffered_note in sustained_notes_buffer[msg.channel]:
+                            # Calculate duration from Start -> NOW (Pedal Release)
+                            # We might want to cap this so 30-second pedals don't break logic.
+                            final_dur = mido.tick2second(
+                                abs_ticks - buffered_note["tick"],
+                                ticks_per_beat,
+                                buffered_note["tempo"],
+                            )
+                            final_note_events.append(
+                                {
+                                    **buffered_note,
+                                    "dur": final_dur * 1000,
+                                    # Apply Volume Scaling here or during note_on?
+                                    # Better to apply volume scaling at the note start time,
+                                    # but usually volume doesn't change drastically mid-note for piano.
+                                }
+                            )
+
+                        # Clear buffer.
+                        sustained_notes_buffer[msg.channel] = []
+
+                    sustain_active[msg.channel] = is_pedal_down
 
             # Capture program changes (instrument updates).
             if msg.type == "program_change":
@@ -120,21 +170,49 @@ class Symphony_Midi_Manager:
                 if key in active_starts:
                     s_tick, vel, s_tempo, inst_id = active_starts.pop(key)
 
-                    # Simple duration calc (using start tempo).
-                    dur_sec = mido.tick2second(
-                        abs_ticks - s_tick, ticks_per_beat, s_tempo
-                    )
+                    # Scale the note velocity by the channel volume.
+                    vol_factor = channel_volume[msg.channel] / 127.0
+                    scaled_velocity = int(vel * vol_factor)
 
-                    final_note_events.append(
-                        {
-                            "tick": s_tick,
-                            "note": msg.note,
-                            "vel": vel,
-                            "dur": dur_sec * 1000,
-                            "inst": inst_id,
-                            "channel": msg.channel,
-                        }
-                    )
+                    # Sustain pedal logic.
+                    if sustain_active[msg.channel]:
+                        # Don't finish the note yet! Save it for when pedal lifts.
+                        sustained_notes_buffer[msg.channel].append(
+                            {
+                                "tick": s_tick,
+                                "note": msg.note,
+                                "vel": scaled_velocity,
+                                "tempo": s_tempo,
+                                "inst": inst_id,
+                                "channel": msg.channel,
+                            }
+                        )
+                    else:
+                        # Normal behavior (Pedal is up).
+                        dur_sec = mido.tick2second(
+                            abs_ticks - s_tick, ticks_per_beat, s_tempo
+                        )
+                        final_note_events.append(
+                            {
+                                "tick": s_tick,
+                                "note": msg.note,
+                                "vel": scaled_velocity,
+                                "dur": dur_sec * 1000,
+                                "inst": inst_id,
+                                "channel": msg.channel,
+                            }
+                        )
+
+        # Flush any notes still held by the pedal at the very end of the song.
+        for channel in range(16):
+            for buffered_note in sustained_notes_buffer[channel]:
+                # Calculate duration until the very end of the file.
+                final_dur = mido.tick2second(
+                    abs_ticks - buffered_note["tick"],
+                    ticks_per_beat,
+                    buffered_note["tempo"],
+                )
+                final_note_events.append({**buffered_note, "dur": final_dur * 1000})
 
         # Sort notes by start tick.
         final_note_events.sort(key=lambda x: x["tick"])
@@ -180,7 +258,7 @@ class Symphony_Midi_Manager:
 
                 current_tick = event_tick
 
-            # Process Event
+            # Process Event.
             if event["type"] == "tempo":
                 if line_buffer:
                     symphony_lines.append("; ".join(line_buffer))
