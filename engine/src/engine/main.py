@@ -12,6 +12,8 @@ from engine.tokens import C_Note_Token
 from engine.parser import Symphony_Parser
 from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
 from engine.midi import Symphony_Midi_Manager
+from engine.writer import Symphony_Writer
+from engine.merger import Symphony_Merger
 
 # --- Path constants ---
 # Get the directory of this python file to anchor our relative paths.
@@ -140,6 +142,67 @@ def execute_symphony_file(
         print(f"Error during execution: {e}")
 
 
+def merge_workflow(
+    parser: Symphony_Parser, merger: Symphony_Merger, writer: Symphony_Writer
+):
+    """Handles the UI flow for merging two files."""
+    clear_screen()
+    print("MERGE LOGIC INTO MUSIC\n")
+    print(
+        "This tool takes a musical score and embeds instructions from a logical score.\n"
+    )
+
+    # 1. Select Music File.
+    input("Press enter to browse for the MUSICAL file (the base track)...")
+    music_path = list_files(
+        USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
+    )
+    if not music_path:
+        return
+
+    # 2. Select Logic File.
+    clear_screen()
+    print(f"🎻 Musical File: {os.path.basename(music_path)}\n")
+    input("Press enter to browse for the LOGICAL file (the code)...")
+    logic_path = list_files(
+        USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
+    )
+    if not logic_path:
+        return
+
+    # 3. Output Filename.
+    clear_screen()
+    print(f"🎻 Musical File: {os.path.basename(music_path)}")
+    print(f"📜 Logical File: {os.path.basename(logic_path)}\n")
+
+    output_name = input(
+        "Enter a name for the new merged file: "
+    ).strip()
+    if not output_name:
+        output_name = "merged_output"
+    if not output_name.endswith(".symphony"):
+        output_name += ".symphony"
+
+    output_path = os.path.join(USER_SYMPHONY_DIR, output_name)
+
+    # 4. Perform Merge.
+    try:
+        print("\nParsing files...")
+        music_matrix = parser.parse_file(music_path)
+        logic_matrix = parser.parse_file(logic_path)
+
+        print("Merging logic...")
+        result_matrix = merger.merge(music_matrix, logic_matrix)
+
+        print("Writing output...")
+        writer.write_file(result_matrix, output_path)
+
+        input("\nMerge complete! Press enter to return to menu...")
+    except Exception as e:
+        print(f"\n[!] Merge Failed: {e}")
+        input("Press enter to return...")
+
+
 def main():
     # --- Initialization ---
     ensure_pygame_midi_initialized()
@@ -148,7 +211,6 @@ def main():
     stack_config = user_config.get("stack_printing", {})
 
     parser = Symphony_Parser()
-
     stack = Symphony_Stack(
         Symphony_Stack_Print_Config(
             tokens=stack_config.get("tokens", False),
@@ -156,8 +218,9 @@ def main():
             stack=stack_config.get("stack", False),
         )
     )
-
     midi_manager = Symphony_Midi_Manager()
+    writer = Symphony_Writer()
+    merger = Symphony_Merger()
 
     try:
         while True:
@@ -169,7 +232,8 @@ def main():
             print("3. Run a recording")
             print("4. Convert MIDI to Symphony")
             print("5. Real-time MIDI input (live performance)")
-            print("6. Configure stack printing")
+            print("6. Merge logic into music")
+            print("7. Configure stack printing")
             print("0. Exit")
 
             choice = input("\nSelect an option: ").strip()
@@ -346,7 +410,12 @@ def main():
                     pygame.midi.init()
                     stack.refresh_audio_player()
 
+            # --- OPTION 6: MERGE LOGIC ---
             elif choice == "6":
+                merge_workflow(parser, merger, writer)
+
+            # --- OPTION 7: STACK PRINTING CONFIG ---
+            elif choice == "7":
                 user_config = load_user_config()
                 cfg = user_config.setdefault(
                     "stack_printing",
@@ -394,11 +463,6 @@ def main():
                             stack=cfg["stack"],
                         )
                     )
-
-            # --- Exit ---
-            elif choice == "0":
-                print("\nExiting Symphony. Goodbye!")
-                break
 
             else:
                 print("Invalid option. Please try again.")

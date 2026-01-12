@@ -98,10 +98,8 @@ class Symphony_Midi_Manager:
         # 4. Sanity Check / Clamping
         MAX_RES = 960
         if smart_res > MAX_RES:
-            print(f"[Info] Smart resolution {smart_res} capped to {MAX_RES}.")
             return MAX_RES
 
-        print(f"[Info] Smart resolution calculated: {smart_res} (based on MIDI grid)")
         return smart_res
 
     # --- Method 1: Improved MIDI File Conversion ---

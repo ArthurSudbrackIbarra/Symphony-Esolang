@@ -10,7 +10,6 @@ class Symphony_Writer:
 
         # Add header.
         lines.append("// Auto-generated Symphony file.")
-        lines.append("")
 
         for row in matrix:
             line_parts = []

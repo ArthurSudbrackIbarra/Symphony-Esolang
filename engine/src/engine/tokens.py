@@ -115,6 +115,8 @@ class Base_Note_Token(Base_Token):
         parts.append(head)
 
         # Optional parameters.
+        if self.octave is not None:
+            parts[0] += str(self.octave)
         if self.velocity is not None:
             parts.append(f"v{self.velocity}")
         if self.duration_ms is not None:
@@ -316,7 +318,9 @@ class Label_Token(Base_Token):
 def macro_to_symphony_syntax(macro_name, *args) -> str:
     """Helper function to convert macro tokens to Symphony syntax."""
     args_str = " ".join(str(arg) for arg in args)
-    return f"[{macro_name} {args_str}]".strip()
+    if args_str:
+        return f"[{macro_name} {args_str}]"
+    return f"[{macro_name}]"
 
 
 class Start_Token(Base_Token):

@@ -98,5 +98,15 @@ NOTE_NAMES_BY_PITCH = {
     Pitch.BS: "b#",
 }
 
+# Mapping of natural pitches to their sharp counterparts for fallback matching.
+# Used in the merger when a natural note in logic needs to match a sharp note in music.
+SHARP_FALLBACK_MAP = {
+    Pitch.C: Pitch.CS,
+    Pitch.D: Pitch.DS,
+    Pitch.F: Pitch.FS,
+    Pitch.G: Pitch.GS,
+    Pitch.A: Pitch.AS,
+}
+
 # Standard General MIDI percussion channel.
 MIDI_PERCUSSION_CHANNEL = 9
