@@ -1,0 +1,18 @@
+// === Percussion Instruments ===
+
+// Percussion instruments are defined using the 'p' note followed by a number.
+// Each number corresponds to a specific percussion sound, based on the General MIDI standard.
+// Currently, percussion notes do not include instruction logic (maybe in future versions?).
+
+[start]
+[set-bpm 180]
+
+p36             // Bass Drum.
+p36             // Bass Drum.
+p38             // Snare Drum.
+p36             // Bass Drum.
+p36             // Bass Drum.
+p36             // Bass Drum.
+p38             // Snare Drum.
+p42             // Closed Hi-Hat.
+p36; p38; p49   // Bass Drum + Snare Drum + Crash Cymbal played together.

@@ -1,0 +1,13 @@
+[start]
+
+// === Chords ===
+
+_c; _e;  _g                 // C Major chord: Play notes C, E, and G simultaneously.
+
+_c; _d#; _g                 // C Minor chord: Play notes C, D#, and G simultaneously.
+
+// === Melody + Accompaniment ===
+
+_e5
+_f5
+_g5;     _c; _e; _g         // Play E in the 5th octave while playing a C Major chord.

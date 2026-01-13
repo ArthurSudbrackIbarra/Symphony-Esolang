@@ -1,0 +1,28 @@
+// This file demonstrates how to use macros in Symphony to control global settings.
+
+// === Set Global Defaults ===
+
+[start]
+[set-bpm 260]               // Set the tempo to 260 beats per minute.
+[set-default-instrument 24] // Set the default instrument to Nylon Guitar (Instrument 24).
+[set-default-octave 4]      // Set the default octave to 4.
+[set-default-velocity 90]   // Set the default velocity to 90.
+
+_c; _e; _g                  // Play a C Major chord with the default settings (Guitar, Octave 4, Velocity 90).
+
+// === Force Velocity (Dynamics) ===
+
+[force-velocity on 127]     // Force all notes to play at Fortissimo (Velocity 127), overriding individual settings.
+_c; _e; _g                  // Play a loud C Major chord.
+
+// === Force Octave (Pitch Shift) ===
+
+[force-octave on 2]         // Force all notes to play in Octave 2 (Bass range), overriding individual settings.
+_c; _e; _g                  // Play a C Major chord in the bass range.
+
+// === Turn Off Forces ===
+
+[force-velocity off]        // Disable the forced velocity setting.
+[force-octave off]          // Disable the forced octave setting.
+
+[end]                       // The ending macro: execution stops here.

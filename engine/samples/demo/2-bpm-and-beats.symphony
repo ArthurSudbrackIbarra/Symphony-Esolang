@@ -1,0 +1,19 @@
+// Imagine an invisible line moving down this file. Each time it crosses a note, the note is played.
+// You can control how fast this line moves by setting the BPM (beats per minute).
+
+[start]
+[set-bpm 140]       // Set the tempo to 140 beats per minute.
+
+_c                  // Beat 1: Play note C.
+_d                  // Beat 2: Play note D.
+_e                  // Beat 3: Play note E.
+_f                  // Beat 4: Play note F.
+_g                  // Beat 5: Play note G.
+                    // Beat 6: Rest (Silence).
+                    // Beat 7: Another Rest (Silence).
+_a                  // Beat 8: Play note A.
+_b                  // Beat 9: Play note B.
+_c4                 // Beat 10: Play note C in the 4th octave.
+
+// Now try changing the BPM to see how it affects the speed in which the notes are played!
+

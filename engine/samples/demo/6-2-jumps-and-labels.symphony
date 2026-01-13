@@ -1,0 +1,16 @@
+[start]
+[set-bpm 180]
+
+!c; !c; !d;     // Push the value 2 onto the stack.
+
+:chorus:        // Define a label called 'chorus' to mark the start of the chorus section.
+_c
+_e
+_g
+_c; _e; _g
+
+!d v40 d600; !g; !a v60 :chorus:
+
+// ^ Decrement the top value of the stack (D), copy it (G), and then pop it in the A instruction.
+// The A instruction performs a conditional jump back to 'chorus' if the value is greater than zero.
+// This ensures the chorus section plays exactly 2 times.
