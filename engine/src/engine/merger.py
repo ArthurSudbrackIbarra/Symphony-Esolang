@@ -10,8 +10,6 @@ from engine.tokens import (
     Set_Default_Velocity_Token,
     Force_Duration_Token,
     Force_Velocity_Token,
-    A_Note_Token,
-    A_Sharp_Note_Token,
 )
 from engine.constants import SHARP_FALLBACK_MAP
 
