@@ -9,7 +9,7 @@ Symphony is an interpreted stack-based esoteric programming language where the s
   <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
 </p>
 
-**Demo Video:** https://youtu.be/uiozQetSwVA
+**Demo Video:** https://youtu.be/jPbStUA1cMo
 
 (The video is in portuguese, but YouTube auto-captions should help you understand most parts).
 
