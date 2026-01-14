@@ -45,8 +45,7 @@ class Symphony_Parser:
     """Parses Symphony source files into a matrix of tokens."""
 
     def __init__(self):
-        # Stores defined sections: name -> list of list of tokens (rows).
-        self.sections: Dict[str, List[List[Base_Token]]] = {}
+        pass
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         """Reads a file and parses it into a matrix of tokens line by line."""
@@ -54,6 +53,9 @@ class Symphony_Parser:
             lines = f.readlines()
 
         matrix: List[List[Base_Token]] = []
+
+        # Stores defined sections: name -> list of list of tokens (rows).
+        sections: Dict[str, List[List[Base_Token]]] = {}
 
         # 2. State management for sections and merging.
         # we track if we are currently recording a section.
@@ -71,7 +73,7 @@ class Symphony_Parser:
             if re.match(r"section\s+\w+\s+\{\s*\}", clean_line):
                 section_name = clean_line.split()[1]
                 # Add an empty section.
-                self.sections[section_name] = []
+                sections[section_name] = []
                 continue
 
             # 3. Check for Section Definition Start: "section name {".
@@ -84,7 +86,7 @@ class Symphony_Parser:
 
             # 4. Check for Section Definition End: "}".
             if clean_line == "}" and recording_section_name is not None:
-                self.sections[recording_section_name] = current_section_buffer
+                sections[recording_section_name] = current_section_buffer
                 recording_section_name = None
                 current_section_buffer = []
                 continue
@@ -115,9 +117,9 @@ class Symphony_Parser:
                 name = merge["name"]
                 idx = merge["row_idx"]
 
-                if name in self.sections and idx < len(self.sections[name]):
+                if name in sections and idx < len(sections[name]):
                     # Get the row from the section.
-                    section_row = self.sections[name][idx]
+                    section_row = sections[name][idx]
 
                     # Deep copy tokens to avoid reference issues.
                     # We ignore empty tokens from sections to avoid clutter,
@@ -130,7 +132,7 @@ class Symphony_Parser:
                     merge["row_idx"] += 1
 
                     # Handle Loop / Completion.
-                    if merge["row_idx"] >= len(self.sections[name]):
+                    if merge["row_idx"] >= len(sections[name]):
                         if merge["mode"] == "on":
                             # Loop forever.
                             merge["row_idx"] = 0
