@@ -31,12 +31,12 @@ from engine.tokens import (
     Force_Octave_Token,
 )
 
-# 1. Define a temporary internal token for Merge operations.
+# 1. Define a temporary internal token for With operations.
 # This allows us to parse the macro using existing logic but separate it from executable tokens.
-class Merge_Token(Base_Token):
+class With_Token(Base_Token):
     def __init__(self, section_name: str, mode: str, count: int = 0):
         self.section_name = section_name
-        # 'once', 'on', 'off', 'count'.
+        # 'on', 'off', 'count'.
         self.mode = mode
         self.count = count
 
@@ -142,9 +142,6 @@ class Symphony_Parser:
                             else:
                                 # Done.
                                 active_merges.remove(merge)
-                        else:
-                            # Mode 'once'.
-                            active_merges.remove(merge)
 
             # Combine original tokens and merged tokens.
             tokens.extend(tokens_to_add)
@@ -156,12 +153,12 @@ class Symphony_Parser:
             if has_real_content:
                 tokens = [t for t in tokens if not isinstance(t, Empty_Token)]
 
-            # 7. Scan for NEW [merge] instructions in the current line.
+            # 7. Scan for [with] instructions in the current line.
             # these instructions affect the NEXT lines, so we process them now
             # and remove them from the final matrix so the interpreter doesn't see them.
             final_tokens_for_row = []
             for token in tokens:
-                if isinstance(token, Merge_Token):
+                if isinstance(token, With_Token):
                     # Handle "off" command.
                     if token.mode == "off":
                         # Remove any active merge with this name.
@@ -230,29 +227,32 @@ class Symphony_Parser:
 
             head = parts[0].lower()
 
-            # --- Merge Macro ---
-            if head == "merge":
-                # Syntax: [merge name], [merge name 5], [merge name on], [merge name off].
+            # --- With Macro (Merge) ---
+            if head == "with":
+                # Syntax: [with name], [with name 5], [with name on], [with name off].
                 if len(parts) < 2:
-                    raise ValueError("Merge macro requires a section name.")
+                    raise ValueError("With macro requires a section name.")
 
                 section_name = parts[1]
-                mode = "once"
-                count = 0
+                # Default mode is count with a value of 1.
+                mode = "count"
+                count = 1
 
                 if len(parts) > 2:
                     arg = parts[2].lower()
                     if arg == "on":
                         mode = "on"
+                        count = 0
                     elif arg == "off":
                         mode = "off"
+                        count = 0
                     elif arg.isdigit():
                         mode = "count"
                         count = int(arg)
                     else:
-                        raise ValueError(f"Unknown merge mode: {arg}")
+                        raise ValueError(f"Unknown with mode: {arg}")
 
-                return Merge_Token(section_name, mode, count)
+                return With_Token(section_name, mode, count)
 
             if head == "start":
                 return Start_Token()

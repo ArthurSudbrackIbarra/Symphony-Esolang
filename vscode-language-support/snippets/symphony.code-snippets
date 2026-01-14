@@ -1,4 +1,14 @@
 {
+  "Section Definition": {
+    "prefix": "section",
+    "body": ["section ${1:name} {", "\t$0", "}"],
+    "description": "Defines a reusable sequence of notes/instructions to be layered later."
+  },
+  "With Macro (Overlay)": {
+    "prefix": "with",
+    "body": ["[with ${1:name} ${2|on,1,off|}]"],
+    "description": "Overlays the named section onto the subsequent lines. Notes play simultaneously with the main track."
+  },
   "Start Macro": {
     "prefix": "start",
     "body": ["[start]"],
@@ -28,11 +38,6 @@
     "prefix": "set-resolution",
     "body": ["[set-resolution ${1:48}]"],
     "description": "[set-resolution <val>] - Sets line resolution (lines per beat)."
-  },
-  "Set Instrument": {
-    "prefix": "set-instrument",
-    "body": ["[set-instrument ${1:1}]"],
-    "description": "[set-instrument <id>] - Changes the MIDI instrument ID."
   },
   "Set Default Octave": {
     "prefix": "set-default-octave",
@@ -223,5 +228,5 @@
     "prefix": "percussion",
     "body": ["p${1:36} v${2:100}"],
     "description": "p{note_number} v{velocity} - Percussion/Drum hit (Audio Only)."
-  },
+  }
 }
