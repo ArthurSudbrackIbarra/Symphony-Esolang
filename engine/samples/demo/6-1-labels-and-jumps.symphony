@@ -14,3 +14,9 @@ _c; _e; _g
 // Jumps can also be conditional, such as "jump if zero" or "jump if greater than zero",
 // based on the velocity and duration parameters of the A note.
 
+// * Important Notes:
+// 1. Labels are standalone markers that do not consume a beat.
+// This allows jumps to land on a label and execute the next line's logic instantly,
+// without any delay.
+//
+// 2. Each label name in a Symphony program must be unique and should not include spaces.

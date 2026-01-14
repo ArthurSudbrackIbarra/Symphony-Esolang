@@ -375,8 +375,12 @@ class Symphony_Stack:
 
                 # Execute line logic.
                 extra_wait_sec, extra_wait_beats = self.execute_line(row)
+                
+                # Labels are standalone markers that don't consume a beat. 
+                # This allows jumps to land here and execute the next line's logic instantly.
+                is_label_line = len(row) == 1 and isinstance(row[0], Label_Token)
 
-                if self.has_started:
+                if self.has_started and not is_label_line:
                     # 1. Calculate the 'Base Cost' of this line in beats.
                     # By default, 1 line = 1 "Unit" of the grid.
                     line_cost_beats = self.line_resolution
