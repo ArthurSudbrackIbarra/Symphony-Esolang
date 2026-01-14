@@ -7,6 +7,19 @@
       "name": "comment.line.double-slash.symphony"
     },
     {
+      "comment": "Section Declaration (e.g. section melody)",
+      "match": "\\b(section)\\s+([a-zA-Z0-9_-]+)",
+      "captures": {
+        "1": { "name": "keyword.control.section.symphony" },
+        "2": { "name": "entity.name.function.symphony" }
+      }
+    },
+    {
+      "comment": "Section Braces",
+      "match": "\\{|\\}",
+      "name": "punctuation.section.block.symphony"
+    },
+    {
       "comment": "Macros",
       "match": "(\\[)([a-zA-Z0-9_-]+)(?:\\s+([^\\]]+))?(\\])",
       "captures": {
@@ -30,21 +43,21 @@
       }
     },
     {
-      "comment": "Velocity Parameter (Only after a space in the middle of a statement)",
+      "comment": "Velocity Parameter",
       "match": "(?<!^|;|;\\s)\\s+(v\\d+)\\b",
       "captures": {
         "1": { "name": "constant.numeric.velocity.symphony" }
       }
     },
     {
-      "comment": "Duration Parameter (Only after a space in the middle of a statement)",
+      "comment": "Duration Parameter",
       "match": "(?<!^|;|;\\s)\\s+(d\\d+)\\b",
       "captures": {
         "1": { "name": "constant.numeric.duration.symphony" }
       }
     },
     {
-      "comment": "Instrument Parameter (Only after a space in the middle of a statement)",
+      "comment": "Instrument Parameter",
       "match": "(?<!^|;|;\\s)\\s+(i\\d+)\\b",
       "captures": {
         "1": { "name": "constant.numeric.instrument.symphony" }

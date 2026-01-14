@@ -1,5 +1,6 @@
 import re
-from typing import List, Union
+import copy
+from typing import List, Union, Dict, Any, Optional
 from engine.constants import NOTE_CLASSES_BY_PITCH
 from engine.tokens import (
     Start_Token,
@@ -30,23 +31,162 @@ from engine.tokens import (
     Force_Octave_Token,
 )
 
+# 1. Define a temporary internal token for Merge operations.
+# This allows us to parse the macro using existing logic but separate it from executable tokens.
+class Merge_Token(Base_Token):
+    def __init__(self, section_name: str, mode: str, count: int = 0):
+        self.section_name = section_name
+        # 'once', 'on', 'off', 'count'.
+        self.mode = mode
+        self.count = count
+
 
 class Symphony_Parser:
     """Parses Symphony source files into a matrix of tokens."""
 
     def __init__(self):
-        pass
+        # Stores defined sections: name -> list of list of tokens (rows).
+        self.sections: Dict[str, List[List[Base_Token]]] = {}
 
     def parse_file(self, file_path: str) -> List[List[Base_Token]]:
         """Reads a file and parses it into a matrix of tokens line by line."""
         with open(file_path, "r") as f:
             lines = f.readlines()
 
-        matrix = []
+        matrix: List[List[Base_Token]] = []
+
+        # 2. State management for sections and merging.
+        # we track if we are currently recording a section.
+        recording_section_name: Optional[str] = None
+        current_section_buffer: List[List[Base_Token]] = []
+
+        # We track active merges that need to be applied to subsequent lines.
+        # structure: {'name': str, 'row_idx': int, 'mode': str, 'remaining_loops': int}.
+        active_merges: List[Dict[str, Any]] = []
+
         for line in lines:
+            clean_line = line.split("//")[0].strip()
+
+            # Handle empty sections like "section my-section {}".
+            if re.match(r"section\s+\w+\s+\{\s*\}", clean_line):
+                section_name = clean_line.split()[1]
+                # Add an empty section.
+                self.sections[section_name] = []
+                continue
+
+            # 3. Check for Section Definition Start: "section name {".
+            if clean_line.startswith("section ") and clean_line.endswith("{"):
+                parts = clean_line.split()
+                if len(parts) >= 2:
+                    recording_section_name = parts[1]
+                    current_section_buffer = []
+                    continue
+
+            # 4. Check for Section Definition End: "}".
+            if clean_line == "}" and recording_section_name is not None:
+                self.sections[recording_section_name] = current_section_buffer
+                recording_section_name = None
+                current_section_buffer = []
+                continue
+
+            # 5. Parse the line into tokens.
             tokens = self.parse_line(line)
-            if tokens:
-                matrix.append(tokens)
+
+            # If we are recording a section, we save the tokens and skip adding to main matrix.
+            if recording_section_name is not None:
+                # Even empty tokens are important for timing in sections.
+                if tokens:
+                    current_section_buffer.append(tokens)
+                continue
+
+            # If the line was purely whitespace/comments and we are not in a section,
+            # parse_line returns [Empty_Token]. We keep it for the main matrix.
+            if not tokens:
+                continue
+
+            # 6. Apply Active Merges (Merging sections into the current line).
+            # We iterate backwards to safely remove finished merges if needed,
+            # though active_merges modifications usually happen after this block.
+            # Actually, we just append section tokens to the current line's token list.
+            tokens_to_add = []
+
+            # Copy list to allow safe removal if needed.
+            for merge in active_merges[:]:
+                name = merge["name"]
+                idx = merge["row_idx"]
+
+                if name in self.sections and idx < len(self.sections[name]):
+                    # Get the row from the section.
+                    section_row = self.sections[name][idx]
+
+                    # Deep copy tokens to avoid reference issues.
+                    # We ignore empty tokens from sections to avoid clutter,
+                    # unless the section line is ONLY empty (timing).
+                    for t in section_row:
+                        # Clone the token.
+                        tokens_to_add.append(copy.deepcopy(t))
+
+                    # Advance index.
+                    merge["row_idx"] += 1
+
+                    # Handle Loop / Completion.
+                    if merge["row_idx"] >= len(self.sections[name]):
+                        if merge["mode"] == "on":
+                            # Loop forever.
+                            merge["row_idx"] = 0
+                        elif merge["mode"] == "count":
+                            merge["remaining_loops"] -= 1
+                            if merge["remaining_loops"] > 0:
+                                # Loop again.
+                                merge["row_idx"] = 0
+                            else:
+                                # Done.
+                                active_merges.remove(merge)
+                        else:
+                            # Mode 'once'.
+                            active_merges.remove(merge)
+
+            # Combine original tokens and merged tokens.
+            tokens.extend(tokens_to_add)
+
+            # Final filtering for empty tokens.
+            # We identify if there is any token that represents actual content.
+            # If so, we strip all Empty_Tokens from the line.
+            has_real_content = any(not isinstance(t, Empty_Token) for t in tokens)
+            if has_real_content:
+                tokens = [t for t in tokens if not isinstance(t, Empty_Token)]
+
+            # 7. Scan for NEW [merge] instructions in the current line.
+            # these instructions affect the NEXT lines, so we process them now
+            # and remove them from the final matrix so the interpreter doesn't see them.
+            final_tokens_for_row = []
+            for token in tokens:
+                if isinstance(token, Merge_Token):
+                    # Handle "off" command.
+                    if token.mode == "off":
+                        # Remove any active merge with this name.
+                        active_merges = [
+                            m for m in active_merges if m["name"] != token.section_name
+                        ]
+                    else:
+                        # Remove existing merge for this section if any (restart it).
+                        active_merges = [
+                            m for m in active_merges if m["name"] != token.section_name
+                        ]
+
+                        # Add new merge state.
+                        new_merge = {
+                            "name": token.section_name,
+                            "row_idx": 0,
+                            "mode": token.mode,
+                            "remaining_loops": token.count,
+                        }
+                        active_merges.append(new_merge)
+                else:
+                    final_tokens_for_row.append(token)
+
+            if final_tokens_for_row:
+                matrix.append(final_tokens_for_row)
 
         return matrix
 
@@ -89,6 +229,30 @@ class Symphony_Parser:
                 return None
 
             head = parts[0].lower()
+
+            # --- Merge Macro ---
+            if head == "merge":
+                # Syntax: [merge name], [merge name 5], [merge name on], [merge name off].
+                if len(parts) < 2:
+                    raise ValueError("Merge macro requires a section name.")
+
+                section_name = parts[1]
+                mode = "once"
+                count = 0
+
+                if len(parts) > 2:
+                    arg = parts[2].lower()
+                    if arg == "on":
+                        mode = "on"
+                    elif arg == "off":
+                        mode = "off"
+                    elif arg.isdigit():
+                        mode = "count"
+                        count = int(arg)
+                    else:
+                        raise ValueError(f"Unknown merge mode: {arg}")
+
+                return Merge_Token(section_name, mode, count)
 
             if head == "start":
                 return Start_Token()
@@ -165,7 +329,7 @@ class Symphony_Parser:
                 target_label = p.strip(":")
 
         # --- Handle Percussion Notes ---
-        
+
         if note_core.startswith("p"):
             # Extract number from "p36".
             note_num_str = note_core.replace("p", "")
@@ -183,7 +347,7 @@ class Symphony_Parser:
             return Percussion_Token(config)
 
         # --- Handle Melodic Notes ---
-        
+
         note_match = re.match(r"([a-g])([#b])?(\d)?", note_core)
 
         if not note_match:
