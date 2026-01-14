@@ -177,13 +177,42 @@ a :verse:
 
 > **Note:** **A#** and **B♭** notes can also be used for jumps.
 
-### Summary of Instruction Mapping
+## 🏗 Sections (Reusable Sequences)
 
-With **7 notes**, **5 velocity levels**, and **2 duration types**, the language provides **70 unique instructions** to manipulate the stack.
+Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly call it into the performance using the `[with]` [macro](#overlay--multitracking).
+
+### Why Use Sections?
+
+1. **Code Decoupling:** You no longer need to "pollute" your main logic lines with endless semicolons (e.g., `c; e; g; p36; p42`). You can keep your drums in one section and your bass in another.
+2. **DRY (Don't Repeat Yourself):** Define a drum loop or a complex mathematical constant sequence once and reuse it throughout the score.
+3. **Unlimited Layering:** You can overlay as many sections as you want simultaneously. You could have one section for a kick drum, one for a hi-hat, and three different sections for parallel bass harmonies, all playing alongside your main melody.
+
+```text
+section kick_drum {
+  p36 v110
+  p36 v90; p49
+}
+
+section simple_bass {
+  c2 i33 v60
+  g1 i33 v60 d800
+}
+
+// === Main Performance ===
+
+[with kick_drum on]; [with simple_bass on]  // Overlay both sections.
+c                                           // Will play c + p36 v110 + c2 i33 v60.
+d                                           // Will play d + p36 v90 + p49 + g1 i33 v60 d800.
+e                                           // Will play e + p36 v110 + c2 i33 v60 (loops)...
+```
+
+> [WARNING] **Constraint:** Sections are primarily intended for notes (both musical and logical). You should **not** nest section definitions inside one another, nor should you use **Labels** or **Navigator Notes** inside a section. Doing so may cause unexpected behavior in the execution pointer.
 
 ## 🛠 The Instruction Set
 
 In Symphony, the **Pitch** (C-B) determines the category, while **Velocity** and **Duration** determine the specific operation.
+
+With **7 notes**, **5 velocity levels**, and **2 duration types**, the language provides **70 unique instructions** to manipulate the stack.
 
 ### Notes C/C#/B#: The Foundation (Constants)
 
@@ -285,29 +314,37 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 ### Octave Macros
 
 - **`[set-default-octave <val>]`**: Sets the default octave used when a note does not specify one.
-- **`[force-octave on <val>]`**: Forces all notes to use this octave, ignoring any specified value.
+- **`[force-octave <val>]`**: Forces all notes to use this octave, ignoring any specified value.
 - **`[force-octave off]`**: Disables force mode and returns to normal note-based octave.
 - **`[add-octave <offset>]`**: Adds an offset to each note's octave (unless force is active).
 
 ### Velocity Macros
 
 - **`[set-default-velocity <val>]`**: Sets the default velocity used when a note does not specify `v`.
-- **`[force-velocity on <val>]`**: Forces all notes to use this velocity, ignoring any specified value.
+- **`[force-velocity <val>]`**: Forces all notes to use this velocity, ignoring any specified value.
 - **`[force-velocity off]`**: Disables force mode and returns to normal note-based velocity.
 - **`[add-velocity <offset>]`**: Adds an offset to each note's velocity (unless force is active). For example, if a note is defined with velocity 80 and the offset is 20, the final velocity will be 100.
 
 ### Duration Macros
 
 - **`[set-default-duration <ms>]`**: Sets the default duration used when a note does not specify `d`.
-- **`[force-duration on <ms>]`**: Forces all notes to use this duration, ignoring any specified value.
+- **`[force-duration <ms>]`**: Forces all notes to use this duration, ignoring any specified value.
 - **`[force-duration off]`**: Disables force mode and returns to normal note-based duration.
 - **`[add-duration <offset>]`**: Adds an offset to each note's duration (unless force is active).
 
 ### Instrument Macros
 
 - **`[set-default-instrument <id>]`**: Sets the default instrument used when a note does not specify `i`.
-- **`[force-instrument on <id>]`**: Forces all notes to use this instrument, ignoring any specified value.
+- **`[force-instrument <id>]`**: Forces all notes to use this instrument, ignoring any specified value.
 - **`[force-instrument off]`**: Disables force mode and returns to normal note-based instrument.
+
+### Overlay & Multitracking
+
+The `[with]` macro transforms Symphony from a single-track sequencer into a multitrack workstation. It allows you to "call" a section and overlay its notes onto the main timeline.
+
+- **`[with <name> on]`**: Starts the overlay. Beginning on the **very next line**, the section's tokens are merged with your main track. If the section ends while the macro is still `on`, it will loop automatically.
+- **`[with <name> off]`**: Stops the overlay for that specific section.
+- **`[with <name> <count>]`**: Overlays the section for a fixed number of repetitions.
 
 ### Example Usage
 
@@ -315,7 +352,7 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 [set-bpm 140]
 [set-default-velocity 85]  // Default velocity if not specified.
 [add-velocity 20]          // All notes get + 20 velocity (unless forced).
-[force-velocity on 120]    // All notes now use velocity 120.
+[force-velocity 120]       // All notes now use velocity 120.
 
 c; e; g;                   // These will all play and execute at velocity 120.
 
@@ -323,16 +360,20 @@ c; e; g;                   // These will all play and execute at velocity 120.
 
 [set-default-duration 500] // Default duration if not specified.
 [add-duration 100]         // All notes get + 100ms duration (unless forced).
-[force-duration on 2000]   // All notes now use duration 2000ms.
+[force-duration 2000]      // All notes now use duration 2000ms.
 
 [force-duration off]
 
 [set-default-octave 4]     // Default octave if not specified.
 [add-octave 1]             // All notes get +1 octave (unless forced).
-[force-octave on 5]        // All notes now use octave 5.
+[force-octave 5]           // All notes now use octave 5.
 d; f; a;
 [force-octave off]
 ```
+
+## 📚 Learning by Example
+
+If you want to see Symphony in action, check out the **[Demos Directory](engine/samples/demo)**. These files are annotated programs designed to teach you the language from the ground up:
 
 ## 🚀 Running Your Symphony
 

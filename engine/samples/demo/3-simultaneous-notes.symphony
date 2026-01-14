@@ -1,12 +1,14 @@
+// === Simultaneous Notes ===
+
 [start]
 
-// === Chords ===
+// - Chords
 
 _c; _e;  _g                 // C Major chord: Play notes C, E, and G simultaneously.
 
 _c; _d#; _g                 // C Minor chord: Play notes C, D#, and G simultaneously.
 
-// === Melody + Accompaniment ===
+// - Melody + Accompaniment
 
 _e5
 _f5

@@ -29,16 +29,8 @@ from engine.tokens import (
     Percussion_Token_Config,
     Percussion_Token,
     Force_Octave_Token,
+    With_Token,
 )
-
-# 1. Define a temporary internal token for With operations.
-# This allows us to parse the macro using existing logic but separate it from executable tokens.
-class With_Token(Base_Token):
-    def __init__(self, section_name: str, mode: str, count: int = 0):
-        self.section_name = section_name
-        # 'on', 'off', 'count'.
-        self.mode = mode
-        self.count = count
 
 
 class Symphony_Parser:
@@ -57,7 +49,7 @@ class Symphony_Parser:
         # Stores defined sections: name -> list of list of tokens (rows).
         sections: Dict[str, List[List[Base_Token]]] = {}
 
-        # 2. State management for sections and merging.
+        # State management for sections and merging.
         # we track if we are currently recording a section.
         recording_section_name: Optional[str] = None
         current_section_buffer: List[List[Base_Token]] = []
@@ -76,7 +68,7 @@ class Symphony_Parser:
                 sections[section_name] = []
                 continue
 
-            # 3. Check for Section Definition Start: "section name {".
+            # Check for Section Definition Start: "section name {".
             if clean_line.startswith("section ") and clean_line.endswith("{"):
                 parts = clean_line.split()
                 if len(parts) >= 2:
@@ -84,14 +76,15 @@ class Symphony_Parser:
                     current_section_buffer = []
                     continue
 
-            # 4. Check for Section Definition End: "}".
+            # Check for Section Definition End: "}".
+            # This is sufficient because only section definitions use "}" on a line by itself, and nested sections are not supported.
             if clean_line == "}" and recording_section_name is not None:
                 sections[recording_section_name] = current_section_buffer
                 recording_section_name = None
                 current_section_buffer = []
                 continue
 
-            # 5. Parse the line into tokens.
+            # Parse the line into tokens.
             tokens = self.parse_line(line)
 
             # If we are recording a section, we save the tokens and skip adding to main matrix.
@@ -106,7 +99,7 @@ class Symphony_Parser:
             if not tokens:
                 continue
 
-            # 6. Apply Active Merges (Merging sections into the current line).
+            # Apply Active Merges (Merging sections into the current line).
             # We iterate backwards to safely remove finished merges if needed,
             # though active_merges modifications usually happen after this block.
             # Actually, we just append section tokens to the current line's token list.
@@ -155,7 +148,7 @@ class Symphony_Parser:
             if has_real_content:
                 tokens = [t for t in tokens if not isinstance(t, Empty_Token)]
 
-            # 7. Scan for [with] instructions in the current line.
+            # Scan for [with] instructions in the current line.
             # these instructions affect the NEXT lines, so we process them now
             # and remove them from the final matrix so the interpreter doesn't see them.
             final_tokens_for_row = []
@@ -186,6 +179,43 @@ class Symphony_Parser:
 
             if final_tokens_for_row:
                 matrix.append(final_tokens_for_row)
+
+        # --- POST-PERFORMANCE DRAIN ---
+        # Only keep merges that have a specific count. 'on' mode stops with the file.
+        active_merges = [m for m in active_merges if m["mode"] == "count"]
+
+        while active_merges:
+            # We create a virtual row starting with an Empty_Token (the "main track" rest).
+            virtual_row = [Empty_Token()]
+            tokens_to_add = []
+
+            for merge in active_merges[:]:
+                name = merge["name"]
+                idx = merge["row_idx"]
+
+                if name in sections and idx < len(sections[name]):
+                    section_row = sections[name][idx]
+                    for t in section_row:
+                        tokens_to_add.append(copy.deepcopy(t))
+                    
+                    merge["row_idx"] += 1
+
+                    # Handle loop completion for the drain.
+                    if merge["row_idx"] >= len(sections[name]):
+                        merge["remaining_loops"] -= 1
+                        if merge["remaining_loops"] > 0:
+                            merge["row_idx"] = 0
+                        else:
+                            active_merges.remove(merge)
+
+            virtual_row.extend(tokens_to_add)
+            
+            # Clean up the virtual row (remove Empty_Token if we added actual notes).
+            has_real_content = any(not isinstance(t, Empty_Token) for t in virtual_row)
+            if has_real_content:
+                virtual_row = [t for t in virtual_row if not isinstance(t, Empty_Token)]
+            
+            matrix.append(virtual_row)
 
         return matrix
 
@@ -221,6 +251,7 @@ class Symphony_Parser:
             return None
 
         # --- 1. Handle Macros (Surrounded By []) ---
+
         if text.startswith("[") and text.endswith("]"):
             content = text[1:-1].strip()
             parts = content.split()
@@ -230,10 +261,11 @@ class Symphony_Parser:
             head = parts[0].lower()
 
             # --- With Macro (Merge) ---
+
             if head == "with":
                 # Syntax: [with name], [with name 5], [with name on], [with name off].
                 if len(parts) < 2:
-                    raise ValueError("With macro requires a section name.")
+                    raise ValueError("'with' macro requires a section name.")
 
                 section_name = parts[1]
                 # Default mode is count with a value of 1.
@@ -278,20 +310,51 @@ class Symphony_Parser:
                 return Set_Resolution_Token(int(parts[1]))
 
             if head == "force-octave":
-                enable = parts[1].lower() == "on"
-                octave = int(parts[2]) if enable else None
+                if parts[1].lower() == "off":
+                    enable = False
+                    octave = None
+                else:
+                    enable = True
+                    if parts[1].isdigit():
+                        octave = int(parts[1])
+                    else:
+                        raise ValueError("force-octave requires a number or 'off'")
                 return Force_Octave_Token(enable, octave)
+
             if head == "force-duration":
-                enable = parts[1].lower() == "on"
-                duration_ms = int(parts[2]) if enable else None
+                if parts[1].lower() == "off":
+                    enable = False
+                    duration_ms = None
+                else:
+                    enable = True
+                    if parts[1].isdigit():
+                        duration_ms = int(parts[1])
+                    else:
+                        raise ValueError("force-duration requires a number or 'off'")
                 return Force_Duration_Token(enable, duration_ms)
+
             if head == "force-velocity":
-                enable = parts[1].lower() == "on"
-                velocity = int(parts[2]) if enable else None
+                if parts[1].lower() == "off":
+                    enable = False
+                    velocity = None
+                else:
+                    enable = True
+                    if parts[1].isdigit():
+                        velocity = int(parts[1])
+                    else:
+                        raise ValueError("force-velocity requires a number or 'off'")
                 return Force_Velocity_Token(enable, velocity)
+
             if head == "force-instrument":
-                enable = parts[1].lower() == "on"
-                instrument_id = int(parts[2]) if enable else None
+                if parts[1].lower() == "off":
+                    enable = False
+                    instrument_id = None
+                else:
+                    enable = True
+                    if parts[1].isdigit():
+                        instrument_id = int(parts[1])
+                    else:
+                        raise ValueError("force-instrument requires a number or 'off'")
                 return Force_Instrument_Token(enable, instrument_id)
 
             if head == "add-octave":

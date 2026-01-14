@@ -1,4 +1,6 @@
-// Imagine an invisible line moving down this file. Each time it crosses a note, the note is played.
+// === BPM and Beats ===
+
+// Think of an imaginary line moving down this file. Each time it crosses a note, the note is played.
 // You can control how fast this line moves by setting the BPM (beats per minute).
 
 [start]

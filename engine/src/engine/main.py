@@ -15,11 +15,15 @@ from engine.midi import Symphony_Midi_Manager
 from engine.writer import Symphony_Writer
 from engine.merger import Symphony_Merger
 
-# --- Path constants ---
+# --- Path Constants ---
+
 # Get the directory of this python file to anchor our relative paths.
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
 # Define standard directories.
+DEMO_SAMPLES_DIR = os.path.abspath(
+    os.path.join(script_dir, "..", "..", "samples", "demo")
+)
 MUSIC_SAMPLES_DIR = os.path.abspath(
     os.path.join(script_dir, "..", "..", "samples", "musics")
 )
@@ -175,9 +179,7 @@ def merge_workflow(
     print(f"🎻 Musical File: {os.path.basename(music_path)}")
     print(f"📜 Logical File: {os.path.basename(logic_path)}\n")
 
-    output_name = input(
-        "Enter a name for the new merged file: "
-    ).strip()
+    output_name = input("Enter a name for the new merged file: ").strip()
     if not output_name:
         output_name = "merged_output"
     if not output_name.endswith(".symphony"):
@@ -258,13 +260,16 @@ def main():
                 clear_screen()
                 print("SAMPLE CATEGORIES:\n")
                 print("1. Music Examples")
-                print("2. Program Examples")
+                print("2. Demo Examples")
+                print("3. Program Examples")
                 sub_choice = input("\nSelect category (or 'c' to cancel): ").strip()
 
                 target_dir = None
                 if sub_choice == "1":
                     target_dir = MUSIC_SAMPLES_DIR
                 elif sub_choice == "2":
+                    target_dir = DEMO_SAMPLES_DIR
+                elif sub_choice == "3":
                     target_dir = PROGRAM_SAMPLES_DIR
 
                 if target_dir:

@@ -46,8 +46,8 @@
   },
   "Force Octave On": {
     "prefix": "force-octave-on",
-    "body": ["[force-octave on ${1:4}]"],
-    "description": "[force-octave on <val>] - Locks ALL notes to a specific octave."
+    "body": ["[force-octave ${1:4}]"],
+    "description": "[force-octave <val>] - Locks ALL notes to a specific octave."
   },
   "Force Octave Off": {
     "prefix": "force-octave-off",
@@ -66,8 +66,8 @@
   },
   "Force Velocity On": {
     "prefix": "force-velocity-on",
-    "body": ["[force-velocity on ${1:110}]"],
-    "description": "[force-velocity on <val>] - Locks ALL notes to a velocity/logic tier (0-127)."
+    "body": ["[force-velocity ${1:110}]"],
+    "description": "[force-velocity <val>] - Locks ALL notes to a velocity/logic tier (0-127)."
   },
   "Force Velocity Off": {
     "prefix": "force-velocity-off",
@@ -86,8 +86,8 @@
   },
   "Force Duration On": {
     "prefix": "force-duration-on",
-    "body": ["[force-duration on ${1:1500}]"],
-    "description": "[force-duration on <ms>] - Locks ALL notes to Staccato (< 600) or Tenuto (>= 600) logic."
+    "body": ["[force-duration ${1:1500}]"],
+    "description": "[force-duration <ms>] - Locks ALL notes to Staccato (< 600) or Tenuto (>= 600) logic."
   },
   "Force Duration Off": {
     "prefix": "force-duration-off",
@@ -106,8 +106,8 @@
   },
   "Force Instrument On": {
     "prefix": "force-instrument-on",
-    "body": ["[force-instrument on ${1:1}]"],
-    "description": "[force-instrument on <id>] - Locks ALL notes to a specific instrument."
+    "body": ["[force-instrument ${1:1}]"],
+    "description": "[force-instrument <id>] - Locks ALL notes to a specific instrument."
   },
   "Force Instrument Off": {
     "prefix": "force-instrument-off",

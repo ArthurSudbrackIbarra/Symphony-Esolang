@@ -1,3 +1,5 @@
+// === Introduction ===
+
 // Welcome to Symphony! This file demonstrates the basics of the Symphony language.
 
 [start]         // The starting macro: execution begins here.
