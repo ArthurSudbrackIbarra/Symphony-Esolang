@@ -139,6 +139,15 @@ def execute_symphony_file(
         print(f"🎵 Loading score: {file_path}\n")
         score = parser.parse_file(file_path)
         stack.reset()
+
+        # ! Remove later...
+        # for row in score:
+        #     for token in row:
+        #         print(token)
+        #     print()
+        input("\nPress enter to start execution...")
+        # ! Remove later...
+
         stack.run_score(score)
     except FileNotFoundError:
         print(f"Error: The file '{file_path}' was not found.")

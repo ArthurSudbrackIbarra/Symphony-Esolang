@@ -4,27 +4,32 @@
     "body": ["section ${1:name} {", "\t$0", "}"],
     "description": "Defines a reusable sequence of notes/instructions to be layered later."
   },
-  "With Macro (Overlay)": {
-    "prefix": "with",
-    "body": ["[with ${1:name} ${2|on,1,off|}]"],
-    "description": "Overlays the named section onto the subsequent lines. Notes play simultaneously with the main track."
-  },
-  "Start Macro": {
+  "Start": {
     "prefix": "start",
     "body": ["[start]"],
     "description": "[start] - Execution entry point. Skips all preceding notes."
   },
-  "End Macro": {
+  "End": {
     "prefix": "end",
     "body": ["[end]"],
     "description": "[end] - Immediately terminates the program and audio."
   },
-  "Wait (ms)": {
+  "Call": {
+    "prefix": "call",
+    "body": ["[call ${1:section_name}]"],
+    "description": "Injects the specified section's lines into the performance at this location (Structural Injection)."
+  },
+  "Overlay": {
+    "prefix": "overlay",
+    "body": ["[overlay ${1:section_name} ${2|on,1,off|}]"],
+    "description": "Layers section content over main track lines for simultaneous playback (Multitracking)."
+  },
+  "Wait (MS)": {
     "prefix": "wait",
     "body": ["[wait ${1:1000}]"],
     "description": "[wait <ms>] - Pauses performance for specific milliseconds."
   },
-  "Wait (beats)": {
+  "Wait (Beats)": {
     "prefix": "wait-beat",
     "body": ["[wait-beat ${1:1}]"],
     "description": "[wait-beat <count>] - Pauses for a number of beats based on BPM."

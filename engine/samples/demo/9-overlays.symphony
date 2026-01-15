@@ -13,7 +13,7 @@ section drums {
     p36
     p36
     p38
-    // Rest for one beat.
+    // Rest for one beat...
 }
 
 section piano {
@@ -24,30 +24,36 @@ section piano {
     _d; _g; _b
 
     _e; _g; _c4
+    // Rest for one beat...
+}
 
+section cymbals {
+    [empty-lines 6] // Rest for six beats...
+    p49
+    // Rest for one beat...
 }
 
 // Start overlays: 'drums' and 'piano' will now play alongside the melody below.
 // - Use 'on' for an infinite loop that lasts until toggled 'off' or the program ends.
-// - Use a <number> (e.g., [with drums 2]) to repeat a section that many times;
+// - Use a <number> (e.g., [overlay drums 2]) to repeat a section that many times;
 //   unlike 'on', a numbered count is guaranteed to finish even if the main track ends.
-[with drums on]; [with piano on]
+[overlay drums on]; [overlay piano on];
 _g  i62
 _a  i62
 _g  i62
 _c4 i62
 _g  i62
 _e  i62
-_c  i62
+_c  i62;
 
 _e  i62
 _g  i62
 _f  i62
-_e  i62
+_e  i62;
 _d  i62
 _c  i62
 _c  i62
-
+[overlay cymbals on]
 _g  i62
 _a  i62
 _g  i62
@@ -55,7 +61,7 @@ _c4 i62
 _g  i62
 _b  i62
 _c4 i62 d700
-[with drums off]; [with piano off] // Stop overlays to perform a solo violin outro.
+[overlay drums off]; [overlay piano off]; [overlay cymbals off]; // Stop overlays to perform a solo violin outro.
 
 _c  i40
 _d  i40

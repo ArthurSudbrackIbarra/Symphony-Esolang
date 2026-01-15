@@ -581,18 +581,6 @@ class Force_Instrument_Token(Base_Token):
         return f"{self.__class__.__name__}(Enable={self.enable}, InstrumentID={self.instrument_id})"
 
 
-# Temporary internal token for [with] operations.
-# This allows us to parse the macro using existing logic but separate it from executable tokens.
-class With_Token(Base_Token):
-    """With Instruction (Non-Executable)."""
-    def __init__(self, section_name: str, mode: str, count: int = 1):
-        super().__init__(is_macro=True)
-        self.section_name = section_name
-        # 'on', 'off', 'count'.
-        self.mode = mode
-        self.count = count
-
-
 class End_Token(Base_Token):
     """End Instruction."""
 

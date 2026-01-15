@@ -179,13 +179,24 @@ a :verse:
 
 ## 🏗 Sections (Reusable Sequences)
 
-Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly call it into the performance using the `[with]` [macro](#overlay--multitracking).
+Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it using a [Generation Macro](#generation-macros).
+
+Think of a section as a "blueprint" or a "function definition" that stays dormant until you choose to manifest it in your score.
+
+### Invoking a Section
+
+There are two primary ways to bring a section into your performance:
+
+- **`[call <name>]` (Injection):** Use this for **linear logic**. It acts like a function call, pasting the section’s instructions directly into the main sequence, moving the playhead forward as it expands.
+- **`[overlay <name>]` (Merging):** Use this for **multitracking**. It layers the section’s notes on top of your main timeline, allowing multiple instruments to play simultaneously without expanding the "length" of the main track.
 
 ### Why Use Sections?
 
-1. **Code Decoupling:** You no longer need to "pollute" your main logic lines with endless semicolons (e.g., `c; e; g; p36; p42`). You can keep your drums in one section and your bass in another.
-2. **DRY (Don't Repeat Yourself):** Define a drum loop or a complex mathematical constant sequence once and reuse it throughout the score.
+1. **Code Decoupling:** You no longer need to pollute your main logic lines with endless semicolons (e.g., `c4; e4; g4; p36; p42`). You can keep your drums in one section and your lead synth in another, maintaining a clean and readable workspace.
+2. **DRY (Don't Repeat Yourself):** Define a drum loop or a complex mathematical routine once and reuse it throughout the score.
 3. **Unlimited Layering:** You can overlay as many sections as you want simultaneously. You could have one section for a kick drum, one for a hi-hat, and three different sections for parallel bass harmonies, all playing alongside your main melody.
+
+### Example: Using `[overlay]` to Layer Sections
 
 ```text
 section kick_drum {
@@ -200,13 +211,13 @@ section simple_bass {
 
 // === Main Performance ===
 
-[with kick_drum on]; [with simple_bass on]  // Overlay both sections.
-c                                           // Will play c + p36 v110 + c2 i33 v60.
-d                                           // Will play d + p36 v90 + p49 + g1 i33 v60 d800.
-e                                           // Will play e + p36 v110 + c2 i33 v60 (loops)...
+[overlay kick_drum on]; [overlay simple_bass on] // Overlay both sections.
+c // Will play c (from main) + p36 v110 (from kick_drum) + c2 i33 v60 (from simple_bass).
+d // Will play d + p36 v90 + p49 + g1 i33 v60 d800.
+e // Will play e + p36 v110 + c2 i33 v60 (the section content loops)...
 ```
 
-> [WARNING] **Constraint:** Sections are primarily intended for notes (both musical and logical). You should **not** nest section definitions inside one another, nor should you use **Labels** or **Navigator Notes** inside a section. Doing so may cause unexpected behavior in the execution pointer.
+> [WARNING] **Constraint:** Sections are primarily intended for notes (both musical and logical). You should **not** nest section definitions inside one another, nor should you use **Labels** inside a section. Doing so may cause unexpected behavior in the execution pointer.
 
 ## 🛠 The Instruction Set
 
@@ -308,8 +319,8 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[end]`**: Immediately stops the music and terminates the program.
 - **`[wait <ms>]`**: Pauses the entire performance for a specific amount of milliseconds.
 - **`[wait-beat <count>]`**: Pauses the performance for a specific number of beats (relative to the current BPM).
-- **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., "[set-bpm 120]").
-- **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, "[set-resolution 24]" means each line is 1/24th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
+- **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., **[set-bpm 120]**).
+- **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, **[set-resolution 24]** means each line is 1/24th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
 
 ### Octave Macros
 
@@ -338,15 +349,7 @@ Macros are silent instructions enclosed in brackets `[]`. They do not play audio
 - **`[force-instrument <id>]`**: Forces all notes to use this instrument, ignoring any specified value.
 - **`[force-instrument off]`**: Disables force mode and returns to normal note-based instrument.
 
-### Overlay & Multitracking
-
-The `[with]` macro transforms Symphony from a single-track sequencer into a multitrack workstation. It allows you to "call" a section and overlay its notes onto the main timeline.
-
-- **`[with <name> on]`**: Starts the overlay. Beginning on the **very next line**, the section's tokens are merged with your main track. If the section ends while the macro is still `on`, it will loop automatically.
-- **`[with <name> off]`**: Stops the overlay for that specific section.
-- **`[with <name> <count>]`**: Overlays the section for a fixed number of repetitions.
-
-### Example Usage
+### General Example
 
 ```text
 [set-bpm 140]
@@ -370,6 +373,73 @@ c; e; g;                   // These will all play and execute at velocity 120.
 d; f; a;
 [force-octave off]
 ```
+
+## Generation Macros
+
+**Generation Macros** are pre-processor instructions that dictate how the final music score is constructed. Unlike standard instructions, these macros act as "structural commands" for the parser. They allow you to inject silence, expand sections, or layer multiple tracks, effectively generating the final sequence of notes before the engine begins performance.
+
+### Structural Macros (Single-Line)
+
+The following macros must occupy their **own line**. Because they alter the vertical structure of the file (adding or expanding rows), any other instructions placed on the same line will be ignored during the generation process.
+
+#### `[empty-lines <count>]`
+
+Inserts a specific number of empty beats (rests) into the track. This is the primary tool for managing timing and spacing between musical phrases.
+
+- **How it works:** The parser replaces this macro with `<count>` number of empty lines.
+- **Example:**
+
+  ```text
+  c4
+  [empty-lines 3]
+  g4
+  ```
+
+  _Result: Plays C4, waits for 3 beats of silence, then plays G4._
+
+#### `[call <section_name>]`
+
+Acts as a "template expander." It takes the entire body of a defined `section` and injects it directly into the main track at that exact location.
+
+- **How it works:** It is essentially a copy-paste command. If the section contains 8 lines of music, `[call]` will expand the main file by 8 lines.
+- **Example:**
+
+  ```text
+  [call drum_intro]
+  [call verse_melody]
+  ```
+
+  _Result: The parser expands these into the full raw instructions defined in those sections._
+
+In terms of programming logic, you can think of the `[call]` instruction as a standard **method or function call:** you can define a section that performs a complex sequence of operations — such as pushing the value `10` five times and summing them — and then "invoke" that section anywhere in your main track whenever you need that logic injected to produce a `50` on top of the stack.
+
+### Overlay Macros (Multitracking)
+
+The `[overlay]` macro is the most powerful generation tool in Symphony. It transforms the sequencer from a single-track flow into a **multitrack workstation** by layering section content onto your main timeline without moving the "playhead" forward.
+
+Unlike Structural Macros, `[overlay]` commands **can** be placed on the same line as other instructions using the semicolon `;` operator.
+
+| Parameter     | Function                                                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **`on`**      | Starts merging the section into the main track. The section begins on the **next line** and will loop infinitely until turned off. |
+| **`off`**     | Immediately stops the generation/merging of that specific section.                                                                 |
+| **`<digit>`** | Merges the section for a fixed number of cycles (e.g., `[overlay bass 2]` plays the bass section twice then stops).                |
+
+**Key Behavior:**
+
+- **Non-Destructive:** Overlays merge notes into existing lines. If your main track has a `c4` and your overlay has a `g4`, the generated line will become `c4; g4`.
+- **Automatic Padding:** If your main track ends but an overlay is set to a specific `count`, the parser will automatically generate "virtual lines" to ensure the overlay completes its cycles.
+
+### Comparison: `[call]` vs. `[overlay]`
+
+To make the "Injection vs. Merging" concept even clearer, here is how they differ in terms of the final generated file:
+
+| Feature       | `[call <name>]`                                           | `[overlay <name>]`                                   |
+| ------------- | --------------------------------------------------------- | ---------------------------------------------------- |
+| **Logic**     | **Injection:** Pastes section lines _between_ main lines. | **Merging:** Layers section lines _onto_ main lines. |
+| **Placement** | Must be on its own line (Single-line macro).              | Can be inline with other notes/macros via `;`.       |
+| **Timing**    | Moves the "playhead" forward as it expands.               | Stays "on top" of the current timeline.              |
+| **Best Use**  | Reusing a verse, bridge, or a "function" of logic.        | Adding drums, basslines, or harmonies to a melody.   |
 
 ## 📚 Learning by Example
 
