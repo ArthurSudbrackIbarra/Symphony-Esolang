@@ -375,8 +375,8 @@ class Symphony_Stack:
 
                 # Execute line logic.
                 extra_wait_sec, extra_wait_beats = self.execute_line(row)
-                
-                # Labels are standalone markers that don't consume a beat. 
+
+                # Labels are standalone markers that don't consume a beat.
                 # This allows jumps to land here and execute the next line's logic instantly.
                 is_label_line = len(row) == 1 and isinstance(row[0], Label_Token)
 

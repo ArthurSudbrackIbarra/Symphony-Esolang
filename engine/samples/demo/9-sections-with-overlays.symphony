@@ -1,6 +1,6 @@
-// === Sections ===
+// === Sections With Overlays ===
 
-// This file demonstrates how to organize and layer parallel tracks using sections in Symphony.
+// This file demonstrates how to use overlays to play multiple sections simultaneously.
 
 [start]
 [set-bpm 180]
