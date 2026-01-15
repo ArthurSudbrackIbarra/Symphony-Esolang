@@ -134,16 +134,35 @@ def execute_symphony_file(
     parser: Symphony_Parser, stack: Symphony_Stack, file_path: str
 ):
     """Parses and runs a symphony file."""
+    clear_screen()
+    print(f"🎵 Loading score: {file_path}\n")
     try:
-        clear_screen()
-        print(f"🎵 Loading score: {file_path}\n")
-        score = parser.parse_file(file_path)
-        stack.reset()
-        stack.run_score(score)
+        score, sections = parser.parse_file(file_path)
     except FileNotFoundError:
-        print(f"Error: The file '{file_path}' was not found.")
+        print(f"Parser Error: The file '{file_path}' was not found.")
+        return
     except Exception as e:
-        print(f"Error during execution: {e}")
+        print(f"Parser Error: {e}")
+        return
+
+    stack.reset()
+
+    # ! Remove later... Print final score and final sections.
+    print("Final Score:")
+    for row in score:
+        print(" ".join(str(token) for token in row))
+    print("\nFinal Sections:")
+    for section_name, section_matrix in sections.items():
+        print(f"Section: {section_name}")
+        for row in section_matrix:
+            print(" ".join(str(token) for token in row))
+        print()
+    input("Press enter to start execution...")
+
+    try:
+        stack.run_score(score, sections)
+    except Exception as e:
+        print(f"Execution Error: {e}")
 
 
 def merge_workflow(
@@ -190,8 +209,8 @@ def merge_workflow(
     # 4. Perform Merge.
     try:
         print("\nParsing files...")
-        music_matrix = parser.parse_file(music_path)
-        logic_matrix = parser.parse_file(logic_path)
+        music_matrix, music_sections = parser.parse_file(music_path)
+        logic_matrix, logic_sections = parser.parse_file(logic_path)
 
         print("Merging logic...")
         result_matrix = merger.merge(music_matrix, logic_matrix)
@@ -468,6 +487,11 @@ def main():
                             stack=cfg["stack"],
                         )
                     )
+
+            # --- EXIT ---
+            elif choice == "0":
+                print("\nExiting Symphony. Goodbye!")
+                break
 
             else:
                 print("Invalid option. Please try again.")

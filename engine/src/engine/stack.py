@@ -36,6 +36,7 @@ from engine.tokens import (
     Add_Octave_Token,
     Add_Velocity_Token,
     Add_Duration_Token,
+    Call_Token,
 )
 from engine.audio import Symphony_Audio
 
@@ -79,7 +80,6 @@ class Symphony_Stack:
 
         self._data_stack: List[float] = []
         self.instruction_pointer: int = 0
-        self.labels: Dict[str, int] = {}
         self.has_started = False
         self.bpm = DEFAULT_BPM
 
@@ -98,6 +98,18 @@ class Symphony_Stack:
         self.octave_offset = 0
         self.duration_offset = 0
         self.velocity_offset = 0
+
+        # Labels to store (Matrix_Reference, Row_Index) for cross-section jumping.
+        self.labels: Dict[str, Tuple[List[List[Base_Token]], int]] = {}
+
+        # Sections store named matrices for call/return functionality.
+        self.sections: Dict[str, List[List[Base_Token]]] = {}
+
+        # (Matrix, Return_IP, Remaining_Repeats).
+        self.call_stack: List[Tuple[List[List[Base_Token]], int, int]] = []
+
+        self.current_matrix: List[List[Base_Token]] = []
+        self.current_repeats: int = 1
 
     def push(self, value):
         self._data_stack.append(value)
@@ -139,7 +151,6 @@ class Symphony_Stack:
         """Resets the stack and execution state."""
         self._data_stack.clear()
         self.instruction_pointer = 0
-        self.labels.clear()
         self.has_started = False
         self.bpm = DEFAULT_BPM
         self.line_resolution = DEFAULT_LINE_RESOLUTION
@@ -154,6 +165,11 @@ class Symphony_Stack:
         self.octave_offset = 0
         self.duration_offset = 0
         self.velocity_offset = 0
+        self.labels.clear()
+        self.sections.clear()
+        self.call_stack.clear()
+        self.current_matrix = []
+        self.current_repeats = 1
 
     def set_print_config(self, config: Symphony_Stack_Print_Config):
         """Updates the print configuration."""
@@ -308,6 +324,34 @@ class Symphony_Stack:
                 if p:
                     print("Invalid resolution value; must be > 0.")
 
+        # --- Call (Functions) ---
+        elif isinstance(token, Call_Token):
+            if token.section_name in self.sections:
+                if p:
+                    print(
+                        f"Calling Section: {token.section_name} ({token.repeat_count}x)"
+                    )
+
+                # Save current context to return to later.
+                # We save IP as it is, because the loop will increment it upon return.
+                self.call_stack.append(
+                    (
+                        self.current_matrix,
+                        self.instruction_pointer,
+                        self.current_repeats,
+                    )
+                )
+
+                # Switch to new context.
+                self.current_matrix = self.sections[token.section_name]
+
+                # Set to -1 because the loop increments it to 0 immediately after dispatch.
+                self.instruction_pointer = -1
+                self.current_repeats = token.repeat_count
+            else:
+                if p:
+                    print(f"Error: Section '{token.section_name}' not found.")
+
         # --- Logic (Notes C-B) + Percussion (No Logic Yet...) ---
         elif isinstance(token, Base_Note_Token):
             if not token.ignore_instruction:
@@ -343,21 +387,37 @@ class Symphony_Stack:
         # 4. Clear instrument-channel mappings after instruction.
         self.audio_player.clear_channel_mappings()
 
-    def run_score(self, matrix: List[List[Base_Token]]) -> None:
-        """Executes a full Symphony score matrix."""
+    def run_score(
+        self,
+        matrix: List[List[Base_Token]],
+        sections: Dict[str, List[List[Base_Token]]],
+    ) -> None:
+        """Executes a full Symphony score matrix with section support."""
+        self.sections = sections
+        self.current_matrix = matrix
+        self.current_repeats = 1
 
-        # Check for [start] token.
+        # Map labels across ALL matrices (Main + Sections).
+        self.labels.clear()
+
+        def map_matrix_labels(m):
+            for r_idx, r in enumerate(m):
+                for t in r:
+                    if isinstance(t, Label_Token):
+                        self.labels[t.label_name] = (m, r_idx)
+
+        # Map the main matrix.
+        map_matrix_labels(self.current_matrix)
+
+        # Map all section matrices.
+        for s_name, s_matrix in self.sections.items():
+            map_matrix_labels(s_matrix)
+
+        # Check for [start] token (search main matrix only).
         if not any(
-            any(isinstance(token, Start_Token) for token in row) for row in matrix
+            any(isinstance(t, Start_Token) for t in row) for row in self.current_matrix
         ):
             raise ValueError("No [start] instruction found.")
-
-        # Map labels.
-        self.labels.clear()
-        for row_idx, row in enumerate(matrix):
-            for token in row:
-                if isinstance(token, Label_Token):
-                    self.labels[token.label_name] = row_idx
 
         start_time = time.perf_counter()
         current_beat_cursor = 0.0
@@ -365,22 +425,47 @@ class Symphony_Stack:
 
         # Performance loop.
         try:
-            while self.instruction_pointer < len(matrix):
-                # Stack printing,
-                if self.print_config.stack:
-                    rounded_stack = [round(x, 3) for x in self._data_stack]
-                    print(f"Stack: {rounded_stack} | IP: {self.instruction_pointer}")
+            while True:
+                # Break condition: end of current matrix.
+                if self.instruction_pointer >= len(self.current_matrix):
+                    # Should we repeat this section?
+                    # Don't break, just continue from top of section.
+                    if self.current_repeats > 1:
+                        self.current_repeats -= 1
+                        self.instruction_pointer = 0
+                    elif self.call_stack:
+                        # Return to caller.
+                        (
+                            self.current_matrix,
+                            self.instruction_pointer,
+                            self.current_repeats,
+                        ) = self.call_stack.pop()
 
-                row = matrix[self.instruction_pointer]
+                        # Move to the next line after the [call].
+                        self.instruction_pointer += 1
+
+                        if self.instruction_pointer >= len(self.current_matrix):
+                            # Check if parent also needs to pop/repeat.
+                            continue
+                    else:
+                        # Truly the end of the main score.
+                        break
+
+                if self.instruction_pointer >= len(self.current_matrix):
+                    break
+
+                row = self.current_matrix[self.instruction_pointer]
 
                 # Execute line logic.
                 extra_wait_sec, extra_wait_beats = self.execute_line(row)
 
-                # Labels are standalone markers that don't consume a beat.
-                # This allows jumps to land here and execute the next line's logic instantly.
-                is_label_line = len(row) == 1 and isinstance(row[0], Label_Token)
+                # Lines that are "meta" (labels, calls) don't consume a beat.
+                # This allows jumps/calls to land here and execute the next line's logic instantly.
+                is_meta_line = len(row) == 1 and isinstance(
+                    row[0], (Label_Token, Call_Token)
+                )
 
-                if self.has_started and not is_label_line:
+                if self.has_started and not is_meta_line:
                     # 1. Calculate the 'Base Cost' of this line in beats.
                     # By default, 1 line = 1 "Unit" of the grid.
                     line_cost_beats = self.line_resolution
@@ -579,7 +664,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"{note_prefix} ({display_v}, {display_d}): {'multiplied' if not is_long else 'divided'} {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'multiplied' if not is_long else 'divided'} {a} and {b} result: {res}"
                     )
 
             elif v_type == 2:
@@ -590,7 +675,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"{note_prefix} ({display_v}, {display_d}): {'added' if not is_long else 'subtracted'} {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'added' if not is_long else 'subtracted'} {a} and {b} result: {res}"
                     )
 
             elif v_type == 3:
@@ -601,7 +686,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"{note_prefix} ({display_v}, {display_d}): {'root' if not is_long else 'power'} {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'root' if not is_long else 'power'} {a} and {b} result: {res}"
                     )
 
             elif v_type == 4:
@@ -612,7 +697,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"{note_prefix} ({display_v}, {display_d}): {'modulo' if not is_long else 'floor'} division of {a} and {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): {'modulo' if not is_long else 'floor'} division of {a} and {b} result: {res}"
                     )
 
         # --- NOTE E: THE TRANSFORMER (Bitwise & Unary) ---
@@ -647,7 +732,7 @@ class Symphony_Stack:
                 self.push(res)
                 if p:
                     print(
-                        f"{note_prefix} ({display_v}, {display_d}): bitwise {op} on {a}, {b} result {res}"
+                        f"{note_prefix} ({display_v}, {display_d}): bitwise {op} on {a}, {b} result: {res}"
                     )
 
             elif v_type == 2:
@@ -672,11 +757,11 @@ class Symphony_Stack:
                 if not is_long:
                     a, b = int(self.pop()), int(self.pop())
                     res = a ^ b
-                    msg = f"bitwise XOR on {a}, {b} result {res}"
+                    msg = f"bitwise XOR on {a}, {b} result: {res}"
                 else:
                     a = int(self.pop())
                     res = ~a
-                    msg = f"bitwise NOT on {a} result {res}"
+                    msg = f"bitwise NOT on {a} result: {res}"
                 self.push(res)
                 if p:
                     print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
@@ -853,7 +938,7 @@ class Symphony_Stack:
                     print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
         # --- NOTE A: THE NAVIGATOR (Control Flow) ---
-        # Note A jumps to labels or halts the performance.
+        # Note A jumps to labels.
         elif isinstance(token, A_Note_Token) or isinstance(token, A_Sharp_Note_Token):
             target = token.target_label
             should_jump = False
@@ -874,23 +959,25 @@ class Symphony_Stack:
                 jump_type = "positive" if not is_long else "negative"
 
             elif v_type == 2:
-                # Staccato: Unconditional jump (The most common flow change).
-                # Tenuto: Jump to previous label.
+                # Staccato: Unconditional jump.
                 if not is_long:
                     should_jump = True
                     jump_type = "unconditional"
                 else:
+                    # Tenuto: Jump to previous label IN THE CURRENT MATRIX.
                     current_ip = self.instruction_pointer
                     prev_label_name = ""
-                    prev_label_ip = -1
+                    prev_label_row = -1
 
-                    for label_name, label_ip in self.labels.items():
-                        if label_ip < current_ip:
-                            prev_label_name = label_name
-                            prev_label_ip = max(prev_label_ip, label_ip)
+                    for label_name, (l_matrix, l_row) in self.labels.items():
+                        # Only look for labels within the same section/matrix we are currently playing.
+                        if l_matrix is self.current_matrix and l_row < current_ip:
+                            if l_row > prev_label_row:
+                                prev_label_name = label_name
+                                prev_label_row = l_row
 
-                    if prev_label_ip != -1:
-                        self.instruction_pointer = prev_label_ip - 1
+                    if prev_label_row != -1:
+                        self.instruction_pointer = prev_label_row - 1
                         if p:
                             print(
                                 f"{note_prefix} ({display_v}, {display_d}): jumped to previous label '{prev_label_name}'"
@@ -898,15 +985,15 @@ class Symphony_Stack:
                     else:
                         if p:
                             print(
-                                f"{note_prefix} ({display_v}, {display_d}): no previous label found, no jump performed"
+                                f"{note_prefix} ({display_v}, {display_d}): no previous label found in this section"
                             )
 
-                    # Skip the rest since we already jumped.
+                    # Exit early as we handled the IP change.
                     return
 
             elif v_type == 3:
-                # Staccato: Jump if top two are equal (a == b).
-                # Tenuto: Jump if top two are unequal (a != b).
+                # Staccato: Jump if top two are equal.
+                # Tenuto: Jump if unequal.
                 a, b = self.pop(), self.pop()
                 should_jump = a == b if not is_long else a != b
                 jump_type = "equality" if not is_long else "inequality"
@@ -918,23 +1005,27 @@ class Symphony_Stack:
                 should_jump = a > b if not is_long else a < b
                 jump_type = f"comparison: {a} {'greater than' if not is_long else 'less than'} {b}"
 
+            # --- Execution of Targeted Jumps ---
             if target in self.labels:
                 if should_jump:
-                    self.instruction_pointer = self.labels[target] - 1
+                    target_matrix, target_row = self.labels[target]
+                    # Switch the active matrix context and the pointer.
+                    self.current_matrix = target_matrix
+                    self.instruction_pointer = target_row - 1
+
                 if p:
+                    status = "jumped" if should_jump else "skipped"
                     print(
-                        f"{note_prefix} ({display_v}, {display_d}): jump to '{target}' ({jump_type}) result: {should_jump}"
+                        f"{note_prefix} ({display_v}, {display_d}): jump to '{target}' ({jump_type}) result: {status}"
                     )
             else:
                 if p:
-                    if target is None:
-                        print(
-                            f"{note_prefix} ({display_v}, {display_d}): no target label specified"
-                        )
-                    else:
-                        print(
-                            f"{note_prefix} ({display_v}, {display_d}): label '{target}' not found"
-                        )
+                    msg = (
+                        "no target label specified"
+                        if target is None
+                        else f"label '{target}' not found"
+                    )
+                    print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
         # --- NOTE B: THE CRITIC (Logic/Comparison) ---
         # Note B compares values and pushes 1.0 (True) or 0.0 (False) onto the stack.
@@ -999,7 +1090,7 @@ class Symphony_Stack:
             self.push(result_val)
             if p:
                 print(
-                    f"{note_prefix} ({display_v}, {display_d}): logic {a} {op} {b} result {result_val}"
+                    f"{note_prefix} ({display_v}, {display_d}): logic {a} {op} {b} result: {result_val}"
                 )
 
         # --- DRUMS: PERCUSSION (No Logic Yet) ---

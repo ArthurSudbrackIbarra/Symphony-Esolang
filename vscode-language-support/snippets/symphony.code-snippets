@@ -16,7 +16,12 @@
   },
   "Call": {
     "prefix": "call",
-    "body": ["[call ${1:section_name}]"],
+    "body": ["[call ${1:section_name} ${2:count}]"],
+    "description": "Invokes the specified section, optionally repeating it 'count' times."
+  },
+  "Inject": {
+    "prefix": "inject",
+    "body": ["[inject ${1:section_name}]"],
     "description": "Injects the specified section's lines into the performance at this location (Structural Injection)."
   },
   "Overlay": {

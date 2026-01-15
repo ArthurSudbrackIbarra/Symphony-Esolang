@@ -28,6 +28,8 @@ section push_50_to_stack {
 f d1000            // Print '50' (top of stack), then pop it.
                    // At this point, the stack is empty.
 
-// Call the section again to push another 50, then print it.
-[call push_50_to_stack]
-f d1000            // Print '50' again.
+// Call the section twice in a row by specifying '2' as an argument.
+// This pushes two 50s onto the stack.
+[call push_50_to_stack 2]
+f d1000            // Print '50' (first value).
+f d1000            // Print '50' again (second value).

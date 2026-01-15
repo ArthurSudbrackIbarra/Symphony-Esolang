@@ -581,6 +581,21 @@ class Force_Instrument_Token(Base_Token):
         return f"{self.__class__.__name__}(Enable={self.enable}, InstrumentID={self.instrument_id})"
 
 
+class Call_Token(Base_Token):
+    """Call Instruction."""
+
+    def __init__(self, section_name: str, repeat_count: int):
+        super().__init__(is_macro=True)
+        self.section_name = section_name
+        self.repeat_count = repeat_count
+
+    def to_symphony_syntax(self) -> str:
+        return macro_to_symphony_syntax("call", self.section_name, self.repeat_count)
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(SectionName={self.section_name}, RepeatCount={self.repeat_count})"
+
+
 class End_Token(Base_Token):
     """End Instruction."""
 

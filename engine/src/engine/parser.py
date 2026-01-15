@@ -1,5 +1,5 @@
 import re
-from typing import List, Union, Dict, Any, Tuple
+from typing import List, Union, Dict, Tuple
 from engine.constants import NOTE_CLASSES_BY_PITCH
 from engine.tokens import (
     Start_Token,
@@ -28,6 +28,7 @@ from engine.tokens import (
     Percussion_Token_Config,
     Percussion_Token,
     Force_Octave_Token,
+    Call_Token,
 )
 
 
@@ -37,60 +38,88 @@ class Symphony_Parser:
     def __init__(self):
         pass
 
-    def parse_file(self, file_path: str) -> List[List[Base_Token]]:
+    def parse_file(
+        self, file_path: str
+    ) -> Tuple[List[List[Base_Token]], Dict[str, List[List[Base_Token]]]]:
         """
-        Reads a file and parses it into a matrix of tokens.
+        Reads a Symphony source file and transforms it into a dual-component output:
+        1. A flattened, executable score matrix (all macros resolved).
+        2. A library of tokenized sections (reusable templates).
 
         Process Flow:
-        1. Read raw lines.
-        2. Preprocess [empty-lines]: Expand macros into actual empty lines.
-        3. Preprocess Sections: Extract and remove section definitions.
-        4. Preprocess Overlays: Apply [overlay] instructions by merging section text into lines.
-        5. Tokenize: Convert the final processed lines into executable tokens.
+        1. Read raw lines from the source.
+        2. Preprocess [empty-lines]: Expand into raw silence beats.
+        3. Preprocess Sections: Extract raw section blocks and remove from main flow.
+        4. Preprocess Overlays: Merge section content into the main track timeline.
+        5. Tokenize Score: Convert the processed main track into a token matrix.
+        6. Tokenize Sections: Individually convert extracted sections into token matrices.
+
+        Returns a Tuple containing:
+            - score_matrix: List[List[Base_Token]] (The final playable score).
+            - sections: Dict[str, List[List[Base_Token]]] (Library of reusable section tokens).
         """
         with open(file_path, "r") as f:
             lines = f.readlines()
 
         # --- PRE-PROCESS STEP 1: EXPAND EMPTY-LINES MACROS ---
-        # This macro wipes the rest of the line and inserts N empty lines below it.
+        # Replaces [empty-lines N] with N actual empty strings to preserve timing.
         lines = self._expand_empty_lines_macro(lines)
 
         # --- PRE-PROCESS STEP 2: EXTRACT SECTIONS ---
-        # Extract section blocks into a dictionary and remove them from the main flow.
-        lines, sections = self._extract_sections(lines)
+        # Isolates 'section name { ... }' blocks into a dictionary of strings.
+        lines, sections_str = self._extract_sections(lines)
 
-        # --- PRE-PROCESS STEP 3: RESOLVE CALLS ---
-        # This resolves [call section_name] by inserting the raw section lines
-        # directly into the main line list at that position.
-        lines = self._resolve_section_calls(lines, sections)
+        # --- PRE-PROCESS STEP 3: RESOLVE INJECTIONS ([inject]) ---
+        # Replaces [inject section_name] with the full content of that section.
+        lines = self._resolve_section_injections(lines, sections_str)
 
         # --- PRE-PROCESS STEP 4: APPLY OVERLAYS ([overlay]) ---
-        # Apply the logic of [overlay] commands, merging section content into the main track.
-        lines = self._apply_overlays(lines, sections)
+        # Merges section content into the main track based on active [overlay] tags.
+        lines = self._apply_overlays(lines, sections_str)
 
-        # Note: [overlay] and [empty-lines] macros are fully processed and removed at this point.
-        # They are non-executable instructions that affect line structure only.
-        # They are not tokenized into the final token stream and are not interpreted at runtime.
-
-        # Clean up lines after preprocessing to remove redundant semicolons and extra whitespace.
-        # For example, after macro expansion or overlay merging, lines like "note;; note" may appear.
-        # This step ensures that only meaningful instructions remain, resulting in "note; note".
+        # --- PRE-PROCESS STEP 5: SANITIZATION ---
+        # Remove redundant semicolons and whitespace created during macro expansion.
         sanitized_lines = []
         for line in lines:
             parts = [part.strip() for part in line.split(";") if part.strip()]
             sanitized_line = "; ".join(parts)
             sanitized_lines.append(sanitized_line)
 
-        # --- FINAL STEP: TOKENIZATION ---
-        # Parse the "flattened" text into actual tokens.
-        matrix: List[List[Base_Token]] = []
-        for line in sanitized_lines:
+        # --- FINAL STEP: SCORE TOKENIZATION ---
+        # Convert the "flattened" text of the main track into executable tokens.
+        score_matrix: List[List[Base_Token]] = []
+        defined_labels = set()  # Track labels globally
+        for line_idx, line in enumerate(sanitized_lines):
             tokens = self.parse_line(line)
-            # Add the row to the matrix if it contains tokens (even Empty_Token counts as a beat).
             if tokens:
-                matrix.append(tokens)
+                for t in tokens:
+                    if isinstance(t, Label_Token):
+                        if t.label_name in defined_labels:
+                            raise ValueError(
+                                f"Duplicate label error: '::{t.label_name}::' redefined in main score at line {line_idx + 1}"
+                            )
+                        defined_labels.add(t.label_name)
+                score_matrix.append(tokens)
 
-        return matrix
+        # Separately tokenize the "inert templates" stored in sections_str.
+        # This allows the stack to reference and reuse these sections later, during execution.
+        sections: Dict[str, List[List[Base_Token]]] = {}
+        for section_name, section_lines in sections_str.items():
+            section_token_matrix: List[List[Base_Token]] = []
+            for row_idx, line in enumerate(section_lines):
+                tokens = self.parse_line(line)
+                if tokens:
+                    for t in tokens:
+                        if isinstance(t, Label_Token):
+                            if t.label_name in defined_labels:
+                                raise ValueError(
+                                    f"Duplicate label error: '::{t.label_name}::' redefined in section '{section_name}' at row {row_idx + 1}"
+                                )
+                            defined_labels.add(t.label_name)
+                    section_token_matrix.append(tokens)
+            sections[section_name] = section_token_matrix
+
+        return score_matrix, sections
 
     # =========================================================================
     # PRE-PROCESSING HELPERS
@@ -182,11 +211,11 @@ class Symphony_Parser:
 
         return cleaned_lines, sections
 
-    def _resolve_section_calls(
+    def _resolve_section_injections(
         self, lines: List[str], sections: Dict[str, List[str]]
     ) -> List[str]:
         """
-        Scans for [call section_name]. Replaces the line containing the macro
+        Scans for [inject section_name]. Replaces the line containing the macro
         with the full contents of that section.
         """
         final_lines = []
@@ -195,8 +224,8 @@ class Symphony_Parser:
             parts = line.split("//", 1)
             content = parts[0]
 
-            # Match [call name]
-            match = re.search(r"\[call\s+(\w+)\]", content, re.IGNORECASE)
+            # Match [inject name]
+            match = re.search(r"\[inject\s+(\w+)\]", content, re.IGNORECASE)
 
             if match:
                 section_name = match.group(1)
@@ -206,7 +235,7 @@ class Symphony_Parser:
                         final_lines.append(section_line)
                 else:
                     raise ValueError(
-                        f"Section '{section_name}' not defined for [call]."
+                        f"Section '{section_name}' not defined for [inject]."
                     )
             else:
                 final_lines.append(line)
@@ -491,6 +520,16 @@ class Symphony_Parser:
                 return Add_Duration_Token(int(parts[1]))
             if head == "add-velocity":
                 return Add_Velocity_Token(int(parts[1]))
+
+            if head == "call":
+                section_name = parts[1]
+                repeat_count = 1
+                if len(parts) > 2:
+                    if parts[2].isdigit():
+                        repeat_count = int(parts[2])
+                    else:
+                        raise ValueError("call repeat count must be a number")
+                return Call_Token(section_name, repeat_count)
 
             raise ValueError(f"Unknown macro instruction: {head}")
 

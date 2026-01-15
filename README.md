@@ -169,6 +169,8 @@ f v35       // Print as raw number.
 a :verse:
 ```
 
+**Section Context:** Jumps performed within a `section` via `[call]` are local to that section.
+
 ### How Jumps Work
 
 1. **Audio Flow:** When a jump occurs, the audio engine immediately moves to the time-marker of the label.
@@ -185,10 +187,11 @@ Think of a section as a "blueprint" or a "function definition" that stays dorman
 
 ### Invoking a Section
 
-There are two primary ways to bring a section into your performance:
+There are three ways to utilize a section:
 
-- **`[call <name>]` (Injection):** Use this for **linear logic**. It acts like a function call, pasting the section’s instructions directly into the main sequence, moving the playhead forward as it expands.
-- **`[overlay <name>]` (Merging):** Use this for **multitracking**. It layers the section’s notes on top of your main timeline, allowing multiple instruments to play simultaneously without expanding the "length" of the main track.
+- **`[call <name>]` (Runtime Function):** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the section to execute its logic/music, and then **returns** to the exact point it left off.
+- **`[inject <name>]` (Generation Injection):** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
+- **`[overlay <name>]` (Merging):** A pre-processor command that layers the section’s notes on top of your main timeline...
 
 ### Why Use Sections?
 
@@ -397,21 +400,19 @@ Inserts a specific number of empty beats (rests) into the track. This is the pri
 
   _Result: Plays C4, waits for 3 beats of silence, then plays G4._
 
-#### `[call <section_name>]`
+#### `[inject <section_name>]`
 
 Acts as a "template expander." It takes the entire body of a defined `section` and injects it directly into the main track at that exact location.
 
-- **How it works:** It is essentially a copy-paste command. If the section contains 8 lines of music, `[call]` will expand the main file by 8 lines.
+- **How it works:** It is essentially a copy-paste command. If the section contains 8 lines of music, `[inject]` will expand the main file by 8 lines.
 - **Example:**
 
   ```text
-  [call drum_intro]
-  [call verse_melody]
+  [inject drum_intro]
+  [inject verse_melody]
   ```
 
   _Result: The parser expands these into the full raw instructions defined in those sections._
-
-In terms of programming logic, you can think of the `[call]` instruction as a standard **method or function call:** you can define a section that performs a complex sequence of operations — such as pushing the value `10` five times and summing them — and then "invoke" that section anywhere in your main track whenever you need that logic injected to produce a `50` on top of the stack.
 
 ### Overlay Macros (Multitracking)
 
@@ -430,16 +431,15 @@ Unlike Structural Macros, `[overlay]` commands **can** be placed on the same lin
 - **Non-Destructive:** Overlays merge notes into existing lines. If your main track has a `c4` and your overlay has a `g4`, the generated line will become `c4; g4`.
 - **Automatic Padding:** If your main track ends but an overlay is set to a specific `count`, the parser will automatically generate "virtual lines" to ensure the overlay completes its cycles.
 
-### Comparison: `[call]` vs. `[overlay]`
+### Comparison: `[call]` vs. `[inject]` vs. `[overlay]`
 
-To make the "Injection vs. Merging" concept even clearer, here is how they differ in terms of the final generated file:
-
-| Feature       | `[call <name>]`                                           | `[overlay <name>]`                                   |
-| ------------- | --------------------------------------------------------- | ---------------------------------------------------- |
-| **Logic**     | **Injection:** Pastes section lines _between_ main lines. | **Merging:** Layers section lines _onto_ main lines. |
-| **Placement** | Must be on its own line (Single-line macro).              | Can be inline with other notes/macros via `;`.       |
-| **Timing**    | Moves the "playhead" forward as it expands.               | Stays "on top" of the current timeline.              |
-| **Best Use**  | Reusing a verse, bridge, or a "function" of logic.        | Adding drums, basslines, or harmonies to a melody.   |
+| Feature      | `[call <name>]`                          | `[inject <name>]`                               | `[overlay <name>]`                         |
+| ------------ | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| **Type**     | **Runtime**                              | **Generation**                                  | **Generation**                             |
+| **Logic**    | **Function Call:** Executes and returns. | **Injection:** Pastes lines between main lines. | **Merging:** Layers lines onto main lines. |
+| **Timing**   | Happens "live" during performance.       | Expands the file size before play.              | Stays "on top" of the timeline.            |
+| **Playhead** | Jumps away and comes back.               | Moves forward as it expands.                    | Does not move the main playhead.           |
+| **Best Use** | Complex logic, loops, or recursion.      | Reusing structural verses/bridges.              | Adding drums or parallel harmonies.        |
 
 ## 📚 Learning by Example
 
