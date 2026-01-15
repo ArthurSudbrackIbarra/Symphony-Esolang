@@ -81,15 +81,6 @@ class Symphony_Parser:
             sanitized_line = "; ".join(parts)
             sanitized_lines.append(sanitized_line)
 
-        # ! Remove later...
-        for idx, line in enumerate(sanitized_lines):
-            print(f"{idx:03}: {line}")
-        print("\n--- SECTIONS DEFINED ---")
-        for name, content in sections.items():
-            print(f"Section '{name}':")
-            for cidx, cline in enumerate(content):
-                print(f"  {cidx:03}: {cline}")
-
         # --- FINAL STEP: TOKENIZATION ---
         # Parse the "flattened" text into actual tokens.
         matrix: List[List[Base_Token]] = []
