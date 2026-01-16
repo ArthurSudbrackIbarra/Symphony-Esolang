@@ -169,8 +169,6 @@ f v35       // Print as raw number.
 a :verse:
 ```
 
-**Section Context:** Jumps performed within a `section` via `[call]` are local to that section.
-
 ### How Jumps Work
 
 1. **Audio Flow:** When a jump occurs, the audio engine immediately moves to the time-marker of the label.
@@ -181,7 +179,7 @@ a :verse:
 
 ## 🏗 Sections (Reusable Sequences)
 
-Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it using a [Generation Macro](#generation-macros).
+Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it.
 
 Think of a section as a "blueprint" or a "function definition" that stays dormant until you choose to manifest it in your score.
 
@@ -190,8 +188,8 @@ Think of a section as a "blueprint" or a "function definition" that stays dorman
 There are three ways to utilize a section:
 
 - **`[call <name>]` (Runtime Function):** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the section to execute its logic/music, and then **returns** to the exact point it left off.
-- **`[inject <name>]` (Generation Injection):** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
-- **`[overlay <name>]` (Merging):** A pre-processor command that layers the section’s notes on top of your main timeline...
+- **`(inject <name>)` (Generation Injection):** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
+- **`(overlay <name>)` (Merging):** A pre-processor command that layers the section’s notes on top of your main timeline...
 
 ### Why Use Sections?
 
@@ -199,7 +197,7 @@ There are three ways to utilize a section:
 2. **DRY (Don't Repeat Yourself):** Define a drum loop or a complex mathematical routine once and reuse it throughout the score.
 3. **Unlimited Layering:** You can overlay as many sections as you want simultaneously. You could have one section for a kick drum, one for a hi-hat, and three different sections for parallel bass harmonies, all playing alongside your main melody.
 
-### Example: Using `[overlay]` to Layer Sections
+### Example: Using `(overlay)` to Layer Sections
 
 ```text
 section kick_drum {
@@ -214,13 +212,11 @@ section simple_bass {
 
 // === Main Performance ===
 
-[overlay kick_drum on]; [overlay simple_bass on] // Overlay both sections.
+(overlay kick_drum on); (overlay simple_bass on) // Overlay both sections.
 c // Will play c (from main) + p36 v110 (from kick_drum) + c2 i33 v60 (from simple_bass).
 d // Will play d + p36 v90 + p49 + g1 i33 v60 d800.
 e // Will play e + p36 v110 + c2 i33 v60 (the section content loops)...
 ```
-
-> [WARNING] **Constraint:** Sections are primarily intended for notes (both musical and logical). You should **not** nest section definitions inside one another, nor should you use **Labels** inside a section. Doing so may cause unexpected behavior in the execution pointer.
 
 ## 🛠 The Instruction Set
 
@@ -314,7 +310,9 @@ Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a
 
 ## Macros
 
-Symphony uses two types of silent instructions to control the environment.
+Macros are special high-level instructions that control the environment and structure of your Symphony program. They do not produce sound or manipulate the stack directly but instead modify how the performance is executed or how the score is generated.
+
+There are two distinct types of macros in Symphony:
 
 1. **Performance Macros `[]` (Runtime):** These occur **live** as the music plays. When the playhead hits a bracketed instruction, the engine executes it immediately.
 2. **Generation Macros `()` (Parse-time):** These occur **before** the music starts. They are pre-processor commands that physically reshape the score (adding lines, merging tracks) before the first note is ever played.
@@ -421,20 +419,20 @@ Acts as a "template expander." It takes the entire body of a defined `section` a
 
 The `(overlay)` macro is the most powerful generation tool in Symphony. It transforms the sequencer from a single-track flow into a **multitrack workstation** by layering section content onto your main timeline without moving the "playhead" forward.
 
-Unlike Structural Macros, `(overlay)` commands **can** be placed on the same line as other instructions using the semicolon `;` operator.
+Unlike Structural Macros, `(overlay)` commands **can** be placed on the same line as other instructions using the semicolon `;` operator. This allows you to start multiple overlays simultaneously.
 
-| Parameter     | Function                                                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`on`**      | Starts merging the section into the main track. The section begins on the **next line** and will loop until turned off or until the main track ends. |
-| **`off`**     | Immediately stops the generation/merging of that specific section.                                                                                   |
-| **`<digit>`** | Merges the section for a fixed number of cycles (e.g., `(overlay bass 2)` plays the bass section twice then stops).                                  |
+| Parameter     | Function                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`on`**      | Starts merging the section into the main track. The section begins on the **\*next line\*** and will loop until turned off or until the main track ends (program termination). |
+| **`off`**     | Immediately stops the generation/merging of that specific section.                                                                                                             |
+| **`<digit>`** | Merges the section for a fixed number of cycles (e.g., `(overlay bass 2)` plays the bass section twice then stops).                                                            |
 
 **Key Behavior:**
 
 - **Non-Destructive:** Overlays merge notes into existing lines. If your main track has a `c4` and your overlay has a `g4`, the generated line will become `c4; g4`.
 - **Automatic Padding:** If your main track ends but an overlay is set to a specific `count`, the parser will automatically generate "virtual lines" to ensure the overlay completes its cycles.
 
-### Comparison: `[call]` vs. `[inject]` vs. `[overlay]`
+### Comparison: `[call]` vs. `(inject)` vs. `(overlay)`
 
 | Feature      | `[call <name>]`                          | `(inject <name>)`                               | `(overlay <name>)`                         |
 | ------------ | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------ |
@@ -446,7 +444,7 @@ Unlike Structural Macros, `(overlay)` commands **can** be placed on the same lin
 
 ## 📚 Learning by Example
 
-If you want to see Symphony in action, check out the **[Demos Directory](engine/samples/demo)**. These files are annotated programs designed to teach you the language from the ground up:
+If you want to see Symphony in action, check out the **[Demos Directory](engine/samples/demo)**. These files are annotated programs designed to teach you the language from the ground up.
 
 ## 🚀 Running Your Symphony
 

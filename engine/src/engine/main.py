@@ -148,16 +148,16 @@ def execute_symphony_file(
     stack.reset()
 
     # ! Remove later... Print final score and final sections.
-    print("Final Score:")
-    for row in score:
-        print(" ".join(str(token) for token in row))
-    print("\nFinal Sections:")
-    for section_name, section_matrix in sections.items():
-        print(f"Section: {section_name}")
-        for row in section_matrix:
-            print(" ".join(str(token) for token in row))
-        print()
-    input("Press enter to start execution...")
+    # print("Final Score:")
+    # for row in score:
+    #     print(" ".join(str(token) for token in row))
+    # print("\nFinal Sections:")
+    # for section_name, section_matrix in sections.items():
+    #     print(f"Section: {section_name}")
+    #     for row in section_matrix:
+    #         print(" ".join(str(token) for token in row))
+    #     print()
+    # input("Press enter to start execution...")
 
     try:
         stack.run_score(score, sections)
