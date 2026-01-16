@@ -42,53 +42,74 @@ class Symphony_Parser:
         self, file_path: str
     ) -> Tuple[List[List[Base_Token]], Dict[str, List[List[Base_Token]]]]:
         """
-        Reads a Symphony source file and transforms it into a dual-component output:
-        1. A flattened, executable score matrix (all macros resolved).
-        2. A library of tokenized sections (reusable templates).
+        Reads a Symphony source file and transforms it into a dual-component output.
 
-        Process Flow:
-        1. Read raw lines from the source.
-        2. Preprocess [empty-lines]: Expand into raw silence beats.
-        3. Preprocess Sections: Extract raw section blocks and remove from main flow.
-        4. Preprocess Overlays: Merge section content into the main track timeline.
-        5. Tokenize Score: Convert the processed main track into a token matrix.
-        6. Tokenize Sections: Individually convert extracted sections into token matrices.
-
-        Returns a Tuple containing:
-            - score_matrix: List[List[Base_Token]] (The final playable score).
-            - sections: Dict[str, List[List[Base_Token]]] (Library of reusable section tokens).
+        Updated Flow:
+        1. Expand Empty Lines (Text Pre-proc).
+        2. Extract Sections (Populate the Library).
+        3. Bake Sections (Resolve macros INSIDE sections recursively).
+        4. Resolve Main Track (Apply macros to the main score).
+        5. Tokenize.
         """
         with open(file_path, "r") as f:
             lines = f.readlines()
 
-        # --- PRE-PROCESS STEP 1: EXPAND EMPTY-LINES MACROS ---
-        # Replaces [empty-lines N] with N actual empty strings to preserve timing.
+        # --- STEP 1: EXPAND EMPTY-LINES MACROS ---
+        # We do this globally first because it's just raw text expansion.
         lines = self._expand_empty_lines_macro(lines)
 
-        # --- PRE-PROCESS STEP 2: EXTRACT SECTIONS ---
-        # Isolates 'section name { ... }' blocks into a dictionary of strings.
-        lines, sections_str = self._extract_sections(lines)
+        # --- STEP 2: EXTRACT SECTIONS (The "Scanner" Pass) ---
+        # We immediately separate the 'main track' from the 'library'.
+        # Now 'main_lines' has holes where sections were, and 'sections_str'
+        # contains the raw text of every section.
+        main_lines, sections_str = self._extract_sections(lines)
 
-        # --- PRE-PROCESS STEP 3: RESOLVE INJECTIONS ([inject]) ---
-        # Replaces [inject section_name] with the full content of that section.
-        lines = self._resolve_section_injections(lines, sections_str)
+        # --- STEP 3: BAKE THE SECTIONS (The "Recursive" Pass) ---
+        # We allow sections to use macros too. For example, 'Chorus' might
+        # (inject) a 'BassLine' or use an (overlay).
+        # We process the library items so they are "ready to use" by the main track.
 
-        # --- PRE-PROCESS STEP 4: APPLY OVERLAYS ([overlay]) ---
-        # Merges section content into the main track based on active [overlay] tags.
-        lines = self._apply_overlays(lines, sections_str)
+        # Note: We iterate over a copy of keys to safely modify the dictionary values.
+        for section_name in list(sections_str.keys()):
+            raw_content = sections_str[section_name]
 
-        # --- PRE-PROCESS STEP 5: SANITIZATION ---
-        # Remove redundant semicolons and whitespace created during macro expansion.
+            # 3a. Resolve injections inside this section.
+            # (e.g., Section A injects Section B).
+            baked_content = self._resolve_section_injections(raw_content, sections_str)
+
+            # 3b. Apply overlays inside this section.
+            # (e.g., Section A has a drum overlay on top of it).
+            baked_content = self._apply_overlays(baked_content, sections_str)
+
+            # Update the library with the processed version.
+            sections_str[section_name] = baked_content
+
+        # --- STEP 4: RESOLVE MAIN TRACK ---
+        # Now that the library (sections_str) is fully processed, we apply it
+        # to the main track.
+
+        # 4a. Inject sections into main track.
+        main_lines = self._resolve_section_injections(main_lines, sections_str)
+
+        # 4b. Apply overlays to main track.
+        main_lines = self._apply_overlays(main_lines, sections_str)
+
+        # --- STEP 5: SANITIZATION ---
         sanitized_lines = []
-        for line in lines:
+        for line in main_lines:
             parts = [part.strip() for part in line.split(";") if part.strip()]
-            sanitized_line = "; ".join(parts)
-            sanitized_lines.append(sanitized_line)
+            # Only add if there is content.
+            if parts:
+                sanitized_line = "; ".join(parts)
+                sanitized_lines.append(sanitized_line)
+            elif not line.strip():
+                # Keep empty lines for timing.
+                sanitized_lines.append("")
 
-        # --- FINAL STEP: SCORE TOKENIZATION ---
-        # Convert the "flattened" text of the main track into executable tokens.
+        # --- STEP 6: SCORE TOKENIZATION ---
         score_matrix: List[List[Base_Token]] = []
-        defined_labels = set()  # Track labels globally
+        defined_labels = set()
+
         for line_idx, line in enumerate(sanitized_lines):
             tokens = self.parse_line(line)
             if tokens:
@@ -101,21 +122,23 @@ class Symphony_Parser:
                         defined_labels.add(t.label_name)
                 score_matrix.append(tokens)
 
-        # Separately tokenize the "inert templates" stored in sections_str.
-        # This allows the stack to reference and reuse these sections later, during execution.
+        # --- STEP 7: SECTION TOKENIZATION ---
+        # We tokenize the "Baked" sections so they can be Called/looped dynamically at runtime.
         sections: Dict[str, List[List[Base_Token]]] = {}
         for section_name, section_lines in sections_str.items():
             section_token_matrix: List[List[Base_Token]] = []
+            section_labels = set()
+
             for row_idx, line in enumerate(section_lines):
                 tokens = self.parse_line(line)
                 if tokens:
                     for t in tokens:
                         if isinstance(t, Label_Token):
-                            if t.label_name in defined_labels:
+                            if t.label_name in section_labels:
                                 raise ValueError(
-                                    f"Duplicate label error: '::{t.label_name}::' redefined in section '{section_name}' at row {row_idx + 1}"
+                                    f"Duplicate label error: '::{t.label_name}::' redefined in section '{section_name}' at line {row_idx + 1}"
                                 )
-                            defined_labels.add(t.label_name)
+                            section_labels.add(t.label_name)
                     section_token_matrix.append(tokens)
             sections[section_name] = section_token_matrix
 
@@ -127,7 +150,7 @@ class Symphony_Parser:
 
     def _expand_empty_lines_macro(self, lines: List[str]) -> List[str]:
         """
-        Scans for [empty-lines N]. If found (and not commented out), it effectively
+        Scans for (empty-lines N). If found (and not commented out), it effectively
         replaces that line (and subsequent virtual lines) with N empty strings.
         """
         new_lines = []
@@ -136,8 +159,8 @@ class Symphony_Parser:
             parts = line.split("//", 1)
             content = parts[0]
 
-            # Regex to capture: [empty-lines 5]
-            match = re.search(r"\[empty-lines\s+(\d+)\]", content, re.IGNORECASE)
+            # Regex to capture: (empty-lines 5)
+            match = re.search(r"\(empty-lines\s+(\d+)\)", content, re.IGNORECASE)
 
             if match:
                 count = int(match.group(1))
@@ -215,7 +238,7 @@ class Symphony_Parser:
         self, lines: List[str], sections: Dict[str, List[str]]
     ) -> List[str]:
         """
-        Scans for [inject section_name]. Replaces the line containing the macro
+        Scans for (inject section_name). Replaces the line containing the macro
         with the full contents of that section.
         """
         final_lines = []
@@ -224,8 +247,8 @@ class Symphony_Parser:
             parts = line.split("//", 1)
             content = parts[0]
 
-            # Match [inject name]
-            match = re.search(r"\[inject\s+(\w+)\]", content, re.IGNORECASE)
+            # Match (inject name)
+            match = re.search(r"\(inject\s+(\w+)\)", content, re.IGNORECASE)
 
             if match:
                 section_name = match.group(1)
@@ -235,7 +258,7 @@ class Symphony_Parser:
                         final_lines.append(section_line)
                 else:
                     raise ValueError(
-                        f"Section '{section_name}' not defined for [inject]."
+                        f"Section '{section_name}' not defined for (inject)."
                     )
             else:
                 final_lines.append(line)
@@ -246,7 +269,7 @@ class Symphony_Parser:
         self, lines: List[str], sections: Dict[str, List[str]]
     ) -> List[str]:
         """
-        Iterates through the main lines. Handles [overlay] instructions to update active overlays.
+        Iterates through the main lines. Handles (overlay) instructions to update active overlays.
         Merges section content into the main lines based on active overlays.
         """
         final_lines = []
@@ -260,10 +283,10 @@ class Symphony_Parser:
             content_part = line_parts[0]
             comment_part = line_parts[1] if len(line_parts) > 1 else ""
 
-            # --- 1. Detect and Process [overlay] Instructions ---
-            # Finds all [overlay ...] tags in the executable content part.
+            # --- 1. Detect and Process (overlay) Instructions ---
+            # Finds all (overlay ...) tags in the executable content part.
             overlay_matches = re.findall(
-                r"\[overlay\s+([\w\d]+)(?:\s+([\w\d]+))?\]", content_part, re.IGNORECASE
+                r"\(overlay\s+([\w\d]+)(?:\s+([\w\d]+))?\)", content_part, re.IGNORECASE
             )
 
             processed_content = content_part
@@ -291,12 +314,12 @@ class Symphony_Parser:
                 )
 
                 # Remove the tag AND any immediately following semicolon.
-                # Pattern: [overlay name arg] followed optionally by whitespace then optionally a semicolon.
+                # Pattern: (overlay name arg) followed optionally by whitespace then optionally a semicolon.
                 pattern_str = (
-                    re.escape(f"[overlay {section_name}")
+                    re.escape(f"(overlay {section_name}")
                     + r"(?:\s+"
                     + re.escape(mode_arg or "")
-                    + r")?\]\s*;?"
+                    + r")?\)\s*;?"
                 )
                 processed_content = re.sub(
                     pattern_str, "", processed_content, count=1, flags=re.IGNORECASE
@@ -339,22 +362,28 @@ class Symphony_Parser:
 
             # --- 3. Construct Final Line ---
             # Combine: Processed Main Content + Overlay Additions + Original Comments.
-
             final_content = processed_content.strip()
-
             if current_beat_additions:
                 separator = "; " if final_content else ""
                 final_content = (
                     final_content + separator + "; ".join(current_beat_additions)
                 )
 
-            # Reattach comment if it existed.
-            if comment_part:
-                final_line = f"{final_content} // {comment_part}"
-            else:
-                final_line = final_content
+            # Determine if this line should actually exist in the score.
+            # If the line is empty, has no merged audio, but had overlay instructions,
+            # it is a "Setup Line" (0 duration) and should be skipped to avoid a ghost rest.
+            should_emit_line = True
+            if not final_content and not current_beat_additions and overlay_matches:
+                should_emit_line = False
 
-            final_lines.append(final_line)
+            if should_emit_line:
+                # Reattach comment if it existed.
+                if comment_part:
+                    final_line = f"{final_content} // {comment_part}"
+                else:
+                    final_line = final_content
+
+                final_lines.append(final_line)
 
             # --- 4. Update Active Merges for NEXT Line ---
             for update in pending_merges_updates:

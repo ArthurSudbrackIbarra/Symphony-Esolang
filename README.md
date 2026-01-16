@@ -314,7 +314,10 @@ Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a
 
 ## Macros
 
-Macros are silent instructions enclosed in brackets `[]`. They do not play audio or execute stack logic; instead, they control the environment, performance settings, and "force" specific parameters across the entire score.
+Symphony uses two types of silent instructions to control the environment.
+
+1. **Performance Macros `[]` (Runtime):** These occur **live** as the music plays. When the playhead hits a bracketed instruction, the engine executes it immediately.
+2. **Generation Macros `()` (Parse-time):** These occur **before** the music starts. They are pre-processor commands that physically reshape the score (adding lines, merging tracks) before the first note is ever played.
 
 ### Performance Controls
 
@@ -385,7 +388,7 @@ d; f; a;
 
 The following macros must occupy their **own line**. Because they alter the vertical structure of the file (adding or expanding rows), any other instructions placed on the same line will be ignored during the generation process.
 
-#### `[empty-lines <count>]`
+#### `(empty-lines <count>)`
 
 Inserts a specific number of empty beats (rests) into the track. This is the primary tool for managing timing and spacing between musical phrases.
 
@@ -394,37 +397,37 @@ Inserts a specific number of empty beats (rests) into the track. This is the pri
 
   ```text
   c4
-  [empty-lines 3]
+  (empty-lines 3)
   g4
   ```
 
   _Result: Plays C4, waits for 3 beats of silence, then plays G4._
 
-#### `[inject <section_name>]`
+#### `(inject <section_name>)`
 
 Acts as a "template expander." It takes the entire body of a defined `section` and injects it directly into the main track at that exact location.
 
-- **How it works:** It is essentially a copy-paste command. If the section contains 8 lines of music, `[inject]` will expand the main file by 8 lines.
+- **How it works:** It is essentially a copy-paste command. If the section contains 8 lines of music, `(inject)` will expand the main file by 8 lines.
 - **Example:**
 
   ```text
-  [inject drum_intro]
-  [inject verse_melody]
+  (inject drum_intro)
+  (inject verse_melody)
   ```
 
   _Result: The parser expands these into the full raw instructions defined in those sections._
 
 ### Overlay Macros (Multitracking)
 
-The `[overlay]` macro is the most powerful generation tool in Symphony. It transforms the sequencer from a single-track flow into a **multitrack workstation** by layering section content onto your main timeline without moving the "playhead" forward.
+The `(overlay)` macro is the most powerful generation tool in Symphony. It transforms the sequencer from a single-track flow into a **multitrack workstation** by layering section content onto your main timeline without moving the "playhead" forward.
 
-Unlike Structural Macros, `[overlay]` commands **can** be placed on the same line as other instructions using the semicolon `;` operator.
+Unlike Structural Macros, `(overlay)` commands **can** be placed on the same line as other instructions using the semicolon `;` operator.
 
-| Parameter     | Function                                                                                                                           |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **`on`**      | Starts merging the section into the main track. The section begins on the **next line** and will loop infinitely until turned off. |
-| **`off`**     | Immediately stops the generation/merging of that specific section.                                                                 |
-| **`<digit>`** | Merges the section for a fixed number of cycles (e.g., `[overlay bass 2]` plays the bass section twice then stops).                |
+| Parameter     | Function                                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`on`**      | Starts merging the section into the main track. The section begins on the **next line** and will loop until turned off or until the main track ends. |
+| **`off`**     | Immediately stops the generation/merging of that specific section.                                                                                   |
+| **`<digit>`** | Merges the section for a fixed number of cycles (e.g., `(overlay bass 2)` plays the bass section twice then stops).                                  |
 
 **Key Behavior:**
 
@@ -433,7 +436,7 @@ Unlike Structural Macros, `[overlay]` commands **can** be placed on the same lin
 
 ### Comparison: `[call]` vs. `[inject]` vs. `[overlay]`
 
-| Feature      | `[call <name>]`                          | `[inject <name>]`                               | `[overlay <name>]`                         |
+| Feature      | `[call <name>]`                          | `(inject <name>)`                               | `(overlay <name>)`                         |
 | ------------ | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------ |
 | **Type**     | **Runtime**                              | **Generation**                                  | **Generation**                             |
 | **Logic**    | **Function Call:** Executes and returns. | **Injection:** Pastes lines between main lines. | **Merging:** Layers lines onto main lines. |

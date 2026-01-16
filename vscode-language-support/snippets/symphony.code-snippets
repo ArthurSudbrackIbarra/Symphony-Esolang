@@ -16,18 +16,23 @@
   },
   "Call": {
     "prefix": "call",
-    "body": ["[call ${1:section_name} ${2:count}]"],
-    "description": "Invokes the specified section, optionally repeating it 'count' times."
+    "body": ["[call ${1:section_name} ${2:1}]"],
+    "description": "Function Call: The playhead jumps to the section, performs it 'n' times, then returns here."
   },
-  "Inject": {
+  "Empty Lines (Generation)": {
+    "prefix": "empty-lines",
+    "body": ["(empty-lines ${1:count})"],
+    "description": "[Generation] Pre-processor Padding: Expands the score by inserting <count> silent beats (blank lines)."
+  },
+  "Inject (Generation)": {
     "prefix": "inject",
-    "body": ["[inject ${1:section_name}]"],
-    "description": "Injects the specified section's lines into the performance at this location (Structural Injection)."
+    "body": ["(inject ${1:section_name})"],
+    "description": "[Generation] Structural Injection: Physically copy-pastes the section's lines into the score before the performance begins."
   },
-  "Overlay": {
+  "Overlay (Generation)": {
     "prefix": "overlay",
-    "body": ["[overlay ${1:section_name} ${2|on,1,off|}]"],
-    "description": "Layers section content over main track lines for simultaneous playback (Multitracking)."
+    "body": ["(overlay ${1:section_name} ${2|on,1,off|})"],
+    "description": "[Generation] Multitracking: Layers section notes on top of main track lines without advancing the main playhead."
   },
   "Wait (MS)": {
     "prefix": "wait",

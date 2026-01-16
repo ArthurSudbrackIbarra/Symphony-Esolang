@@ -460,7 +460,6 @@ class Symphony_Stack:
                 extra_wait_sec, extra_wait_beats = self.execute_line(row)
 
                 # Lines that are "meta" (labels, calls) don't consume a beat.
-                # This allows jumps/calls to land here and execute the next line's logic instantly.
                 is_meta_line = len(row) == 1 and isinstance(
                     row[0], (Label_Token, Call_Token)
                 )
@@ -470,7 +469,7 @@ class Symphony_Stack:
                     # By default, 1 line = 1 "Unit" of the grid.
                     line_cost_beats = self.line_resolution
 
-                    # 2. Add any explicit waits ([wait-beat])
+                    # 2. Add any explicit waits ([wait-beat]).
                     total_beats_for_line = line_cost_beats + extra_wait_beats
 
                     # 3. Calculate duration of these beats at CURRENT BPM.
@@ -480,7 +479,7 @@ class Symphony_Stack:
                     # 4. Add explicit second waits ([e.g., wait 1000]).
                     line_duration_sec += extra_wait_sec
 
-                    # 5. Update our "Ideal Clock"
+                    # 5. Update our "Ideal Clock".
                     # We maintain the ideal time we SHOULD be at.
                     # This prevents drift. If we lag, the next wait will be shorter.
                     current_beat_cursor += line_duration_sec
