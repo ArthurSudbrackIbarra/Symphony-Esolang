@@ -330,7 +330,7 @@ class Symphony_Midi_Manager:
         with open(output_path, "w") as f:
             f.write("\n".join(symphony_lines))
 
-        print(f"Conversion complete! Saved to: {output_path}")
+        print(f"  Conversion complete! Saved to: {output_path}")
 
     # --- Method 2: Live MIDI Input ---
     def list_midi_inputs(self) -> List[Tuple[int, str]]:
@@ -359,6 +359,10 @@ class Symphony_Midi_Manager:
         track.append(mido.MetaMessage("set_tempo", tempo=tempo))
         last_midi_event_timestamp = pygame.midi.time()
 
+        # State tracking for the live pedal logic.
+        sustain_active = {i: False for i in range(16)}
+        sustained_notes_buffer = {i: [] for i in range(16)}
+
         def ms_to_ticks(ms):
             return round(mido.second2tick(ms / 1000, tpb, tempo))
 
@@ -375,21 +379,93 @@ class Symphony_Midi_Manager:
                     midi_events = input_device.read(50)
                     for event in midi_events:
                         data, timestamp = event
-                        status, note, velocity, _ = data  # type: ignore
+
+                        # Unpack generally first.
+                        status, data1, data2, _ = data  # type: ignore
 
                         time_diff_midi = timestamp - last_midi_event_timestamp  # type: ignore
                         ticks = ms_to_ticks(time_diff_midi)
+                        last_midi_event_timestamp = timestamp
 
-                        # Extract channel.
-                        channel = status & 0x0F
+                        # Parse Message Type
                         msg_type = status & 0xF0
+                        channel = status & 0x0F
 
-                        is_note_on = msg_type == 0x90 and velocity > 0
-                        is_note_off = msg_type == 0x80 or (
-                            msg_type == 0x90 and velocity == 0
-                        )
+                        # --- 1. Handle Control Changes (Pedal) ---
+                        if msg_type == 0xB0:  # Control Change
+                            cc_num = data1
+                            cc_val = data2
 
-                        if is_note_on:
+                            # Record the CC event to the MIDI track so the saved file is correct
+                            track.append(
+                                mido.Message(
+                                    "control_change",
+                                    channel=channel,
+                                    control=cc_num,
+                                    value=cc_val,
+                                    time=ticks,
+                                )
+                            )
+
+                            if cc_num == 64:  # Sustain Pedal
+                                is_pedal_down = cc_val >= 64
+
+                                # Pedal Released (Down -> Up)
+                                if sustain_active[channel] and not is_pedal_down:
+                                    # Process all buffered notes for this channel
+                                    for buf_note in sustained_notes_buffer[channel]:
+                                        start_ts = buf_note["start_ts"]
+                                        note_num = buf_note["note"]
+                                        vel = buf_note["vel"]
+
+                                        # Duration is calculated from Note Start -> Pedal Release (Now)
+                                        duration_ms = timestamp - start_ts
+                                        is_percussion = (
+                                            channel == MIDI_PERCUSSION_CHANNEL
+                                        )
+
+                                        instruction = self._format_note_string(
+                                            note_num,
+                                            vel,
+                                            duration_ms,
+                                            0,
+                                            False,
+                                            True,  # Muted (pedal release doesn't re-trigger sound, usually)
+                                            is_percussion,
+                                        )
+                                        # Note: In a live coding context, firing the instruction on pedal
+                                        # lift might feel delayed, but it is accurate to the code duration.
+                                        # We un-mute it if you want the visual feedback to imply a new "code block"
+                                        # was finalized.
+
+                                        # Actually, for the Symphony engine, we likely want to execute the instruction
+                                        # now that we finally know its duration.
+
+                                        # Let's regenerate the instruction string without mute if desired,
+                                        # but usually Symphony plays on execution.
+                                        # To prevent double playing sound (since the note stopped physically),
+                                        # we might want mute=True, OR we accept that the code runs now.
+                                        # For now, let's behave like normal note_off:
+                                        instruction = self._format_note_string(
+                                            note_num,
+                                            vel,
+                                            duration_ms,
+                                            0,
+                                            False,
+                                            True,
+                                            is_percussion,
+                                        )
+                                        on_instruction(instruction)
+
+                                    sustained_notes_buffer[channel] = []
+
+                                sustain_active[channel] = is_pedal_down
+
+                        # --- 2. Handle Note Events ---
+                        elif msg_type == 0x90 and data2 > 0:  # Note On
+                            note = data1
+                            velocity = data2
+
                             self.active_notes[note] = (timestamp, velocity)
                             track.append(
                                 mido.Message(
@@ -400,35 +476,54 @@ class Symphony_Midi_Manager:
                                     time=ticks,
                                 )
                             )
-                            last_midi_event_timestamp = timestamp
-                        elif is_note_off:
+
+                        elif msg_type == 0x80 or (
+                            msg_type == 0x90 and data2 == 0
+                        ):  # Note Off
+                            note = data1
+                            velocity = data2  # Usually 0
+
+                            # Always record the Note Off to the MIDI track (raw recording)
+                            # convert_file will handle the complex duration logic for the file later.
+                            track.append(
+                                mido.Message(
+                                    "note_off",
+                                    channel=channel,
+                                    note=note,
+                                    velocity=0,
+                                    time=ticks,
+                                )
+                            )
+
                             if note in self.active_notes:
                                 start_time, on_velocity = self.active_notes.pop(note)
-                                duration_ms = timestamp - start_time
 
-                                # Check if this is a percussion note.
-                                is_percussion = channel == MIDI_PERCUSSION_CHANNEL
-
-                                instruction = self._format_note_string(
-                                    note,
-                                    on_velocity,
-                                    duration_ms,
-                                    0,
-                                    False,
-                                    True,
-                                    is_percussion,
-                                )
-                                on_instruction(instruction)
-                                track.append(
-                                    mido.Message(
-                                        "note_off",
-                                        channel=channel,
-                                        note=note,
-                                        velocity=0,
-                                        time=ticks,
+                                # Logic for Live Feedback (on_instruction)
+                                if sustain_active[channel]:
+                                    # Buffer it! Don't execute yet.
+                                    sustained_notes_buffer[channel].append(
+                                        {
+                                            "note": note,
+                                            "vel": on_velocity,
+                                            "start_ts": start_time,
+                                        }
                                     )
-                                )
-                                last_midi_event_timestamp = timestamp
+                                else:
+                                    # Standard behavior
+                                    duration_ms = timestamp - start_time
+                                    is_percussion = channel == MIDI_PERCUSSION_CHANNEL
+
+                                    instruction = self._format_note_string(
+                                        note,
+                                        on_velocity,
+                                        duration_ms,
+                                        0,
+                                        False,
+                                        True,
+                                        is_percussion,
+                                    )
+                                    on_instruction(instruction)
+
         except KeyboardInterrupt:
             pass
         finally:
@@ -436,9 +531,9 @@ class Symphony_Midi_Manager:
 
             # --- Post-Processing: MIDI to Symphony ---
             if save_path:
-                choice = input("\nSave recording? (y/n): ").strip().lower()
+                choice = input("\n  Save recording? (y/n): ").strip().lower()
                 if choice != "y":
-                    print("Recording discarded.")
+                    print("  Recording discarded.")
                     return
 
                 with tempfile.NamedTemporaryFile(
@@ -448,7 +543,7 @@ class Symphony_Midi_Manager:
                     mid.save(temp_midi_path)
 
                 try:
-                    print(f"Converting recording to Symphony format...")
+                    print(f"  Converting recording to Symphony format...")
                     self.convert_file(temp_midi_path, save_path)
                 finally:
                     if os.path.exists(temp_midi_path):

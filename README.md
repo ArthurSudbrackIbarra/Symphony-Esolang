@@ -9,10 +9,6 @@ Symphony is an interpreted stack-based esoteric programming language where the s
   <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
 </p>
 
-**Demo Video:** https://youtu.be/jPbStUA1cMo
-
-(The video is in portuguese, but YouTube auto-captions should help you understand most parts).
-
 ## 🎹 The Symphony "Score"
 
 A `.symphony` file functions similarly to a text-based MIDI file. It allows you to specify the pitch, octave, velocity, and duration of every note. While it is more limited than a full MIDI environment, MIDI files can be converted into Symphony scores to create complex programs that sound like real music.
@@ -35,8 +31,7 @@ _c           // Music Only: Plays the note C, but skips the instruction logic.
 !d           // Logic Only: Mutes the audio, but executes the instruction for D.
 _!e          // Music & Logic Muted: Neither plays audio nor executes logic for E.
 
-// Full Specification: Note C, Octave 5, Velocity 105, Duration 500ms, Instrument 0 (Piano).
-c5 v105 d500 i0
+c5 v105 d500 // Full Specification: Note C, Octave 5, Velocity 105, Duration 500ms.
 ```
 
 **Default Parameters:**
@@ -44,7 +39,6 @@ If parameters are not explicitly defined, Symphony assumes the following:
 
 - **Default Velocity:** `85` (Mezzo-Piano / Level 3).
 - **Default Duration:** `500ms` (Staccato).
-- **Default Instrument:** `1` (Bright Acoustic Piano).
 
 ## 🎵 Performance Parameters
 
@@ -69,75 +63,31 @@ The duration of a note determines its "Articulation," splitting every velocity l
 - **Staccato (Short):** Any note with a duration `< 600ms` **(Default)**.
 - **Tenuto (Long):** Any note with a duration `≥ 600ms`.
 
-## ⏳ Rhythm & Performance
-
-Symphony treats the source code as a chronological score. Time is measured in lines, where the vertical position of a command determines when it occurs.
+## ⏳ Rhythm & Simultaneity
 
 ### The Beat System
 
-- **1 Line = 1 Beat:** Each line represents a discrete unit of time.
-- **Empty Lines:** These function as "Rests," creating silence in the audio and a pause in logical execution.
+Symphony uses a line-based rhythmic system based on the **BPM** (Beats Per Minute) of the performance.
+
+- **1 Line = 1 Beat:** Each line of code represents one beat of time.
+- **Empty Lines:** An empty line counts as a silent beat (a "rest"), allowing you to space out your logic and music.
 
 ```text
-a  // Beat 1: Execute Note A.
-b  // Beat 2: Execute Note B.
-   // Beat 3: Rest.
+a  // Beat 1: Play A.
+b  // Beat 2: Play B.
+   // Beat 3: Rest (Silence).
    // Beat 4: Another Rest.
-c  // Beat 5: Execute Note C.
+c  // Beat 5: Play C.
 ```
 
-### Simultaneity & Chords
+### Chords & Multi-Layering (Simultaneous Execution)
 
-To trigger multiple events at the exact same moment, use the **semicolon (`;`)**. This allows you to build chords and execute multiple stack operations within a single beat.
-
-> **Order of Execution:** Instructions on the same line are processed **left-to-right**. This is vital for stack-based logic.
+To play multiple notes at the same time and execute their instructions simultaneously, use the **semicolon (`;`)**. This is the key to building complex logic and rich musical textures in a single beat.
 
 ```text
-// Play a C-Major chord.
-c; e; g;
+c; e; g;                  // A C-Major chord (3 notes played and 3 instructions executed).
 
-// Combine macros and notes on one beat.
-[set-bpm 140]; e5; g5; b5
-```
-
-## 🎻 Orchestration
-
-Symphony is a multi-timbral environment, allowing you to assign different "voices" to your logic. You can utilize up to **15 simultaneous melodic instruments** plus a dedicated percussion layer.
-
-### Melodic Instruments (`i`)
-
-The `i` parameter defines the MIDI instrument ID for a note. Using different instruments is the best way to visually and auditorily distinguish different logical components of your program (e.g., using a Bass for counters and a Lead for output).
-
-```text
-c4 i1;   // Bright Acoustic Piano (Classical logic).
-e4 i24;  // Nylon Guitar (Acoustic logic).
-g4 i40;  // Violin (Orchestral logic).
-```
-
-Refer to the table below for the full list of general MIDI instrument numbers:
-
-![General MIDI Instrument Numbers](assets/midi-instrument-program-numbers.png)
-
-### Percussion (`p`)
-
-Percussion events are defined using the `p` prefix followed by a general MIDI note number. Unlike melodic notes, percussion events are triggered by a **note number** representing a specific instrument or hit, rather than a pitch/octave combination.
-
-```text
-p36 v120; // Heavy Bass Drum hit.
-p42 v80;  // Soft Hi-Hat tap.
-```
-
-Refer to the table below for common percussion note numbers:
-
-![Common Percussion Map](assets/midi-percussion-key-map.png)
-
-### Full Arrangement Example
-
-By layering these elements, you can create a complete musical performance that runs your code:
-
-```text
-// Kick drum + piano chord.
-p36 v100; c4 i1; e4 i1; g4 i1
+[set-bpm 140]; e5; g5; b5 // Set tempo and play a chord on the same beat.
 ```
 
 ## 🧭 Labels & Navigation
@@ -177,52 +127,13 @@ a :verse:
 
 > **Note:** **A#** and **B♭** notes can also be used for jumps.
 
-## 🏗 Sections (Reusable Sequences)
+### Summary of Instruction Mapping
 
-Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it.
-
-Think of a section as a "blueprint" or a "function definition" that stays dormant until you choose to manifest it in your score.
-
-### Invoking a Section
-
-There are three ways to utilize a section:
-
-- **`[call <name>]` (Runtime Function):** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the section to execute its logic/music, and then **returns** to the exact point it left off.
-- **`(inject <name>)` (Generation Injection):** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
-- **`(overlay <name>)` (Merging):** A pre-processor command that layers the section’s notes on top of your main timeline...
-
-### Why Use Sections?
-
-1. **Code Decoupling:** You no longer need to pollute your main logic lines with endless semicolons (e.g., `c4; e4; g4; p36; p42`). You can keep your drums in one section and your lead synth in another, maintaining a clean and readable workspace.
-2. **DRY (Don't Repeat Yourself):** Define a drum loop or a complex mathematical routine once and reuse it throughout the score.
-3. **Unlimited Layering:** You can overlay as many sections as you want simultaneously. You could have one section for a kick drum, one for a hi-hat, and three different sections for parallel bass harmonies, all playing alongside your main melody.
-
-### Example: Using `(overlay)` to Layer Sections
-
-```text
-section kick_drum {
-  p36 v110
-  p36 v90; p49
-}
-
-section simple_bass {
-  c2 i33 v60
-  g1 i33 v60 d800
-}
-
-// === Main Performance ===
-
-(overlay kick_drum on); (overlay simple_bass on) // Overlay both sections.
-c // Will play c (from main) + p36 v110 (from kick_drum) + c2 i33 v60 (from simple_bass).
-d // Will play d + p36 v90 + p49 + g1 i33 v60 d800.
-e // Will play e + p36 v110 + c2 i33 v60 (the section content loops)...
-```
+With **7 notes**, **5 velocity levels**, and **2 duration types**, the language provides **70 unique instructions** to manipulate the stack.
 
 ## 🛠 The Instruction Set
 
 In Symphony, the **Pitch** (C-B) determines the category, while **Velocity** and **Duration** determine the specific operation.
-
-With **7 notes**, **5 velocity levels**, and **2 duration types**, the language provides **70 unique instructions** to manipulate the stack.
 
 ### Notes C/C#/B#: The Foundation (Constants)
 
@@ -243,8 +154,7 @@ Performs math between the top two elements (let **a** be the top element and **b
 | Velocity (MIDI) | Staccato (Short)             | Tenuto (Long)               |
 | --------------- | ---------------------------- | --------------------------- |
 | 0-40            | Increment (val + 1)          | Decrement (val - 1)         |
-| 41-65           | Multiply (a \* b)            | Divide (a / b)              |
-| **66-90**       | **Add (a + b)**              | **Subtract (a - b)**        |
+| 41-65           | Multiply (a \* b)            | Divi       |
 | 91-110          | Root (a to the power of 1/b) | Power (a to the power of b) |
 | 111-127         | Modulo (a % b)               | Floor Division (a // b)     |
 
@@ -254,11 +164,7 @@ Transforms single values or performs integer bitwise operations.
 
 | Velocity (MIDI) | Staccato (Short)   | Tenuto (Long)               |
 | --------------- | ------------------ | --------------------------- |
-| 0-40            | Floor (Round Down) | Ceil (Round Up)             |
-| 41-65           | Bitwise AND        | Bitwise OR                  |
-| **66-90**       | **Absolute Value** | **Negate Sign (val \* -1)** |
-| 91-110          | Bitwise XOR        | Bitwise NOT                 |
-| 105-127         | Square Root        | Natural Log (ln)            |
+| 0-40            | Floor (Round Down) | Ceil (Round Up) Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it.ral Log (ln)            |
 
 ### Notes F/F#/G♭: The Voice (I/O)
 
@@ -268,9 +174,9 @@ Handles all input and output operations.
 | --------------- | ----------------------- | ------------------------------ |
 | 0-40            | Read Digit (0-9)        | Read ASCII Char                |
 | 41-65           | Read Floating Point     | Print Fixed-Point (2 decimals) |
-| **66-90**       | **Print as ASCII Char** | **Print as Raw Number**        |
+| **66-90**       | **Print(as ASCII Char)* | **Print as Raw Number**        |
 | 91-110          | Print Space (" ")       | Print Newline ("\n")           |
-| 111-127         | Print as Hexadecimal    | Print as Binary                |
+| 111-127         | Print as Hexadecima(    | Print as)Binary                |
 
 ### Notes G/G#/A♭: The Conductor (Stack Management)
 
@@ -286,21 +192,14 @@ Manipulates the order and state of the data stack.
 
 ### Notes A/A#/B♭: The Navigator (Control Flow)
 
-Handles conditional jumps to labels. Let **a** be the top element and **b** be the second element.
+Handles conditional jumps to la(els. Le) **a** be the top element and **b** be the second element.
 
 | Velocity (MIDI) | Staccato (Short)       | Tenuto (Long)              |
-| --------------- | ---------------------- | -------------------------- |
-| 0-40            | Jump if Zero           | Jump if Not Zero           |
+| --------------- | ---------------------( | -----------------); (----- |
+| 0-40       )    | Jump if Zero           | Jump if Not Zero           |
 | 41-65           | Jump if Positive (> 0) | Jump if Negative (< 0)     |
 | **66-90**       | **Unconditional Jump** | **Jump to Previous Label** |
-| 91-110          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
-| 111-127         | Jump if a > b          | Jump if a < b              |
-
-### Notes B/C♭: The Critic (Logic)
-
-Pushes 1.0 (True) or 0.0 (False) onto the stack based on comparisons between **a** (2nd) and **b** (top).
-
-| Velocity (MIDI) | Staccato (Short)       | Tenuto (Long)             |
+| 91-110          | Jump if Equal (a ==| Staccato (Short)       | Tenuto (Long)             |
 | --------------- | ---------------------- | ------------------------- |
 | 0-40            | Proximity (Within 1.0) | Precision (Within 0.01)   |
 | 41-65           | Less Than (a < b)      | Less or Equal (a <= b)    |
@@ -323,7 +222,9 @@ There are two distinct types of macros in Symphony:
 - **`[end]`**: Immediately stops the music and terminates the program.
 - **`[wait <ms>]`**: Pauses the entire performance for a specific amount of milliseconds.
 - **`[wait-beat <count>]`**: Pauses the performance for a specific number of beats (relative to the current BPM).
-- **`[set-bpm <value>]`**: Changes the tempo of the performance (e.g., **[set-bpm 120]**).
+- **`[set-bpm <value>]`**: Sets the tempo of the performance in beats per minute (e.g., **[set-bpm 120]**).
+  - The default tempo is **120 BPM**.
+  - To disable automatic timing and control all timing manually, use **[set-bpm off]**. This causes the interpreter to execute lines as quickly as possible, with no automatic delays between them. You are then responsible for all timing using the **[wait]** macro.
 - **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, **[set-resolution 24]** means each line is 1/24th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
 
 ### Octave Macros

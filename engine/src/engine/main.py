@@ -13,7 +13,7 @@ from engine.parser import Symphony_Parser
 from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
 from engine.midi import Symphony_Midi_Manager
 from engine.writer import Symphony_Writer
-from engine.merger import Symphony_Merger
+from engine.merger import Symphony_Merger, MergeMode
 
 # --- Path Constants ---
 
@@ -50,9 +50,29 @@ def clear_screen():
     os.system("cls" if os.name == "nt" else "clear")
 
 
-def print_header():
-    print("🎼 SYMPHONY ESOLANG ENGINE")
-    print("Where code is a performance.\n")
+def render_boxed_header(text, width=42):
+    """Renders a boxed header with centered text, ensuring borders are aligned."""
+    # We subtract 4 to account for the borders and padding: "┃ " and " ┃".
+    max_text_width = width - 4
+
+    # Truncate text if it's too long for the box, or it will break the border.
+    if len(text) > max_text_width:
+        text = text[: max_text_width - 3] + "..."
+
+    padding_total = max_text_width - len(text)
+    pad_left = padding_total // 2
+    pad_right = padding_total - pad_left
+
+    print("┏" + "━" * (width - 2) + "┓")
+    print(f"┃ {' ' * pad_left}{text}{' ' * pad_right} ┃")
+    print("┗" + "━" * (width - 2) + "┛\n")
+
+
+def print_main_header():
+    print("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓")
+    print("┃        🎼 SYMPHONY ESOLANG ENGINE        ┃")
+    print("┃       Where code is a performance.       ┃")
+    print("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n")
 
 
 def ensure_pygame_midi_initialized():
@@ -104,18 +124,18 @@ def list_files(
     ]
 
     if not files:
-        print(f"\n[!] {no_files_message}")
-        input("\nPress enter to go back...")
+        print(f"\n  [!] {no_files_message}")
+        input("\n  Press enter to go back...")
         return None
 
     clear_screen()
-    print(f"AVAILABLE {extension.upper()} FILES:\n")
+    render_boxed_header(f"SELECT {extension.upper()} FILE")
 
     for idx, f in enumerate(files):
-        print(f"{idx + 1}. {f}")
+        print(f"  {idx + 1:2}. 📄 {f}")
 
     while True:
-        selection = input(f"\nEnter the number (or 'c' to cancel): ").strip()
+        selection = input(f"\n  Selection # (or 'c' to cancel): ").strip()
 
         if selection.lower() == "c":
             return None
@@ -125,9 +145,9 @@ def list_files(
             if 0 <= index < len(files):
                 return os.path.join(directory_path, files[index])
             else:
-                print(f"Error: Please choose a number between 1 and {len(files)}.")
+                print(f"  [!] Please choose a number between 1 and {len(files)}.")
         except ValueError:
-            print("Invalid input. Please enter a valid number.")
+            print("  [!] Invalid input. Please enter a number.")
 
 
 def execute_symphony_file(
@@ -135,51 +155,36 @@ def execute_symphony_file(
 ):
     """Parses and runs a symphony file."""
     clear_screen()
-    print(f"🎵 Loading score: {file_path}\n")
+    print(f"  ✨ Initializing performance...")
+    print(f"  🎵 Score: {os.path.basename(file_path)}\n")
+
     try:
         score, sections = parser.parse_file(file_path)
     except FileNotFoundError:
-        print(f"Parser Error: The file '{file_path}' was not found.")
+        print(f"  ❌ Parser Error: File not found.")
         return
     except Exception as e:
-        print(f"Parser Error: {e}")
+        print(f"  ❌ Parser Error: {e}")
         return
 
     stack.reset()
 
-    # ! Remove later... Print final score and final sections.
-    # print("Final Score:")
-    # for row in score:
-    #     print(" ".join(str(token) for token in row))
-    # print("\nFinal Sections:")
-    # for section_name, section_matrix in sections.items():
-    #     print(f"Section: {section_name}")
-    #     for row in section_matrix:
-    #         print(" ".join(str(token) for token in row))
-    #     print()
-    # input("Press enter to start execution...")
-
     try:
         stack.run_score(score, sections)
+        print("\n  ✅ Performance finished.")
     except Exception as e:
-        print(f"Execution Error: {e}")
+        print(f"\n  ❌ Execution Error: {e}")
 
-
-import os
-from engine.merger import MergeMode  # Ensure this is imported
 
 def merge_workflow(
     parser: Symphony_Parser, merger: Symphony_Merger, writer: Symphony_Writer
 ):
     """Handles the UI flow for merging two files with mode selection."""
     clear_screen()
-    print("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓")
-    print("┃            MERGE LOGIC INTO MUSIC SCORE              ┃")
-    print("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n")
-    print("Combine a musical performance with algorithmic instructions.\n")
+    render_boxed_header("MERGE LOGIC INTO MUSIC")
 
     # 1. Select Music File.
-    input("Step 1: Press Enter to select the MUSICAL base (the audio track)...")
+    input("  Step 1: Press Enter to select the MUSICAL base... ")
     music_path = list_files(
         USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
     )
@@ -188,8 +193,8 @@ def merge_workflow(
 
     # 2. Select Logic File.
     clear_screen()
-    print(f"🎻 Musical Base: {os.path.basename(music_path)}\n")
-    input("Step 2: Press Enter to select the LOGICAL code (the instructions)...")
+    print(f"  🎻 Musical Base: {os.path.basename(music_path)}\n")
+    input("  Step 2: Press Enter to select the LOGICAL code... ")
     logic_path = list_files(
         USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
     )
@@ -198,31 +203,30 @@ def merge_workflow(
 
     # 3. Select Merge Mode.
     clear_screen()
-    print(f"🎻 Musical Base: {os.path.basename(music_path)}")
-    print(f"📜 Logical Code: {os.path.basename(logic_path)}\n")
-    print("Step 3: Choose Merge Strategy")
-    print("1. REPLACE MODE (Performance Alteration)")
-    print("   The logic notes will REWRITE the velocity and duration of the")
-    print("   original musical notes. ")
-    print("   - PRO: It is realistic; the notes you hear are the ones executing code.")
-    print("   - CON: The original musical feel is affected as parameters change.")
-    print("\n2. APPEND MODE (Silent Instruction Illusion)")
-    print("   The musical notes remain untouched. The logic is inserted as")
-    print("   muted 'ghost' notes immediately following the audible ones.")
-    print("   - PRO: The musical performance remains 100% authentic/original.")
-    print("   - CON: It is an illusion; the audible notes aren't actually the ones")
-    print("          triggering the instructions — the silent ones are.")
+    print(f"  🎻 Musical Base: {os.path.basename(music_path)}")
+    print(f"  📜 Logical Code: {os.path.basename(logic_path)}\n")
+    print("  ━━━━━━━━━━━━━━━━━━━━ STRATEGY ━━━━━━━━━━━━━━━━━━━━")
+    print("  1. REPLACE MODE (Realistic)")
+    print("     Logic notes REWRITE musical velocity/duration.")
+    print("     The notes you hear ARE the instructions.")
+    print("     Note: Performance feel will be altered.")
+    print("\n  2. APPEND MODE (Illusion)")
+    print("     Logic is added as silent 'ghost' notes.")
+    print("     Music remains 100% original.")
+    print("     Note: What you hear is an illusion of code.")
+    print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    choice = input("\nSelect mode (1 or 2): ").strip()
+    choice = input("\n  Select mode (1 or 2): ").strip()
     selected_mode = MergeMode.APPEND_MUTED if choice == "2" else MergeMode.REPLACE
 
     # 4. Output Filename.
     clear_screen()
-    print(f"🎻 Musical Base: {os.path.basename(music_path)}")
-    print(f"📜 Logical Code: {os.path.basename(logic_path)}")
-    print(f"⚙️  Strategy:     {'Append Muted' if choice == '2' else 'Replace'}\n")
-
-    output_name = input("Enter a name for the new merged file: ").strip()
+    print(f"  🎻 Musical Base: {os.path.basename(music_path)}")
+    print(f"  📜 Logical Code: {os.path.basename(logic_path)}")
+    print(
+        f"  ⚙️  Strategy: {'APPEND (Illusion)' if choice == '2' else 'REPLACE (Realistic)'}"
+    )
+    output_name = input("\n  New file name: ").strip()
     if not output_name:
         output_name = "merged_output"
     if not output_name.endswith(".symphony"):
@@ -232,24 +236,23 @@ def merge_workflow(
 
     # 5. Perform Merge.
     try:
-        print("\n[1/3] Parsing scores...")
+        print("\n  [1/3] Parsing scores...")
         music_matrix, _ = parser.parse_file(music_path)
         logic_matrix, _ = parser.parse_file(logic_path)
 
-        print("[2/3] Executing merge logic...")
-        # Now passing the selected_mode to the merger.
+        print("  [2/3] Weaving logic into music...")
         result_matrix = merger.merge(music_matrix, logic_matrix, mode=selected_mode)
 
-        print("[3/3] Saving merged symphony...")
+        print("  [3/3] Saving final symphony...")
         writer.write_file(result_matrix, output_path)
 
-        print("\n✅ Merge successful!")
-        print(f"Saved to: {output_path}")
-        input("\nPress Enter to return to menu...")
-        
+        print("\n  ✅ Merge successful!")
+        print(f"  📂 Path: {output_path}")
+        input("\n  Press Enter to return to menu...")
+
     except Exception as e:
-        print(f"\n❌ [!] Merge Failed: {e}")
-        input("\nPress Enter to return...")
+        print(f"\n  ❌ [!] Merge Failed: {e}")
+        input("\n  Press Enter to return...")
 
 
 def main():
@@ -274,42 +277,40 @@ def main():
     try:
         while True:
             clear_screen()
-            print_header()
+            print_main_header()
 
-            print("1. Run your .symphony files")
-            print("2. Run sample files (music / programs)")
-            print("3. Run a recording")
-            print("4. Convert MIDI to Symphony")
-            print("5. Real-time MIDI input (live performance)")
-            print("6. Merge logic into music")
-            print("7. Configure stack printing")
-            print("0. Exit")
+            print("  [1] 🎵 Run Your Symphony")
+            print("  [2] 📚 Sample Library")
+            print("  [3] 📻 Play a Recording")
+            print("  [4] 🎹 MIDI to Symphony Converter")
+            print("  [5] 🎙️  Live MIDI Performance")
+            print("  [6] 🛠️  Merge Logic into Music")
+            print("  [7] ⚙️  Configure Stack Monitor")
+            print("  [0] 🚪 Exit")
 
-            choice = input("\nSelect an option: ").strip()
+            choice = input("\n  Select an option: ").strip()
 
             # --- Option 1: Run local user file ---
             if choice == "1":
                 ensure_pygame_midi_initialized()
-
                 selected_file = list_files(
                     USER_SYMPHONY_DIR,
                     ".symphony",
-                    f"No .symphony files found. Please create your own in the '{USER_SYMPHONY_DIR}' folder.",
+                    f"No files found in '{USER_SYMPHONY_DIR}'.",
                 )
                 if selected_file:
                     execute_symphony_file(parser, stack, selected_file)
-                    input("\nPress enter to return to menu...")
+                    input("\n  Press enter to return to menu...")
 
             # --- Option 2: Run samples ---
             elif choice == "2":
                 ensure_pygame_midi_initialized()
-
                 clear_screen()
-                print("SAMPLE CATEGORIES:\n")
-                print("1. Music Examples")
-                print("2. Demo Examples")
-                print("3. Program Examples")
-                sub_choice = input("\nSelect category (or 'c' to cancel): ").strip()
+                render_boxed_header("SAMPLE CATEGORIES")
+                print("  1. 🎼 Music Examples")
+                print("  2. 🧪 Demo Examples")
+                print("  3. 💻 Program Examples")
+                sub_choice = input("\n  Select category (or 'c'): ").strip()
 
                 target_dir = None
                 if sub_choice == "1":
@@ -320,153 +321,124 @@ def main():
                     target_dir = PROGRAM_SAMPLES_DIR
 
                 if target_dir:
-                    selected_file = list_files(
-                        target_dir,
-                        ".symphony",
-                        f"No samples found in the '{target_dir}' folder.",
-                    )
+                    selected_file = list_files(target_dir, ".symphony")
                     if selected_file:
                         execute_symphony_file(parser, stack, selected_file)
-                        input("\nPress enter to return to menu...")
+                        input("\n  Press enter to return to menu...")
 
             # --- Option 3: Run recording ---
             elif choice == "3":
                 ensure_pygame_midi_initialized()
-
                 selected_file = list_files(
                     USER_RECORDINGS_DIR,
                     ".symphony",
-                    "No recordings found. Use Option 5 to create one!",
+                    "No recordings found. Use Option 5 to record!",
                 )
                 if selected_file:
                     execute_symphony_file(parser, stack, selected_file)
-                    input("\nPress enter to return to menu...")
+                    input("\n  Press enter to return to menu...")
 
             # --- Option 4: MIDI to symphony ---
             elif choice == "4":
                 ensure_pygame_midi_initialized()
-
                 selected_midi = list_files(
                     USER_MIDI_INPUT_DIR,
                     ".mid",
-                    f"No MIDI files found. Please add .mid files to the '{USER_MIDI_INPUT_DIR}' folder.",
+                    "No MIDI files found in 'user/midi'.",
                 )
 
                 if selected_midi:
-                    output_name = input(
-                        "Enter a name for the output .symphony file: "
-                    ).strip()
+                    output_name = input("  Output filename: ").strip()
                     if not output_name.endswith(".symphony"):
                         output_name += ".symphony"
 
                     output_path = os.path.join(USER_SYMPHONY_DIR, output_name)
 
                     try:
+                        print("\n  ⚙️  Converting...")
                         os.makedirs(USER_SYMPHONY_DIR, exist_ok=True)
                         midi_manager.convert_file(selected_midi, output_path)
+                        print("  ✅ Conversion complete.")
                     except Exception as e:
-                        print(f"[Error] Conversion failed: {e}")
+                        print(f"  ❌ [Error] Conversion failed: {e}")
 
-                    input("\nPress enter to return to menu...")
+                    input("\n  Press enter to return to menu...")
 
             # --- Option 5: Real-time MIDI ---
             elif choice == "5":
                 ensure_pygame_midi_initialized()
-
                 try:
                     devices = midi_manager.list_midi_inputs()
-
                     if not devices:
-                        print("\n[!] No MIDI input devices found.")
-                        input("\nPress enter to return to menu...")
-                        # The 'finally' block will run automatically here.
+                        print("\n  [!] No MIDI input devices found.")
+                        input("\n  Press enter to return to menu...")
                         continue
 
                     clear_screen()
-                    print("AVAILABLE DEVICES:\n")
-
+                    render_boxed_header("AVAILABLE MIDI INPUT DEVICES")
                     for idx, name in devices:
-                        print(f"ID: {idx} - {name}")
+                        print(f"  ID: {idx:2} - {name}")
 
-                    device_id_input = input(
-                        "\nEnter the device ID (or 'c' to cancel): "
-                    ).strip()
+                    device_id_input = input("\n  Device ID (or 'c'): ").strip()
                     if device_id_input.lower() == "c":
-                        # The 'finally' block will run automatically here.
                         continue
 
-                    valid_ids = [d[0] for d in devices]
                     try:
                         device_id = int(device_id_input)
                     except ValueError:
-                        device_id = None
+                        device_id = -1
 
-                    if device_id not in valid_ids:
-                        print("Invalid device ID.")
-                        input("\nPress enter to return to menu...")
+                    if device_id not in [d[0] for d in devices]:
+                        print("  [!] Invalid device ID.")
+                        input("\n  Press enter...")
                         continue
 
                     def on_instruction(instr):
                         token = parser.parse_single_instruction(instr)
                         if token is not None:
-                            # Special helper note: reset stack on high C (C8).
                             if isinstance(token, C_Note_Token) and token.octave == 8:
                                 stack.reset()
-                                print("\n[C8 Played - Stack Reset]\n")
+                                print("\n  ✨ [C8 Played - Stack Reset]\n")
                             else:
-                                # Extra safe try-except to avoid breaking the listening loop.
-                                # (Should not be needed normally, as the stack already handles errors).
                                 try:
                                     stack.run_single_instruction(token)
                                 except Exception as e:
-                                    print(f"[Runtime Error]: {e}")
+                                    print(f"  ❌ [Runtime Error]: {e}")
 
-                    # Prepare paths.
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                    save_filename = f"live_{timestamp}.symphony"
-                    save_path = os.path.join(USER_RECORDINGS_DIR, save_filename)
+                    save_path = os.path.join(
+                        USER_RECORDINGS_DIR, f"live_{timestamp}.symphony"
+                    )
                     os.makedirs(USER_RECORDINGS_DIR, exist_ok=True)
 
                     clear_screen()
-                    print(f"🔴 Listening on device {device_id}...\n")
-                    print(
-                        "Play C8 to reset the stack if you mess up during the performance (it happens to all musicians!)."
-                    )
-                    print("Press Ctrl + C to stop.")
+                    print(f"🔴 RECORDING ON DEVICE {device_id}\n")
+                    print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+                    print("  - Play C8 to reset the stack.")
+                    print("  - Press Ctrl + C to stop and save.")
+                    print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 
-                    # Reset the stack before starting.
                     stack.reset()
-
-                    # Start listening.
                     midi_manager.listen(
                         device_id=device_id,
                         on_instruction=on_instruction,
                         save_path=save_path,
                     )
-
-                    input("\nPress enter to return to menu...")
+                    input("\n  Press enter to return to menu...")
 
                 except Exception as e:
-                    if isinstance(e, (KeyboardInterrupt, EOFError)):
-                        print("\n[!] Stopped listening to MIDI input.")
-                    else:
-                        print(f"\nMIDI Error: {e}")
-
+                    if not isinstance(e, (KeyboardInterrupt, EOFError)):
+                        print(f"\n  ❌ MIDI Error: {e}")
                 finally:
-                    # Always quit MIDI when leaving this block.
-                    # This avoids "PortMidi: Invalid device ID" errors later.
                     pygame.midi.quit()
-
-                    # Always refresh the stack's audio player after quitting MIDI.
-                    # This avoids "PortMidi: Bad pointer" or "Invalid device ID" errors later.
                     pygame.midi.init()
                     stack.refresh_audio_player()
 
-            # --- OPTION 6: MERGE LOGIC ---
+            # --- Option 6: Merge Logic ---
             elif choice == "6":
                 merge_workflow(parser, merger, writer)
 
-            # --- OPTION 7: STACK PRINTING CONFIG ---
+            # --- Option 7: Stack Printing Config ---
             elif choice == "7":
                 user_config = load_user_config()
                 cfg = user_config.setdefault(
@@ -476,17 +448,17 @@ def main():
 
                 while True:
                     clear_screen()
-                    print("STACK PRINTING CONFIGURATION:\n")
-                    print(f"1. Tokens:         {'ON' if cfg['tokens'] else 'OFF'}")
+                    render_boxed_header("STACK MONITOR CONFIGURATION")
+                    print(f"  [1] Tokens:       {'[ON]' if cfg['tokens'] else '[OFF]'}")
                     print(
-                        f"2. Instructions:   {'ON' if cfg['instructions'] else 'OFF'}"
+                        f"  [2] Instructions: {'[ON]' if cfg['instructions'] else '[OFF]'}"
                     )
-                    print(f"3. Stack State:    {'ON' if cfg['stack'] else 'OFF'}")
-                    print("4. Enable all")
-                    print("5. Disable all")
-                    print("0. Back")
+                    print(f"  [3] Stack State:  {'[ON]' if cfg['stack'] else '[OFF]'}")
+                    print(f"  [4] Enable All")
+                    print(f"  [5] Disable All")
+                    print(f"  [0] Save & Back")
 
-                    opt = input("\nSelect an option: ").strip()
+                    opt = input("\n  Toggle Option: ").strip()
 
                     if opt == "1":
                         cfg["tokens"] = not cfg["tokens"]
@@ -518,14 +490,15 @@ def main():
 
             # --- EXIT ---
             elif choice == "0":
-                print("\nExiting Symphony. Goodbye!")
+                print("\n  Exiting Symphony. Goodbye! 👋")
                 break
 
             else:
-                print("Invalid option. Please try again.")
-                input("\nPress enter to continue...")
+                print("  [!] Invalid option.")
+                input("\n  Press enter...")
+
     except (KeyboardInterrupt, EOFError):
-        print("\n\nExiting Symphony. Goodbye!")
+        print("\n\n  Exiting Symphony. Goodbye! 👋")
     finally:
         # Cleanup.
         stack.close_audio_player()

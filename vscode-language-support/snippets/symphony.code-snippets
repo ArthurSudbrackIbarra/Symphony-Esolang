@@ -46,7 +46,7 @@
   },
   "Set BPM": {
     "prefix": "set-bpm",
-    "body": ["[set-bpm ${1:120}]"],
+    "body": ["[set-bpm ${1|120,off|}]"],
     "description": "[set-bpm <val>] - Changes the tempo of the performance."
   },
   "Set Resolution": {
