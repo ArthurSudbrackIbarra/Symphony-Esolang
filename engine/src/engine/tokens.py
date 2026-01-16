@@ -389,8 +389,12 @@ class Add_Octave_Token(Base_Token):
 class Set_BPM_Token(Base_Token):
     """Set BPM Instruction."""
 
-    def __init__(self, bpm: int):
+    def __init__(self, bpm: Union[int, None]):
         super().__init__(is_macro=True)
+        # If bpm is None, it means that the timing between notes
+        # will not be automatically managed by the engine.
+        # Instead, the user must explicitly control spacing
+        # using [wait] or [wait-beat] instructions.
         self.bpm = bpm
 
     def to_symphony_syntax(self) -> str:

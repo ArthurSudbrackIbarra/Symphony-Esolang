@@ -481,7 +481,13 @@ class Symphony_Parser:
             if head == "wait":
                 return Wait_Token(int(parts[1]))
             if head == "set-bpm":
-                return Set_BPM_Token(int(parts[1]))
+                if parts[1].lower() == "off":
+                    bpm = None
+                elif parts[1].isdigit():
+                    bpm = int(parts[1])
+                else:
+                    raise ValueError("set-bpm requires a number or 'off'")
+                return Set_BPM_Token(bpm)
             if head == "wait-beat":
                 return Wait_Beat_Token(int(parts[1]))
             if head == "set-default-octave":

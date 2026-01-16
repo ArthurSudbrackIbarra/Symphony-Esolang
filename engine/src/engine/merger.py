@@ -1,5 +1,7 @@
 import copy
 from typing import List, Tuple
+from enum import Enum, auto
+
 from engine.tokens import (
     Base_Token,
     Base_Note_Token,
@@ -10,6 +12,7 @@ from engine.tokens import (
     Set_Default_Velocity_Token,
     Force_Duration_Token,
     Force_Velocity_Token,
+    Call_Token,  # Imported as requested
 )
 from engine.constants import SHARP_FALLBACK_MAP
 
@@ -23,6 +26,21 @@ ALLOWED_MACROS = (
 )
 
 
+class MergeMode(Enum):
+    """
+    Defines how Logic Tokens interact with matching Music Tokens.
+    """
+
+    # Logic attributes (velocity/duration) OVERWRITE the matching music note.
+    REPLACE = auto()
+
+    # In APPEND_MUTED mode, the logic token is inserted immediately AFTER the matching music note,
+    # as a muted "ghost" instruction. This allows the original music note to play as written,
+    # while the logic instruction is executed silently (without producing sound), creating the illusion
+    # that the note that played audio was also the one that executed the instruction.
+    APPEND_MUTED = auto()
+
+
 class Symphony_Merger:
     """
     Merges a Logic Score into a Musical Score.
@@ -31,19 +49,32 @@ class Symphony_Merger:
     """
 
     def merge(
-        self, music_matrix: List[List[Base_Token]], logic_matrix: List[List[Base_Token]]
+        self,
+        music_matrix: List[List[Base_Token]],
+        logic_matrix: List[List[Base_Token]],
+        mode: MergeMode = MergeMode.REPLACE,
     ) -> List[List[Base_Token]]:
-        # Preprocess: mark all music tokens to ignore instructions.
+
+        # 1. Validation: Ensure no Call_Tokens exist in either score.
+        # These tokens imply dynamic jumps/execution that cannot be flattened/merged.
+        if self._contains_call_token(music_matrix) or self._contains_call_token(
+            logic_matrix
+        ):
+            raise ValueError(
+                "Merge Aborted: 'Call_Token' found. Cannot merge scores containing dynamic calls."
+            )
+
+        # 2. Preprocess: mark all music tokens to ignore instructions initially.
         # We only want to apply logic where explicitly matched.
         for row in music_matrix:
             for token in row:
                 if hasattr(token, "ignore_instruction"):
                     token.ignore_instruction = True  # type: ignore
 
-        # 1. Prepare the Output Matrix (Start with a deep copy of the music).
+        # 3. Prepare the Output Matrix (Start with a deep copy of the music).
         output_matrix = copy.deepcopy(music_matrix)
 
-        # 2. Flatten Logic Matrix into a Queue for sequential processing.
+        # 4. Flatten Logic Matrix into a Queue for sequential processing.
         logic_queue = []
         for row in logic_matrix:
             for token in row:
@@ -54,11 +85,11 @@ class Symphony_Merger:
                     continue
                 logic_queue.append(token)
 
-        # 3. Initialize Cursor [Row, Col] for the Output Matrix.
+        # 5. Initialize Cursor [Row, Col] for the Output Matrix.
         cursor_row = 0
         cursor_col = 0
 
-        # 4. Process Logic Tokens.
+        # 6. Process Logic Tokens.
         for logic_token in logic_queue:
 
             # --- CASE 1: MACROS ---
@@ -99,13 +130,34 @@ class Symphony_Merger:
 
                         if self._is_match(logic_token, candidate):
                             # Found a matching note slot.
-                            # Replace data in the existing music token to carry the logic.
-                            self._apply_logic_to_music_token(logic_token, candidate)
-
-                            # Update cursor to immediately after this match.
-                            cursor_row = search_row
-                            cursor_col = i + 1
                             match_found = True
+
+                            # Handle the match based on the selected Mode.
+                            if mode == MergeMode.REPLACE:
+                                # MODE A: Replace
+                                # Overwrite the music note's data with the logic instruction.
+                                self._apply_logic_to_music_token(logic_token, candidate)
+
+                                # Update cursor to immediately after this matched note.
+                                cursor_row = search_row
+                                cursor_col = i + 1
+
+                            elif mode == MergeMode.APPEND_MUTED:
+                                # MODE B: Append Muted ("Ghost" Instruction)
+                                # Leave the music note untouched (it plays its original sound).
+                                # Insert a copy of the logic note immediately AFTER it, but MUTED.
+                                ghost_token = copy.deepcopy(logic_token)
+                                ghost_token.mute = True
+
+                                # Insert next to the match (i + 1).
+                                self._insert_token(
+                                    output_matrix, ghost_token, search_row, i + 1
+                                )
+
+                                # Update cursor to after the NEW ghost token (i + 2).
+                                cursor_row = search_row
+                                cursor_col = i + 2
+
                             break
 
                     if match_found:
@@ -127,6 +179,14 @@ class Symphony_Merger:
 
         return output_matrix
 
+    def _contains_call_token(self, matrix: List[List[Base_Token]]) -> bool:
+        """Helper to scan a matrix for forbidden Call_Tokens."""
+        for row in matrix:
+            for token in row:
+                if isinstance(token, Call_Token):
+                    return True
+        return False
+
     def _is_match(self, logic: Base_Token, candidate: Base_Token) -> bool:
         """
         Determines if the candidate music token can host the logic token.
@@ -137,7 +197,7 @@ class Symphony_Merger:
         ):
             return logic.note_number == candidate.note_number
 
-        # 2. Melodic match.
+        # Melodic match.
         if isinstance(logic, Base_Note_Token) and isinstance(
             candidate, Base_Note_Token
         ):
@@ -155,7 +215,7 @@ class Symphony_Merger:
 
     def _apply_logic_to_music_token(self, logic: Base_Token, music: Base_Token):
         """
-        Merge Logic into Music.
+        Merge Logic into Music (REPLACE Mode).
         We keep the MUSIC'S sound (Octave, Instrument).
         We take the LOGIC'S code (Velocity, Duration).
         """

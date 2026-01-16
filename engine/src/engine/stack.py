@@ -229,7 +229,7 @@ class Symphony_Stack:
         if isinstance(token, Set_BPM_Token):
             self.bpm = token.bpm
             if p:
-                print(f"BPM Set To: {token.bpm}")
+                print(f"BPM Set To: {token.bpm if token.bpm is not None else 'Off'}")
 
         elif isinstance(token, Set_Default_Octave_Token):
             self.default_octave = token.octave
@@ -465,25 +465,27 @@ class Symphony_Stack:
                 )
 
                 if self.has_started and not is_meta_line:
-                    # 1. Calculate the 'Base Cost' of this line in beats.
-                    # By default, 1 line = 1 "Unit" of the grid.
-                    line_cost_beats = self.line_resolution
+                    line_duration_sec = 0.0
 
-                    # 2. Add any explicit waits ([wait-beat]).
-                    total_beats_for_line = line_cost_beats + extra_wait_beats
+                    # Only calculate beat-based duration if BPM is defined (not set to 'off' by the user).
+                    if self.bpm is not None:
+                        # Calculate the 'base cost' of this line in beats.
+                        line_cost_beats = self.line_resolution
 
-                    # 3. Calculate duration of these beats at CURRENT BPM.
-                    # Formula: Beats * (60 / BPM)
-                    line_duration_sec = total_beats_for_line * (60.0 / self.bpm)
+                        # Add any explicit waits (example: [wait-beat 2]).
+                        total_beats_for_line = line_cost_beats + extra_wait_beats
 
-                    # 4. Add explicit second waits ([e.g., wait 1000]).
+                        # Calculate duration using the formula: Beats * (60 / BPM)
+                        line_duration_sec = total_beats_for_line * (60.0 / self.bpm)
+
+                    # Always add explicit second waits (example: [wait 1000]),
                     line_duration_sec += extra_wait_sec
 
-                    # 5. Update our "Ideal Clock".
-                    # We maintain the ideal time we SHOULD be at.
-                    # This prevents drift. If we lag, the next wait will be shorter.
+                    # Update our "Ideal Clock".
                     current_beat_cursor += line_duration_sec
 
+                    # Perform the wait.
+                    # (If both BPM is None and no [wait] macro exists, this is 0ms)
                     self._precise_wait(start_time, current_beat_cursor)
 
                 self.instruction_pointer += 1

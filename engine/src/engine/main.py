@@ -165,18 +165,21 @@ def execute_symphony_file(
         print(f"Execution Error: {e}")
 
 
+import os
+from engine.merger import MergeMode  # Ensure this is imported
+
 def merge_workflow(
     parser: Symphony_Parser, merger: Symphony_Merger, writer: Symphony_Writer
 ):
-    """Handles the UI flow for merging two files."""
+    """Handles the UI flow for merging two files with mode selection."""
     clear_screen()
-    print("MERGE LOGIC INTO MUSIC\n")
-    print(
-        "This tool takes a musical score and embeds instructions from a logical score.\n"
-    )
+    print("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓")
+    print("┃            MERGE LOGIC INTO MUSIC SCORE              ┃")
+    print("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n")
+    print("Combine a musical performance with algorithmic instructions.\n")
 
     # 1. Select Music File.
-    input("Press enter to browse for the MUSICAL file (the base track)...")
+    input("Step 1: Press Enter to select the MUSICAL base (the audio track)...")
     music_path = list_files(
         USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
     )
@@ -185,18 +188,39 @@ def merge_workflow(
 
     # 2. Select Logic File.
     clear_screen()
-    print(f"🎻 Musical File: {os.path.basename(music_path)}\n")
-    input("Press enter to browse for the LOGICAL file (the code)...")
+    print(f"🎻 Musical Base: {os.path.basename(music_path)}\n")
+    input("Step 2: Press Enter to select the LOGICAL code (the instructions)...")
     logic_path = list_files(
         USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
     )
     if not logic_path:
         return
 
-    # 3. Output Filename.
+    # 3. Select Merge Mode.
     clear_screen()
-    print(f"🎻 Musical File: {os.path.basename(music_path)}")
-    print(f"📜 Logical File: {os.path.basename(logic_path)}\n")
+    print(f"🎻 Musical Base: {os.path.basename(music_path)}")
+    print(f"📜 Logical Code: {os.path.basename(logic_path)}\n")
+    print("Step 3: Choose Merge Strategy")
+    print("1. REPLACE MODE (Performance Alteration)")
+    print("   The logic notes will REWRITE the velocity and duration of the")
+    print("   original musical notes. ")
+    print("   - PRO: It is realistic; the notes you hear are the ones executing code.")
+    print("   - CON: The original musical feel is affected as parameters change.")
+    print("\n2. APPEND MODE (Silent Instruction Illusion)")
+    print("   The musical notes remain untouched. The logic is inserted as")
+    print("   muted 'ghost' notes immediately following the audible ones.")
+    print("   - PRO: The musical performance remains 100% authentic/original.")
+    print("   - CON: It is an illusion; the audible notes aren't actually the ones")
+    print("          triggering the instructions — the silent ones are.")
+
+    choice = input("\nSelect mode (1 or 2): ").strip()
+    selected_mode = MergeMode.APPEND_MUTED if choice == "2" else MergeMode.REPLACE
+
+    # 4. Output Filename.
+    clear_screen()
+    print(f"🎻 Musical Base: {os.path.basename(music_path)}")
+    print(f"📜 Logical Code: {os.path.basename(logic_path)}")
+    print(f"⚙️  Strategy:     {'Append Muted' if choice == '2' else 'Replace'}\n")
 
     output_name = input("Enter a name for the new merged file: ").strip()
     if not output_name:
@@ -206,22 +230,26 @@ def merge_workflow(
 
     output_path = os.path.join(USER_SYMPHONY_DIR, output_name)
 
-    # 4. Perform Merge.
+    # 5. Perform Merge.
     try:
-        print("\nParsing files...")
-        music_matrix, music_sections = parser.parse_file(music_path)
-        logic_matrix, logic_sections = parser.parse_file(logic_path)
+        print("\n[1/3] Parsing scores...")
+        music_matrix, _ = parser.parse_file(music_path)
+        logic_matrix, _ = parser.parse_file(logic_path)
 
-        print("Merging logic...")
-        result_matrix = merger.merge(music_matrix, logic_matrix)
+        print("[2/3] Executing merge logic...")
+        # Now passing the selected_mode to the merger.
+        result_matrix = merger.merge(music_matrix, logic_matrix, mode=selected_mode)
 
-        print("Writing output...")
+        print("[3/3] Saving merged symphony...")
         writer.write_file(result_matrix, output_path)
 
-        input("\nMerge complete! Press enter to return to menu...")
+        print("\n✅ Merge successful!")
+        print(f"Saved to: {output_path}")
+        input("\nPress Enter to return to menu...")
+        
     except Exception as e:
-        print(f"\n[!] Merge Failed: {e}")
-        input("Press enter to return...")
+        print(f"\n❌ [!] Merge Failed: {e}")
+        input("\nPress Enter to return...")
 
 
 def main():
