@@ -61,7 +61,7 @@ class Symphony_Merger:
             logic_matrix
         ):
             raise ValueError(
-                "Merge Aborted: 'Call_Token' found. Cannot merge scores containing dynamic calls."
+                "Merge Aborted: '[call]' instruction found. Cannot merge scores containing dynamic calls. Use (inject) as an alternative."
             )
 
         # 2. Preprocess: mark all music tokens to ignore instructions initially.
