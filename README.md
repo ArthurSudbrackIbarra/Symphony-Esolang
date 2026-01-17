@@ -135,7 +135,7 @@ With **7 notes**, **5 velocity levels**, and **2 duration types**, the language 
 
 In Symphony, the **Pitch** (C-B) determines the category, while **Velocity** and **Duration** determine the specific operation.
 
-### Notes C/C#/B#: The Foundation (Constants)
+### Notes C/C#/D♭/B#: The Foundation (Constants)
 
 Used to push primitive numbers onto the stack.
 
@@ -154,7 +154,7 @@ Performs math between the top two elements (let **a** be the top element and **b
 | Velocity (MIDI) | Staccato (Short)             | Tenuto (Long)               |
 | --------------- | ---------------------------- | --------------------------- |
 | 0-40            | Increment (val + 1)          | Decrement (val - 1)         |
-| 41-65           | Multiply (a \* b)            | Divi       |
+| 41-65           | Multiply (a \* b)            | Divi                        |
 | 91-110          | Root (a to the power of 1/b) | Power (a to the power of b) |
 | 111-127         | Modulo (a % b)               | Floor Division (a // b)     |
 
@@ -162,21 +162,21 @@ Performs math between the top two elements (let **a** be the top element and **b
 
 Transforms single values or performs integer bitwise operations.
 
-| Velocity (MIDI) | Staccato (Short)   | Tenuto (Long)               |
-| --------------- | ------------------ | --------------------------- |
-| 0-40            | Floor (Round Down) | Ceil (Round Up) Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it.ral Log (ln)            |
+| Velocity (MIDI) | Staccato (Short)   | Tenuto (Long)                                                                                                                                                                                                                                                     |
+| --------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0-40            | Floor (Round Down) | Ceil (Round Up) Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it.ral Log (ln) |
 
 ### Notes F/F#/G♭: The Voice (I/O)
 
 Handles all input and output operations.
 
-| Velocity (MIDI) | Staccato (Short)        | Tenuto (Long)                  |
-| --------------- | ----------------------- | ------------------------------ |
-| 0-40            | Read Digit (0-9)        | Read ASCII Char                |
-| 41-65           | Read Floating Point     | Print Fixed-Point (2 decimals) |
-| **66-90**       | **Print(as ASCII Char)* | **Print as Raw Number**        |
-| 91-110          | Print Space (" ")       | Print Newline ("\n")           |
-| 111-127         | Print as Hexadecima(    | Print as)Binary                |
+| Velocity (MIDI) | Staccato (Short)         | Tenuto (Long)                  |
+| --------------- | ------------------------ | ------------------------------ |
+| 0-40            | Read Digit (0-9)         | Read ASCII Char                |
+| 41-65           | Read Floating Point      | Print Fixed-Point (2 decimals) |
+| **66-90**       | \*_Print(as ASCII Char)_ | **Print as Raw Number**        |
+| 91-110          | Print Space (" ")        | Print Newline ("\n")           |
+| 111-127         | Print as Hexadecima(     | Print as)Binary                |
 
 ### Notes G/G#/A♭: The Conductor (Stack Management)
 
@@ -194,18 +194,18 @@ Manipulates the order and state of the data stack.
 
 Handles conditional jumps to la(els. Le) **a** be the top element and **b** be the second element.
 
-| Velocity (MIDI) | Staccato (Short)       | Tenuto (Long)              |
+| Velocity (MIDI) | Staccato (Short) | Tenuto (Long) |
 | --------------- | ---------------------( | -----------------); (----- |
-| 0-40       )    | Jump if Zero           | Jump if Not Zero           |
-| 41-65           | Jump if Positive (> 0) | Jump if Negative (< 0)     |
-| **66-90**       | **Unconditional Jump** | **Jump to Previous Label** |
-| 91-110          | Jump if Equal (a ==| Staccato (Short)       | Tenuto (Long)             |
+| 0-40 ) | Jump if Zero | Jump if Not Zero |
+| 41-65 | Jump if Positive (> 0) | Jump if Negative (< 0) |
+| **66-90** | **Unconditional Jump** | **Jump to Previous Label** |
+| 91-110 | Jump if Equal (a ==| Staccato (Short) | Tenuto (Long) |
 | --------------- | ---------------------- | ------------------------- |
-| 0-40            | Proximity (Within 1.0) | Precision (Within 0.01)   |
-| 41-65           | Less Than (a < b)      | Less or Equal (a <= b)    |
-| **66-90**       | **Equality (a == b)**  | **Inequality (a != b)**   |
-| 91-110          | Greater Than (a > b)   | Greater or Equal (a >= b) |
-| 111-127         | Logical AND            | Logical OR                |
+| 0-40 | Proximity (Within 1.0) | Precision (Within 0.01) |
+| 41-65 | Less Than (a < b) | Less or Equal (a <= b) |
+| **66-90** | **Equality (a == b)** | **Inequality (a != b)** |
+| 91-110 | Greater Than (a > b) | Greater or Equal (a >= b) |
+| 111-127 | Logical AND | Logical OR |
 
 ## Macros
 

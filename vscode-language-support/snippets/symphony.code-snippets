@@ -149,7 +149,7 @@
     "body": ["c#${1:4} v${2:110} d${3:500}"],
     "description": "Same instructions as Note C (Constants)."
   },
-  "Note D♭: Arithmetic": {
+  "Note D♭: Constants": {
     "prefix": "note-d-flat",
     "body": ["db${1:4} v${2:110} d${3:500}"],
     "description": "Same instructions as Note C# and C (Constants)."

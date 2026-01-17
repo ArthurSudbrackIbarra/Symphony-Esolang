@@ -8,24 +8,28 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
   ): vscode.ProviderResult<vscode.Hover> {
     const lineText = document.lineAt(position).text;
 
-    // 1. Skip if the position is inside a comment.
+    // Skip if the position is inside a comment.
     const commentIndex = lineText.indexOf("//");
     if (commentIndex !== -1 && position.character > commentIndex) {
       return null;
     }
 
-    // 2. Get the word range at the current position.
-    const wordRange = document.getWordRangeAtPosition(position);
+    // Get the word range at the current position using the custom regex.
+    const wordRange = document.getWordRangeAtPosition(
+      position,
+      /[\w\[\]\(\):!_#b\d-]+/,
+    );
     if (!wordRange) {
       return null;
     }
 
-    // Raw word from VS Code (might include prefixes like _c4).
+    // Raw word from VS Code (includes prefixes like _!c4).
     const rawWord = document.getText(wordRange);
 
     // ---------------------------------------------------------
     // A. HANDLE MACROS (Start with [ or ())
     // ---------------------------------------------------------
+
     const macroRange = document.getWordRangeAtPosition(
       position,
       /\[[\w\s-]+\]|\([\w\s-]+\)/,
@@ -39,44 +43,21 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     }
 
     // ---------------------------------------------------------
-    // B. PREFIX DETECTION (Stripping from word + Backward Scan)
+    // B. PREFIX DETECTION
     // ---------------------------------------------------------
-    let isLogicMuted = false;
-    let isMusicMuted = false;
-    let cleanWord = rawWord;
 
-    // 1. Strip prefixes that VS Code included in the "word" (common with _).
-    while (cleanWord.startsWith("!") || cleanWord.startsWith("_")) {
-      if (cleanWord.startsWith("!")) {
-        isLogicMuted = true;
-      }
-      if (cleanWord.startsWith("_")) {
-        isMusicMuted = true;
-      }
-      cleanWord = cleanWord.substring(1);
-    }
+    // Check if prefix exists anywhere in the raw word.
+    // "_" means Logic is Muted, "!" means Music is Muted.
+    const isLogicMuted = rawWord.includes("_");
+    const isMusicMuted = rawWord.includes("!");
 
-    // 2. Look backward from the word start for separated prefixes (e.g. "! c4").
-    // Or prefixes VS Code considered separators (common with !).
-    let searchIdx = wordRange.start.character - 1;
-    while (searchIdx >= 0) {
-      const char = lineText[searchIdx];
-      if (char === "!") {
-        isLogicMuted = true;
-      } else if (char === "_") {
-        isMusicMuted = true;
-      } else if (char === " " || char === "\t") {
-        // Continue searching past whitespace.
-      } else {
-        // Hit a different character (like a semicolon), stop searching.
-        break;
-      }
-      searchIdx--;
-    }
+    // Remove the prefixes to get the core instruction.
+    const cleanWord = rawWord.replace(/[!_]/g, "");
 
     // ---------------------------------------------------------
     // C. HANDLE SECTIONS
     // ---------------------------------------------------------
+
     if (lineText.trim().startsWith("section")) {
       if (cleanWord === "section") {
         return new vscode.Hover(
@@ -96,9 +77,9 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     // ---------------------------------------------------------
     // D. HANDLE LABELS (:label:)
     // ---------------------------------------------------------
+
     // Check if the raw word (or surrounding text) is a label.
     const labelRegex = /^:([a-zA-Z0-9_-]+):$/;
-    // We check rawWord because cleanWord might have stripped a colon if parsed oddly.
     if (labelRegex.test(rawWord)) {
       return new vscode.Hover(
         new vscode.MarkdownString(
@@ -110,25 +91,23 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     // ---------------------------------------------------------
     // E. DISTINGUISH NOTES VS PARAMETERS
     // ---------------------------------------------------------
-    // Calculate if this is the start of a statement to disambiguate params
-    // We use the original wordRange start to determine position in line
+
     const textBeforeWord = lineText
-      .substring(0, wordRange.start.character) // don't subtract prefix offset here, just use range
+      .substring(0, wordRange.start.character)
       .trimEnd();
 
-    // It is start of statement if empty or ends with semicolon (ignoring prefixes we already parsed)
-    // However, strictly speaking, params (v, d, i) shouldn't appear at start anyway.
+    // Determine if we are at the start of a statement (after a semicolon or start of line).
     const isStartOfStatement =
       textBeforeWord.length === 0 || textBeforeWord.endsWith(";");
 
-    // 1. Check for Duration Parameter (d + digits)
+    // 1. Check for Duration Parameter (d + digits).
     if (!isStartOfStatement && /^d\d+$/.test(cleanWord)) {
       const ms = parseInt(cleanWord.substring(1));
       const type = ms < 600 ? "Staccato (Short)" : "Tenuto (Long)";
       return new vscode.Hover(
         new vscode.MarkdownString(
-          `**Duration Parameter** (\`${cleanWord}\`)\n\n` +
-            `Sets the note length to **${ms}ms**.\n\n` +
+          `**Duration Parameter**\n\n` +
+            `Value: **${ms}ms**\n\n` +
             `Articulation: **${type}**`,
         ),
       );
@@ -154,7 +133,6 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     }
 
     // 5. Check for NOTES (A-G).
-    // Uses cleanWord (so "_c4" becomes "c4")
     const noteRegex = /^([a-gA-G])([#b])?(\d*)$/;
     const noteMatch = cleanWord.match(noteRegex);
 
@@ -166,16 +144,19 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
 
       return this.getNoteHover(
         noteKey,
-        cleanWord, // Pass the clean token for display
+        cleanWord,
         octave,
         isLogicMuted,
         isMusicMuted,
+        root,
+        acc,
       );
     }
 
     return null;
   }
 
+  // Generates the hover for percussion notes with status icons.
   private getPercussionHover(
     word: string,
     isLogicMuted: boolean,
@@ -183,140 +164,128 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
   ): vscode.Hover {
     let statusDesc = "";
     if (isLogicMuted && isMusicMuted) {
-      statusDesc = "🔇 *(Full Mute: No Audio, No Logic)*";
+      statusDesc = "*(Full Mute: No Audio, No Logic)*";
     } else if (isLogicMuted) {
-      statusDesc = "🧠 *(Logic Only: Audio Muted)*";
+      statusDesc = "*(Music Only: Logic Skipped)*";
     } else if (isMusicMuted) {
-      statusDesc = "🎵 *(Music Only: Logic Skipped)*";
+      statusDesc = "*(Logic Only: Audio Muted)*";
     }
 
     return new vscode.Hover(
       new vscode.MarkdownString(
-        `**Percussion** (\`${word}\`)\n\n` +
+        `**Percussion**\n\n` +
           `Triggers MIDI Drum Note **${word.substring(1)}**.\n\n` +
           statusDesc,
       ),
     );
   }
 
+  // Generates the detailed table for Instructions based on Velocity and Duration.
   private getNoteHover(
     noteKey: string,
     token: string,
     octave: string,
     isLogicMuted: boolean,
     isMusicMuted: boolean,
+    root: string,
+    acc: string,
   ): vscode.Hover | null {
-    let title = "";
     let category = "";
-    let alteration = "";
     let rows: string[][] = [];
 
-    // Identify Accidental details.
-    if (noteKey.includes("#")) {
-      alteration = " (Sharp #)";
-    }
-    if (noteKey.includes("b")) {
-      alteration = " (Flat ♭)";
-    }
-
-    const displayNote = token.toUpperCase().replace("B", "♭").substring(0, 2);
+    // Identify Accidental details and format the note correctly (e.g., B♭).
+    const displayAcc = acc === "b" ? "♭" : acc;
+    const displayNote = root.toUpperCase() + displayAcc;
 
     switch (noteKey) {
-      case "c":
       case "b#":
-        title = "Note C / B#";
+      case "c":
+      case "c#":
+      case "db":
         category = "Constants";
         rows = [
-          ["0-40", "pp", "Push -1.0", "Push -0.1"],
-          ["41-65", "p", "Push 0.1", "Push 0.01"],
-          ["66-90", "mp", "Push 1.0", "Push 0.0"],
-          ["91-110", "mf", "Push 10.0", "Push 100.0"],
-          ["111-127", "ff", "Push PI", "Push Euler"],
+          ["0-40 (pp)", "Push -1.0", "Push -0.1"],
+          ["41-65 (p)", "Push 0.1", "Push 0.01"],
+          ["66-90 (mp)", "Push 1.0", "Push 0.0"],
+          ["91-110 (mf)", "Push 10.0", "Push 100.0"],
+          ["111-127 (ff)", "Push PI", "Push Euler"],
         ];
         break;
 
-      case "c#":
-      case "db":
       case "d":
       case "d#":
       case "eb":
-        title = `Note ${displayNote}`;
         category = "Arithmetic (a operator b)";
         rows = [
-          ["0-40", "pp", "Increment (+ 1)", "Decrement (- 1)"],
-          ["41-65", "p", "Multiply (a * b)", "Divide (a / b)"],
-          ["66-90", "mp", "Add (a + b)", "Subtract (a - b)"],
-          ["91-110", "mf", "Root (a ^ 1 / b)", "Power (a ^ b)"],
-          ["111-127", "ff", "Modulo (a % b)", "Floor Div (a // b)"],
+          ["0-40 (pp)", "Increment (+1)", "Decrement (-1)"],
+          ["41-65 (p)", "Multiply (a * b)", "Divide (a / b)"],
+          ["66-90 (mp)", "Add (a + b)", "Subtract (a - b)"],
+          ["91-110 (mf)", "Root (a ^ 1 / b)", "Power (a ^ b)"],
+          ["111-127 (ff)", "Modulo (a % b)", "Floor Div (a // b)"],
         ];
         break;
 
       case "e":
       case "fb":
-        title = "Note E / F♭";
         category = "Transformers (Unary / Bitwise)";
         rows = [
-          ["0-40", "pp", "Floor", "Ceil"],
-          ["41-65", "p", "Bitwise AND", "Bitwise OR"],
-          ["66-90", "mp", "Abs Value", "Negate"],
-          ["91-110", "mf", "Bitwise XOR", "Bitwise NOT"],
-          ["111-127", "ff", "Sqrt", "Natural Log (ln)"],
+          ["0-40 (pp)", "Floor", "Ceil"],
+          ["41-65 (p)", "Bitwise AND", "Bitwise OR"],
+          ["66-90 (mp)", "Abs Value", "Negate"],
+          ["91-110 (mf)", "Bitwise XOR", "Bitwise NOT"],
+          ["111-127 (ff)", "Sqrt", "Natural Log (ln)"],
         ];
         break;
 
-      case "f":
       case "e#":
+      case "f":
       case "f#":
       case "gb":
-        title = `Note ${displayNote}`;
         category = "Voice (Input / Output)";
         rows = [
-          ["0-40", "pp", "Read Digit (0 - 9)", "Read Char (ASCII)"],
-          ["41-65", "p", "Read Float", "Print Fixed (2 dec)"],
-          ["66-90", "mp", "Print (ASCII)", "Print (Raw Num)"],
-          ["91-110", "mf", 'Print Space (" ")', 'Print Newline ("\\n")'],
-          ["111-127", "ff", "Print Hex", "Print Binary"],
+          ["0-40 (pp)", "Read Digit (0-9)", "Read Char (ASCII)"],
+          ["41-65 (p)", "Read Float", "Print Fixed (2 Dec)"],
+          ["66-90 (mp)", "Print (ASCII)", "Print (Raw Num)"],
+          ["91-110 (mf)", 'Print Space (" ")', 'Print Newline ("\\n")'],
+          ["111-127 (ff)", "Print Hex", "Print Binary"],
         ];
         break;
 
       case "g":
       case "g#":
       case "ab":
-        title = `Note ${displayNote}`;
         category = "Conductor (Stack Ops)";
         rows = [
-          ["0-40", "pp", "Clear Stack", "Drop Top 2"],
-          ["41-65", "p", "Rotate (Top 3)", "Nip (Drop 2nd)"],
-          ["66-90", "mp", "Duplicate", "Drop Top"],
-          ["91-110", "mf", "Swap", "Over (Copy 2nd)"],
-          ["111-127", "ff", "Tuck", "Roll"],
+          ["0-40 (pp)", "Clear Stack", "Drop Top 2"],
+          ["41-65 (p)", "Rotate (Top 3)", "Nip (Drop 2nd)"],
+          ["66-90 (mp)", "Duplicate", "Drop Top"],
+          ["91-110 (mf)", "Swap", "Over (Copy 2nd)"],
+          ["111-127 (ff)", "Tuck", "Roll"],
         ];
         break;
 
       case "a":
       case "a#":
       case "bb":
-        title = `Note ${displayNote}`;
         category = "Navigator (Flow Control)";
         rows = [
-          ["0-40", "pp", "Jump if Zero", "Jump if ! Zero"],
-          ["41-65", "p", "Jump if Positive (> 0)", "Jump if Negative (< 0)"],
-          ["66-90", "mp", "Unconditional Jump", "Jump Prev Label"],
-          ["91-110", "mf", "Jump Equal (a == b)", "Jump ! Equal (a != b)"],
-          ["111-127", "ff", "Jump > (a > b)", "Jump < (a < b)"],
+          ["0-40 (pp)", "Jump If Zero", "Jump If !Zero"],
+          ["41-65 (p)", "Jump If Pos (> 0)", "Jump If Neg (< 0)"],
+          ["66-90 (mp)", "Unconditional Jump", "Jump Prev Label"],
+          ["91-110 (mf)", "Jump Eq (a == b)", "Jump !Eq (a != b)"],
+          ["111-127 (ff)", "Jump If a > b", "Jump If a < b"],
         ];
         break;
 
       case "b":
       case "cb":
-        title = "Note B / C♭";
         category = "Critic (Logic / Comparison)";
         rows = [
-          ["0-40", "pp", "Proximity (~ 1.0)", "Precision (~ 0.01)"],
-          ["41-65", "p", "Less Than (a < b)", "Less / Eq (a <= b)"],
-          ["66-90", "mp", "Equal (a == b)", "Not Equal (a != b)"],
-          ["91-110", "mf", "Greater Than (a > b)", "Greater / Eq (a >= b)"],
-          ["111-127", "ff", "Logical AND", "Logical OR"],
+          ["0-40 (pp)", "Proximity (~ 1.0)", "Precision (~ 0.01)"],
+          ["41-65 (p)", "Less Than (a < b)", "Less / Eq (a <= b)"],
+          ["66-90 (mp)", "Equal (a == b)", "Not Equal (a != b)"],
+          ["91-110 (mf)", "Greater Than (a > b)", "Greater / Eq (a >= b)"],
+          ["111-127 (ff)", "Logical AND", "Logical OR"],
         ];
         break;
 
@@ -325,43 +294,45 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     }
 
     const md = new vscode.MarkdownString();
-    let headerIcon = "🎼";
     let statusDesc = "";
 
+    // Determine the status description based on mute flags.
     if (isLogicMuted && isMusicMuted) {
-      headerIcon = "🔇";
       statusDesc = "*(Full Mute: No Audio, No Logic)*";
     } else if (isLogicMuted) {
-      headerIcon = "🧠";
-      statusDesc = "*(Logic Only: Audio Muted)*";
-    } else if (isMusicMuted) {
-      headerIcon = "🎵";
       statusDesc = "*(Music Only: Logic Skipped)*";
+    } else if (isMusicMuted) {
+      statusDesc = "*(Logic Only: Audio Muted)*";
     }
 
-    md.appendMarkdown(`### ${headerIcon} ${title}${alteration}`);
+    // Header section.
+    md.appendMarkdown(`### 🎼 Note ${displayNote}`);
     if (octave) {
       md.appendMarkdown(` (Octave ${octave})`);
     }
-    md.appendMarkdown(`\n**Category**: ${category}\n\n`);
+    md.appendMarkdown(`\n\n**Category**: ${category}  \n`);
+
     if (statusDesc) {
-      md.appendMarkdown(`${statusDesc}\n\n`);
+      md.appendMarkdown(`${statusDesc}\n`);
     }
 
+    // Table Header with consistent spacing.
     md.appendMarkdown(
-      `| Vel Range | Dynamics | Staccato (< 600ms) | Tenuto (>= 600ms) |\n`,
+      `| Velocity Range | Staccato (<600ms) | Tenuto (≥600ms) |\n`,
     );
-    md.appendMarkdown(`| :--- | :--- | :--- | :--- |\n`);
+    md.appendMarkdown(`| :--- | :--- | :--- |\n`);
 
     rows.forEach((row, index) => {
+      // Index 2 represents the default mp dynamics.
       const isDefault = index === 2;
-      const marker = isDefault ? "★ " : "";
-      const boldWrap = (s: string) => (isDefault ? `**${s}**` : s);
+
+      // We use code spans for the instruction names to make them "pop" visually.
+      const formatCell = (s: string) =>
+        isDefault ? `**\`${s}\`**` : `\`${s}\``;
+      const formatLabel = (s: string) => (isDefault ? `**${s}**` : s);
 
       md.appendMarkdown(
-        `| ${boldWrap(row[0])} | ${boldWrap(row[1])} | ${marker}${boldWrap(
-          row[2],
-        )} | ${marker}${boldWrap(row[3])} |\n`,
+        `| ${formatLabel(row[0])} | ${formatCell(row[1])} | ${formatCell(row[2])} |\n`,
       );
     });
 
@@ -369,6 +340,7 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     return new vscode.Hover(md);
   }
 
+  // Generates hover for velocity values.
   private getVelocityHover(token: string): vscode.Hover {
     const val = parseInt(token.substring(1));
     let dynamics = "";
@@ -387,13 +359,14 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
 
     return new vscode.Hover(
       new vscode.MarkdownString(
-        `**Velocity Parameter** (\`${token}\`)\n\n` +
+        `**Velocity Parameter**\n\n` +
           `Value: **${val}**\n\n` +
           `Dynamics: **${dynamics}**`,
       ),
     );
   }
 
+  // Generates hover for macros like [start] or (inject).
   private getMacroHover(
     macroName: string,
     fullToken: string,
@@ -406,7 +379,7 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "start":
         title = "Start Execution";
         desc =
-          "The entry point. The interpreter skips every note until this macro is reached.";
+          "The entry point. The interpreter skips every instruction until this macro is reached.";
         break;
       case "end":
         title = "End Execution";
@@ -510,9 +483,9 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     }
 
     const md = new vscode.MarkdownString();
-    md.appendMarkdown(`### ${title}\n`);
+    md.appendMarkdown(`#### ${title}\n`);
     md.appendCodeblock(fullToken, "symphony");
-    md.appendMarkdown(`**Type**: ${type}\n\n`);
+    md.appendMarkdown(`Type: ${type}\n\n`);
     md.appendMarkdown(desc);
     return new vscode.Hover(md);
   }
