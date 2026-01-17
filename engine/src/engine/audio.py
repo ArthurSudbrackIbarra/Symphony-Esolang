@@ -13,7 +13,7 @@ class Symphony_Audio:
     """
     Handles MIDI audio playback with an optimized Event-Based Scheduler.
     Supports multiple instruments via MIDI channel mapping, with Channel 9
-    strictly reserved for Drums_Token objects.
+    strictly reserved for Percussion_Token objects.
     """
 
     def __init__(self, default_instrument_id: int = 0):
