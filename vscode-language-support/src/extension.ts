@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { join } from "path";
 import { existsSync } from "fs";
 import { exec } from "child_process";
+import { SymphonyHoverProvider } from "./hoverProvider";
 
 // Keep a reference to the terminal so we can reuse it.
 let symphonyTerminal: vscode.Terminal | undefined;
@@ -80,6 +81,13 @@ export function activate(context: vscode.ExtensionContext) {
       );
     },
   );
+
+  // Register Hover Provider.
+  const hoverDisposable = vscode.languages.registerHoverProvider(
+    "symphony",
+    new SymphonyHoverProvider(),
+  );
+  context.subscriptions.push(hoverDisposable);
 
   context.subscriptions.push(runSymphonyDisposable);
 }
