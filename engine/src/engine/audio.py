@@ -35,16 +35,51 @@ class Symphony_Audio:
 
         # Event flag to wake up the scheduler immediately when a new note is added.
         self._schedule_update = threading.Event()
-        self._running = True
+
+        # --- Thread Control State ---
+        self._running = False
+        self._scheduler_thread = None
 
         # Initialize default melodic instrument.
         self._assign_channel(default_instrument_id)
 
-        # Background thread that handles "Note Off" events precisely.
-        self._scheduler_thread = threading.Thread(
-            target=self._scheduler_loop, daemon=True
-        )
-        self._scheduler_thread.start()
+    def start_scheduler(self) -> None:
+        """
+        Starts the background thread responsible for handling note durations.
+        If the thread is already running, this does nothing.
+        """
+        with self._lock:
+            if self._scheduler_thread is not None and self._scheduler_thread.is_alive():
+                # Already running.
+                return
+
+            self._running = True
+            self._scheduler_thread = threading.Thread(
+                target=self._scheduler_loop, daemon=True
+            )
+            self._scheduler_thread.start()
+
+    def stop_scheduler(self) -> None:
+        """
+        Signals the background thread to stop after all notes have finished,
+        and waits for it to exit.
+        """
+        # Wait for all scheduled notes to finish before stopping the thread.
+        while True:
+            with self._lock:
+                if not self._off_queue and not self._active_notes:
+                    break
+            time.sleep(0.05)
+
+        self._running = False
+
+        # Wake it up so it can exit the loop.
+        self._schedule_update.set()
+
+        if self._scheduler_thread is not None:
+            if self._scheduler_thread.is_alive():
+                self._scheduler_thread.join(timeout=1.0)
+            self._scheduler_thread = None
 
     def _create_audio_player(self) -> pygame.midi.Output:
         port = pygame.midi.get_default_output_id()
@@ -84,7 +119,7 @@ class Symphony_Audio:
             next_wake_time = None
 
             with self._lock:
-                # 1. Turn off any notes whose time has passed.
+                # Turn off any notes whose time has passed.
                 while self._off_queue and self._off_queue[0][0] <= now:
                     _, channel, note_num = heapq.heappop(self._off_queue)
                     key = (channel, note_num)
@@ -93,10 +128,12 @@ class Symphony_Audio:
                         self._active_notes[key] -= 1
                         # Only stop the sound if all instances of this note on this channel are done.
                         if self._active_notes[key] <= 0:
-                            self.player.note_off(note_num, 0, channel)
+                            # Check to ensure player isn't closed mid-execution.
+                            if self.player:
+                                self.player.note_off(note_num, 0, channel)
                             del self._active_notes[key]
 
-                # 2. Check the next event time to determine sleep duration.
+                # Check the next event time to determine sleep duration.
                 if self._off_queue:
                     next_wake_time = self._off_queue[0][0]
 
@@ -106,7 +143,8 @@ class Symphony_Audio:
                     # Wait for timeout OR until self.play() triggers the event flag.
                     self._schedule_update.wait(timeout=wait_seconds)
             else:
-                self._schedule_update.wait()
+                # Added timeout to prevent deadlock on exit.
+                self._schedule_update.wait(timeout=0.1)
 
             self._schedule_update.clear()
 
@@ -166,18 +204,27 @@ class Symphony_Audio:
         # Wake up the scheduler thread to update its wait time.
         self._schedule_update.set()
 
-    def clear_channel_mappings(self):
-        """Clears all instrument to channel mappings."""
-        with self._lock:
-            self._instrument_to_channel.clear()
-            self._next_available_channel = 0
-
     def refresh_audio_player(self):
         """Closes and re-opens the MIDI device, also clearing channel mappings."""
+        # Stop scheduler during refresh to prevent thread from accessing a closed player.
+        was_running = self._running
+        if was_running:
+            self.stop_scheduler()
+
         with self._lock:
-            self.player.close()
+            if self.player:
+                self.player.close()
+
+            # Re-create the audio player.
             self.player = self._create_audio_player()
-            self.clear_channel_mappings()
+
+            # Clear pending notes.
+            self._off_queue.clear()
+            self._active_notes.clear()
+
+        # Restart scheduler if it was previously active.
+        if was_running:
+            self.start_scheduler()
 
     def close_audio_player(self):
         """Waits for all pending notes to finish, then shuts down the thread and device."""
@@ -187,7 +234,6 @@ class Symphony_Audio:
                     break
             time.sleep(0.1)
 
-        self._running = False
-        self._schedule_update.set()
-        self._scheduler_thread.join(timeout=1.0)
-        self.player.close()
+        self.stop_scheduler()
+        if self.player:
+            self.player.close()

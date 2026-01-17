@@ -152,28 +152,32 @@ def list_files(
 
 def execute_symphony_file(
     parser: Symphony_Parser, stack: Symphony_Stack, file_path: str
-):
-    """Parses and runs a symphony file."""
+) -> int:
+    """Parses and runs a symphony file, returning the exit code."""
     clear_screen()
-    print(f"  ✨ Initializing performance...")
-    print(f"  🎵 Score: {os.path.basename(file_path)}\n")
 
     try:
         score, sections = parser.parse_file(file_path)
     except FileNotFoundError:
-        print(f"  ❌ Parser Error: File not found.")
-        return
+        print(f"  ❌ Error: File {file_path} not found.")
+        return 1
     except Exception as e:
         print(f"  ❌ Parser Error: {e}")
-        return
+        return 1
 
     stack.reset()
+
+    print(f"  ✨ Initializing performance...")
+    print(f"  🎵 Score: {os.path.basename(file_path)}\n")
 
     try:
         stack.run_score(score, sections)
         print("\n  ✅ Performance finished.")
     except Exception as e:
         print(f"\n  ❌ Execution Error: {e}")
+        return 1
+
+    return 0
 
 
 def merge_workflow(
@@ -274,6 +278,25 @@ def main():
     writer = Symphony_Writer()
     merger = Symphony_Merger()
 
+    # CLI workflow:
+    # For now, only single file execution is supported via CLI args.
+    args = sys.argv
+    if len(args) > 1:
+        file_path_arg = args[1]
+        # Ensure the file has the correct extension.
+        if not file_path_arg.endswith(".symphony"):
+            file_path_arg += ".symphony"
+
+        # Resolve the absolute path relative to the user's current working directory.
+        abs_file_path = os.path.abspath(os.path.join(os.getcwd(), file_path_arg))
+
+        # Execute the file and exit.
+        exit_code = execute_symphony_file(parser, stack, abs_file_path)
+        stack.close_audio_player()
+        pygame.midi.quit()
+        sys.exit(exit_code)
+
+    # Interactive menu loop workflow:
     try:
         while True:
             clear_screen()
@@ -358,7 +381,7 @@ def main():
                         print("\n  ⚙️  Converting...")
                         os.makedirs(USER_SYMPHONY_DIR, exist_ok=True)
                         midi_manager.convert_file(selected_midi, output_path)
-                        print("  ✅ Conversion complete.")
+                        print(f"  ✅ Conversion complete! Saved to {output_path}")
                     except Exception as e:
                         print(f"  ❌ [Error] Conversion failed: {e}")
 

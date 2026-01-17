@@ -360,10 +360,7 @@ class Symphony_Stack:
         return 0.0, 0.0
 
     def run_single_instruction(self, token: Base_Token):
-        """
-        Runs a single token immediately.
-        Ideal for REPL, Live Coding, or MIDI input.
-        """
+        """Runs a single token immediately."""
         if self.print_config.tokens:
             print(f"  Processing Token: {token}")
 
@@ -372,6 +369,9 @@ class Symphony_Stack:
             self._apply_note_defaults(token)
             if not token.mute:
                 self.audio_player.play([token])
+
+        # Start the background thread responsible for handling note durations.
+        self.audio_player.start_scheduler()
 
         # 2. Execute logic.
         # We ignore the returned wait times in live mode (or you could time.sleep them).
@@ -384,8 +384,8 @@ class Symphony_Stack:
         if self.print_config.stack:
             print(f"  Stack: {self._data_stack} | IP: {self.instruction_pointer}")
 
-        # 4. Clear instrument-channel mappings after instruction.
-        self.audio_player.clear_channel_mappings()
+        # Stop the background thread responsible for handling note durations.
+        self.audio_player.stop_scheduler()
 
     def run_score(
         self,
@@ -422,6 +422,9 @@ class Symphony_Stack:
         start_time = time.perf_counter()
         current_beat_cursor = 0.0
         self.instruction_pointer = 0
+
+        # Start the background thread responsible for handling note durations.
+        self.audio_player.start_scheduler()
 
         # Performance loop.
         try:
@@ -494,8 +497,8 @@ class Symphony_Stack:
             print("  --- Performance Interrupted ---")
 
         finally:
-            # Clear instrument-channel mappings after performance.
-            self.audio_player.clear_channel_mappings()
+            # Stop the background thread responsible for handling note durations.
+            self.audio_player.stop_scheduler()
 
     def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
         """Processes a full line of tokens in Score Mode."""
