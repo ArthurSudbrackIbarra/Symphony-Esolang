@@ -1,6 +1,7 @@
 import time
 import math
 import sys
+import gc
 from typing import List, Dict, Tuple, Union
 from engine.tokens import (
     Base_Token,
@@ -39,11 +40,6 @@ from engine.tokens import (
     Call_Token,
 )
 from engine.audio import Symphony_Audio
-
-
-def bpm_to_millis(bpm: int) -> float:
-    """Converts BPM to milliseconds per beat."""
-    return 60000 / bpm
 
 
 class Symphony_Stack_Print_Config:
@@ -121,6 +117,24 @@ class Symphony_Stack:
 
     def is_empty(self):
         return len(self._data_stack) == 0
+
+    def _build_audio_cache(
+        self, matrix: List[List[Base_Token]]
+    ) -> List[List[Base_Note_Token | Percussion_Token]]:
+        """
+        Pre-scans the matrix to create a fast-access list of audio tokens.
+        This prevents iterating and filtering lists during the live performance.
+        """
+        cache = []
+        for row in matrix:
+            # Filter for notes once, before the music starts.
+            notes = [
+                t
+                for t in row
+                if isinstance(t, (Base_Note_Token, Percussion_Token)) and not t.mute
+            ]
+            cache.append(notes)
+        return cache
 
     def _precise_wait(self, start_time: float, target_seconds: float):
         """
@@ -423,6 +437,15 @@ class Symphony_Stack:
         current_beat_cursor = 0.0
         self.instruction_pointer = 0
 
+        # OPTIMIZATION: Build the Audio Cache.
+        # We create a parallel list where index i contains only the notes for matrix[i].
+        self.audio_cache = self._build_audio_cache(self.current_matrix)
+
+        # OPTIMIZATION: Disable Garbage Collection.
+        # This prevents random "stutters" during playback.
+        # We will re-enable it when the score finishes.
+        gc.disable()
+
         # Start the background thread responsible for handling note durations.
         self.audio_player.start_scheduler()
 
@@ -459,10 +482,13 @@ class Symphony_Stack:
 
                 row = self.current_matrix[self.instruction_pointer]
 
-                # Execute line logic.
-                extra_wait_sec, extra_wait_beats = self.execute_line(row)
+                # Fetch pre-cached notes for this specific line
+                cached_notes = self.audio_cache[self.instruction_pointer]
 
-                # Lines that are "meta" (labels, calls) don't consume a beat.
+                # Execute line logic.
+                extra_wait_sec, extra_wait_beats = self.execute_line(row, cached_notes)
+
+                # Lines that are "meta" (labels, calls...) don't consume a beat.
                 is_meta_line = len(row) == 1 and isinstance(
                     row[0], (Label_Token, Call_Token)
                 )
@@ -497,31 +523,35 @@ class Symphony_Stack:
             print("  --- Performance Interrupted ---")
 
         finally:
+            # Enable Garbage Collection again.
+            gc.enable()
+
+            # Clear cached audio (to free memory).
+            self.audio_cache.clear()
+
             # Stop the background thread responsible for handling note durations.
             self.audio_player.stop_scheduler()
 
-    def execute_line(self, row: List[Base_Token]) -> Tuple[float, float]:
-        """Processes a full line of tokens in Score Mode."""
+    def execute_line(
+        self,
+        row: List[Base_Token],
+        cached_notes: Union[List[Base_Note_Token | Percussion_Token], None] = None,
+    ) -> Tuple[float, float]:
+        """Processes a full line of tokens in Score Mode. Uses cached_notes if provided to skip filtering."""
         p = self.print_config.instructions
         total_wait = 0.0
         total_beats = 0.0
 
-        # 1. Batch audio processing.
-        if self.has_started:
-            notes = [
-                t for t in row if isinstance(t, (Base_Note_Token, Percussion_Token))
-            ]
-            notes_to_play = [n for n in notes if not n.mute]
-
-            # Apply defaults to all notes first.
-            for note in notes:
+        # We use the pre-calculated list. No list comprehensions, no searching.
+        if self.has_started and cached_notes:
+            # Apply defaults.
+            for note in cached_notes:
                 self._apply_note_defaults(note)
 
-            # Play all unmuted notes together.
-            if notes_to_play:
-                self.audio_player.play(notes_to_play)
+            # Send to audio engine immediately.
+            self.audio_player.play(cached_notes)
 
-        # 2. Sequential logic processing.
+        # Sequential logic processing.
         for token in row:
             if self.print_config.tokens:
                 print(f"  Processing Token: {token}")
