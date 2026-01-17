@@ -416,6 +416,15 @@ def main():
                         input("\n  Press enter...")
                         continue
 
+                    # Select mode.
+                    mode = input(
+                        "  Select mode - [1] Live Process Instructions, [2] Record Only: "
+                    ).strip()
+                    if mode not in ["1", "2"]:
+                        print("  [!] Invalid mode selection.")
+                        input("\n  Press enter...")
+                        continue
+
                     def on_instruction(instr):
                         token = parser.parse_single_instruction(instr)
                         if token is not None:
@@ -424,7 +433,8 @@ def main():
                                 print("\n  ✨ [C8 Played - Stack Reset]\n")
                             else:
                                 try:
-                                    stack.run_single_instruction(token)
+                                    if mode == "1":
+                                        stack.run_single_instruction(token)
                                 except Exception as e:
                                     print(f"  ❌ [Runtime Error]: {e}")
 
@@ -437,7 +447,8 @@ def main():
                     clear_screen()
                     print(f"🔴 RECORDING ON DEVICE {device_id}\n")
                     print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-                    print("  - Play C8 to reset the stack.")
+                    if mode == "1":
+                        print("  - Play C8 to reset the stack.")
                     print("  - Press Ctrl + C to stop and save.")
                     print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 

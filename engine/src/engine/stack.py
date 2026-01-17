@@ -571,6 +571,7 @@ class Symphony_Stack:
 
             if isinstance(token, End_Token):
                 self.has_started = False
+                self.call_stack.clear()
                 self.instruction_pointer = sys.maxsize
                 if p:
                     print("  --- Performance Ended ---")
