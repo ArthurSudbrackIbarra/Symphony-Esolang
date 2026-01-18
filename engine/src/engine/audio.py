@@ -168,6 +168,10 @@ class Symphony_Audio:
         # --- STAGE 1: CALCULATION (No Lock) ---
         # Do all the math here so we don't block the scheduler thread.
         for token in tokens:
+            # Skip muted notes early.
+            if token.mute:
+                continue
+
             if isinstance(token, Percussion_Token):
                 channel = MIDI_PERCUSSION_CHANNEL
                 note_num = token.note_number

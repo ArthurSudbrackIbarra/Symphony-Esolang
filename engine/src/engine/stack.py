@@ -118,20 +118,18 @@ class Symphony_Stack:
     def is_empty(self):
         return len(self._data_stack) == 0
 
-    def _build_audio_cache(
+    def _build_note_cache(
         self, matrix: List[List[Base_Token]]
     ) -> List[List[Base_Note_Token | Percussion_Token]]:
         """
-        Pre-scans the matrix to create a fast-access list of audio tokens.
+        Pre-scans the matrix to create a fast-access list of note tokens.
         This prevents iterating and filtering lists during the live performance.
         """
         cache = []
         for row in matrix:
             # Filter for notes once, before the music starts.
             notes = [
-                t
-                for t in row
-                if isinstance(t, (Base_Note_Token, Percussion_Token)) and not t.mute
+                t for t in row if isinstance(t, (Base_Note_Token, Percussion_Token))
             ]
             cache.append(notes)
         return cache
@@ -437,9 +435,9 @@ class Symphony_Stack:
         current_beat_cursor = 0.0
         self.instruction_pointer = 0
 
-        # OPTIMIZATION: Build the Audio Cache.
+        # OPTIMIZATION: Build the Note Cache.
         # We create a parallel list where index i contains only the notes for matrix[i].
-        self.audio_cache = self._build_audio_cache(self.current_matrix)
+        self.note_cache = self._build_note_cache(self.current_matrix)
 
         # OPTIMIZATION: Disable Garbage Collection.
         # This prevents random "stutters" during playback.
@@ -483,7 +481,7 @@ class Symphony_Stack:
                 row = self.current_matrix[self.instruction_pointer]
 
                 # Fetch pre-cached notes for this specific line
-                cached_notes = self.audio_cache[self.instruction_pointer]
+                cached_notes = self.note_cache[self.instruction_pointer]
 
                 # Execute line logic.
                 extra_wait_sec, extra_wait_beats = self.execute_line(row, cached_notes)
@@ -526,8 +524,8 @@ class Symphony_Stack:
             # Enable Garbage Collection again.
             gc.enable()
 
-            # Clear cached audio (to free memory).
-            self.audio_cache.clear()
+            # Clear cached notes (to free memory).
+            self.note_cache.clear()
 
             # Stop the background thread responsible for handling note durations.
             self.audio_player.stop_scheduler()
@@ -549,6 +547,8 @@ class Symphony_Stack:
                 self._apply_note_defaults(note)
 
             # Send to audio engine immediately.
+            # The audio player will automatically handle note-off events in the background.
+            # Muted notes will be ignored and not played.
             self.audio_player.play(cached_notes)
 
         # Sequential logic processing.
