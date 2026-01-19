@@ -515,6 +515,12 @@ class Symphony_Stack:
                     # (If both BPM is None and no [wait] macro exists, this is 0ms)
                     self._precise_wait(start_time, current_beat_cursor)
 
+                # Print stack state.
+                if self.print_config.stack:
+                    print(
+                        f"  Stack: {self._data_stack} | IP: {self.instruction_pointer}"
+                    )
+
                 self.instruction_pointer += 1
 
         except KeyboardInterrupt:
