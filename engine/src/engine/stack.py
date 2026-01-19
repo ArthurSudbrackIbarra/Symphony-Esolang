@@ -842,9 +842,8 @@ class Symphony_Stack:
                 else:
                     inp = input("\n[Input ASCII Char]: ")
                     val = float(ord(inp[0])) if inp else 0.0
-                self.push(val)
 
-                # Compensate for input time in timing calculations.
+                self.push(val)
                 input_end_time = time.perf_counter()
 
                 if p:
@@ -861,8 +860,6 @@ class Symphony_Stack:
                         val = 0.0
                     self.push(val)
                     msg = f"captured {val}"
-
-                    # Compensate for input time in timing calculations.
                     input_end_time = time.perf_counter()
                 else:
                     val = self.pop()
@@ -1044,7 +1041,7 @@ class Symphony_Stack:
                             )
 
                     # Exit early as we handled the IP change.
-                    return input_end_time - input_start_time
+                    return 0.0
 
             elif v_type == 3:
                 # Staccato: Jump if top two are equal.

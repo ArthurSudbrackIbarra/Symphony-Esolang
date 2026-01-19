@@ -190,7 +190,7 @@ def merge_workflow(
     # 1. Select Music File.
     input("  Step 1: Press Enter to select the MUSICAL base... ")
     music_path = list_files(
-        USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
+        USER_SYMPHONY_DIR, ".symphony", f"No files found in '{USER_SYMPHONY_DIR}'."
     )
     if not music_path:
         return
@@ -200,7 +200,7 @@ def merge_workflow(
     print(f"  🎻 Musical Base: {os.path.basename(music_path)}\n")
     input("  Step 2: Press Enter to select the LOGICAL code... ")
     logic_path = list_files(
-        USER_SYMPHONY_DIR, ".symphony", "No files found in User Symphony Dir."
+        USER_SYMPHONY_DIR, ".symphony", f"No files found in '{USER_SYMPHONY_DIR}'."
     )
     if not logic_path:
         return
@@ -367,7 +367,7 @@ def main():
                 selected_midi = list_files(
                     USER_MIDI_INPUT_DIR,
                     ".mid",
-                    "No MIDI files found in 'user/midi'.",
+                    f"No MIDI files found in '{USER_MIDI_INPUT_DIR}'.",
                 )
 
                 if selected_midi:
