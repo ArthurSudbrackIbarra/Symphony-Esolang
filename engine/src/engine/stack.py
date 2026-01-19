@@ -233,7 +233,7 @@ class Symphony_Stack:
         """
         Executes the logic of a single token.
         Returns (added_wait_seconds, added_wait_beats).
-        Does NOT handle Start/End tokens or audio playback.
+        Does NOT handle Start/End tokens.
         """
         p = self.print_config.instructions
 
@@ -367,7 +367,8 @@ class Symphony_Stack:
         # --- Logic (Notes C-B) + Percussion (No Logic Yet...) ---
         elif isinstance(token, Base_Note_Token):
             if not token.ignore_instruction:
-                self._process_note_instruction(token)
+                extra_input_time = self._process_note_instruction(token)
+                return extra_input_time, 0.0
 
         return 0.0, 0.0
 
@@ -590,8 +591,14 @@ class Symphony_Stack:
 
         return total_wait, total_beats
 
-    def _process_note_instruction(self, token: Base_Note_Token) -> None:
-        """Logic for notes C through B based on Pitch, Velocity, and Duration."""
+    def _process_note_instruction(self, token: Base_Note_Token) -> float:
+        """
+        Logic for notes C through B based on Pitch, Velocity, and Duration.
+        Returns extra input time in seconds (if any).
+        """
+
+        # Track input time for accurate timing compensation.
+        input_start_time = input_end_time = time.perf_counter()
 
         raw_o = token.octave
         raw_v = token.velocity
@@ -836,6 +843,10 @@ class Symphony_Stack:
                     inp = input("\n[Input ASCII Char]: ")
                     val = float(ord(inp[0])) if inp else 0.0
                 self.push(val)
+
+                # Compensate for input time in timing calculations.
+                input_end_time = time.perf_counter()
+
                 if p:
                     print(f"  {note_prefix} ({display_v}, {display_d}): captured {val}")
 
@@ -850,6 +861,9 @@ class Symphony_Stack:
                         val = 0.0
                     self.push(val)
                     msg = f"captured {val}"
+
+                    # Compensate for input time in timing calculations.
+                    input_end_time = time.perf_counter()
                 else:
                     val = self.pop()
                     output = f"{val:.2f}"
@@ -1030,7 +1044,7 @@ class Symphony_Stack:
                             )
 
                     # Exit early as we handled the IP change.
-                    return
+                    return input_end_time - input_start_time
 
             elif v_type == 3:
                 # Staccato: Jump if top two are equal.
@@ -1140,6 +1154,9 @@ class Symphony_Stack:
                 print(
                     f"  {note_prefix} (Drum Hit: {token.note_number}, {display_v}, {display_d}): no instruction effect"
                 )
+
+        # Return any input time taken.
+        return input_end_time - input_start_time
 
     def refresh_audio_player(self) -> None:
         """Refreshes audio resources (e.g., after a device change)."""
