@@ -13,9 +13,48 @@ Symphony is an interpreted stack-based esoteric programming language where the s
 
 (The video is in portuguese, but YouTube auto-captions should help you understand most parts).
 
+## 🌊 Waveform Memory (The Data Structure)
+
+In most stack-based languages, you work with a single "bucket" of data. In Symphony, data is a landscape.
+
+The language utilizes an **Array of Stacks**. Instead of one stack, you have a sequence of multiple stacks positioned side-by-side. This structure was specifically chosen to resemble **Digital Audio Waveforms** or a frequency visualizer — where different "bars" rise and fall at different heights:
+
+<p align="center">
+<img src="assets/waveform-comparison.png" alt="Comparison between Audio Waves and Symphony Stacks" width="80%" />
+</p>
+
+_(This image was AI-generated and is provided solely for illustrative purposes.)_
+
+### 📍 The Playhead (Active Pointer)
+
+To interact with this memory, Symphony uses a **Pointer**.
+
+- Only **one stack is active** at any given time.
+- You can use specific instructions to move the pointer left or right across the array.
+- When you execute a logic command (like adding a number or performing math), it only affects the stack currently highlighted by the pointer.
+
+### 🧱 Stack Logic: The "Top-Down" Rule
+
+Each individual bar in the waveform follows standard **LIFO (Last-In, First-Out)** stack behavior.
+
+- **Push:** Adding data makes the "audio bar" grow taller.
+- **Pop/Peek:** Operations are always performed on the **most recent element(s)** (the top of the stack).
+
+```text
+       [9]          <- Top (Most Recent)
+[0]    [2]    [5]
+[1]    [3]    [2]   <- Bottom (Oldest)
+---    ---    ---
+S0     S1     S2
+       ^^
+    (Pointer)
+```
+
+_In the example above, the pointer is on **S1**, so any instructions executed will only impact that stack. For instance, operations like copying or rounding (ceil/floor) will apply to the value `[9]`. Later on, we'll explore instructions that work with multiple elements or even interact across stacks, but for now, let's keep things straightforward._
+
 ## 🎹 The Symphony "Score"
 
-A `.symphony` file functions similarly to a text-based MIDI file. It allows you to specify the pitch, octave, velocity, and duration of every note. While it is more limited than a full MIDI environment, MIDI files can be converted into Symphony scores to create complex programs that sound like real music.
+A `.symphony` file works like a simplified, text-based version of a MIDI file. It lets you define the pitch, octave, velocity, and duration of each note. While it doesn't offer the full range of MIDI features, you can convert MIDI files into Symphony scores with minimal detail loss, often resulting in surprisingly great music.
 
 ### Basic Syntax & Prefixes
 
@@ -48,7 +87,7 @@ If parameters are not explicitly defined, Symphony assumes the following:
 
 ## 🎵 Performance Parameters
 
-Your logic is determined by the **3D Mapping** of a note: its **Pitch**, **Velocity**, and **Duration**.
+Instructions are determined by the **3D Mapping** of a note: its **Pitch**, **Velocity**, and **Duration**.
 
 ### 1. Velocity (Volume & Dynamics)
 
@@ -90,8 +129,6 @@ c  // Beat 5: Execute Note C.
 
 To trigger multiple events at the exact same moment, use the **semicolon (`;`)**. This allows you to build chords and execute multiple stack operations within a single beat.
 
-> **Order of Execution:** Instructions on the same line are processed **left-to-right**.
-
 ```text
 // Play a C-Major chord.
 c; e; g;
@@ -99,11 +136,13 @@ c; e; g;
 // Play melody + accompaniment simultaneously.
 e5
 f5
-g5;     c; e; g 
+g5;     c; e; g
 
 // Combine macros and notes on one beat.
 [set-bpm 140]; e5; g5; b5
 ```
+
+> **Order of Execution:** Instructions on the same line are processed **left-to-right**.
 
 ## 🎻 Orchestration
 
@@ -136,15 +175,6 @@ Refer to the table below for common percussion note numbers:
 
 ![Common Percussion Map](assets/midi-percussion-key-map.png)
 
-### Full Arrangement Example
-
-By layering these elements, you can create a complete musical performance that runs your code:
-
-```text
-// Kick drum + piano chord.
-p36 v100; c4 i1; e4 i1; g4 i1
-```
-
 ## 🧭 Labels & Navigation
 
 In a musical score, you often have repeating sections like a Chorus or a Verse. Symphony handles control flow using **Labels** and the **Navigator (Note A)**.
@@ -167,7 +197,7 @@ To perform an **Unconditional Jump**, use Note A with **Mezzo-Piano (mp) (66-90)
 ```text
 :verse:
 c3          // Push 1.
-f v35       // Print as raw number.
+f           // Print as raw number.
 [wait 1000] // Wait 1 second.
 
 // Unconditional jump back to the :verse: label.
@@ -192,9 +222,9 @@ Think of a section as a "blueprint" or a "function definition" that stays dorman
 
 There are three ways to utilize a section:
 
-- **`[call <name>]` (Runtime Function):** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the section to execute its logic/music, and then **returns** to the exact point it left off.
-- **`(inject <name>)` (Generation Injection):** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
-- **`(overlay <name>)` (Merging):** A pre-processor command that layers the section’s notes on top of your main timeline...
+- **`[call <name>]`** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the section to execute its logic/music, and then **returns** to the exact point it left off.
+- **`(inject <name>)`** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
+- **`(overlay <name>)`** A pre-processor command that layers the section’s notes on top of your main timeline.
 
 ### Why Use Sections?
 

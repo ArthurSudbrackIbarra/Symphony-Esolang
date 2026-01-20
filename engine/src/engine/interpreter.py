@@ -59,14 +59,14 @@ class Stack:
     def set_contents(self, values: List[float]):
         """Set the entire contents of the stack."""
         self._items = values[:]
-        
+
     def get_index(self, index: int) -> float:
         """Get the value at a specific index in the stack."""
         if 0 <= index < len(self._items):
             return self._items[index]
         else:
             raise IndexError("Stack index out of range.")
-        
+
     def set_index(self, index: int, value: float):
         """Set the value at a specific index in the stack."""
         if index == 0 and len(self._items) == 0:
@@ -79,7 +79,7 @@ class Stack:
     def push(self, value: float):
         """Push a value onto the top of the stack."""
         self._items.append(value)
-        
+
     def push_bottom(self, value: float):
         """Push a value onto the bottom of the stack."""
         self._items.insert(0, value)
@@ -138,11 +138,11 @@ class Symphony_Interpreter_Print_Config:
     """Configuration for printing during interpretation."""
 
     def __init__(
-        self, tokens: bool = False, instructions: bool = False, stack: bool = False
+        self, tokens: bool = False, instructions: bool = False, stacks: bool = False
     ):
         self.tokens = tokens
         self.instructions = instructions
-        self.stack = stack
+        self.stacks = stacks
 
 
 # Default configuration constants.
@@ -203,8 +203,8 @@ class Symphony_Interpreter:
         self.current_repeats = 1
 
     @property
-    def active_stack(self) -> Stack:
-        """Helper to get the currently selected stack."""
+    def act_stk(self) -> Stack:
+        """Helper to get the currently active/selected stack."""
         return self.stacks[self.current_stack_index]
 
     def move_right(self):
@@ -286,6 +286,76 @@ class Symphony_Interpreter:
         self.call_stack.clear()
         self.current_matrix = []
         self.current_repeats = 1
+
+    def print_stacks(self):
+        """
+        Prints stacks vertically with aligned brackets and dynamic width pointers.
+        """
+        if not self.stacks or all(stack.is_empty() for stack in self.stacks):
+            print("Empty Stack Array")
+            return
+
+        # Prepare data and determine the global maximum width of values.
+        all_data = [stack.peek_all() for stack in self.stacks]
+        max_height = max(len(d) for d in all_data) if all_data else 0
+
+        # We find the longest string representation to pad all other slots.
+        max_val_width = 0
+        for data in all_data:
+            for val in data:
+                v_str = f"{round(val, 3)}"
+                max_val_width = max(max_val_width, len(v_str))
+
+        # If no data, set a default width for empty brackets.
+        if max_val_width == 0:
+            max_val_width = 1
+
+        # Determine column widths (must be at least as wide as the label "SXX").
+        col_widths = []
+        labels = []
+        for i in range(len(self.stacks)):
+            label = f"S{i}"
+            labels.append(label)
+            # Width is the larger of the label length OR the bracketed value length.
+            # [value ] is max_val_width + 2 for the brackets.
+            col_widths.append(max(len(label), max_val_width + 2))
+
+        print(f"\n--- Stack Array State (Current: S{self.current_stack_index}) ---")
+
+        # Print the stacks from the top down.
+        for row_idx in range(max_height - 1, -1, -1):
+            row_str = ""
+            for col_idx in range(len(self.stacks)):
+                data = all_data[col_idx]
+                width = col_widths[col_idx]
+
+                if row_idx < len(data):
+                    val_str = f"{round(data[row_idx], 3)}"
+                    # ljust(max_val_width) ensures the space is added AFTER the number,
+                    # so the closing bracket ] stays aligned.
+                    slot = f"[{val_str.ljust(max_val_width)}]"
+                    row_str += slot.center(width)
+                else:
+                    row_str += " " * width
+            print(row_str)
+
+        # Print the footer with labels and dynamic pointers.
+        footer_line = ""
+        pointer_line = ""
+
+        for i, label in enumerate(labels):
+            width = col_widths[i]
+            footer_line += label.center(width)
+
+            if i == self.current_stack_index:
+                pointer = "^" * len(label)
+                pointer_line += pointer.center(width)
+            else:
+                pointer_line += " " * width
+
+        print("-" * sum(col_widths))
+        print(footer_line)
+        print(pointer_line)
 
     def set_print_config(self, config: Symphony_Interpreter_Print_Config):
         """Updates the print configuration."""
@@ -468,11 +538,16 @@ class Symphony_Interpreter:
                 if p:
                     print(f"  Error: Section '{token.section_name}' not found.")
 
-        # --- Logic (Notes C-B) + Percussion (No Logic Yet...) ---
+        # --- Logic (Notes C-B) ---
         elif isinstance(token, Base_Note_Token):
             if not token.ignore_instruction:
                 extra_input_time = self._process_note_instruction(token)
                 return extra_input_time, 0.0
+
+        # --- Percussion ---
+        elif isinstance(token, Percussion_Token):
+            if not token.ignore_instruction:
+                self._process_percussion_instruction(token)
 
         return 0.0, 0.0
 
@@ -498,10 +573,8 @@ class Symphony_Interpreter:
             print(f"  Runtime Error: {e}")
 
         # 3. Print stack state.
-        if self.print_config.stack:
-            print(
-                f"  Stacks: {self.stacks} | Active: [{self.current_stack_index}] | IP: {self.instruction_pointer}"
-            )
+        if self.print_config.stacks:
+            self.print_stacks()
 
         # Stop the background thread responsible for handling note durations.
         self.audio_player.stop_scheduler()
@@ -623,10 +696,8 @@ class Symphony_Interpreter:
                     self._precise_wait(start_time, current_beat_cursor)
 
                 # Print stack state.
-                if self.print_config.stack:
-                    print(
-                        f"  Stacks: {self.stacks} | Active: [{self.current_stack_index}] | IP: {self.instruction_pointer}"
-                    )
+                if self.print_config.stacks:
+                    self.print_stacks()
 
                 self.instruction_pointer += 1
 
@@ -743,7 +814,9 @@ class Symphony_Interpreter:
         )
         display_v = f"Velocity={v_label}({raw_v})"
 
+        # Stack info and message placeholder.
         stack_info = f"Stack[{self.current_stack_index}]"
+        msg = "no operation performed"
 
         # --- NOTE C: THE FOUNDATION (Constants) ---
         # Note C pushes values into the current active stack.
@@ -760,12 +833,12 @@ class Symphony_Interpreter:
                 val = 1.0 if not is_long else 0.0
             elif v_type == 3:
                 # Staccato: 10.0 | Tenuto: Size of the current stack (before this push).
-                val = 10.0 if not is_long else float(self.active_stack.size())
+                val = 10.0 if not is_long else float(self.act_stk.size())
             elif v_type == 4:
                 # Staccato: PI | Tenuto: Euler's Number (e)
                 val = 3.14159 if not is_long else 2.71828
 
-            self.active_stack.push(val)
+            self.act_stk.push(val)
             msg = f"pushed {val}"
 
         # --- NOTE D: THE ARTISAN (Arithmetic) ---
@@ -774,19 +847,19 @@ class Symphony_Interpreter:
             if v_type == 0:
                 if not is_long:
                     # Staccato: Pop 2, Subtract, Push Result.
-                    if self.active_stack.size() >= 2:
-                        a, b = self.active_stack.pop(), self.active_stack.pop()
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
                         res = a - b
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"subtracted {a} - {b} = {res}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Subtract all items in the current stack.
-                    items = self.active_stack.pop_all()
+                    items = self.act_stk.pop_all()
                     if items:
                         res = reduce(operator.sub, items)
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"subtracted entire stack = {res}"
                     else:
                         msg = "ignored (empty stack)"
@@ -794,19 +867,19 @@ class Symphony_Interpreter:
             elif v_type == 1:
                 if not is_long:
                     # Staccato: Pop 2, Multiply, Push Result.
-                    if self.active_stack.size() >= 2:
-                        a, b = self.active_stack.pop(), self.active_stack.pop()
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
                         res = a * b
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"multiplied {a} * {b} = {res}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Multiply all items in the current stack.
-                    items = self.active_stack.pop_all()
+                    items = self.act_stk.pop_all()
                     if items:
                         res = reduce(operator.mul, items, 1.0)
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"multiplied entire stack = {res}"
                     else:
                         msg = "ignored (empty stack)"
@@ -814,47 +887,47 @@ class Symphony_Interpreter:
             elif v_type == 2:
                 if not is_long:
                     # Staccato: Pop 2, Add, Push Result.
-                    if self.active_stack.size() >= 2:
-                        a, b = self.active_stack.pop(), self.active_stack.pop()
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
                         res = a + b
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"added {a} + {b} = {res}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Sum all items in the current stack.
-                    items = self.active_stack.pop_all()
+                    items = self.act_stk.pop_all()
                     if items:
                         res = sum(items)
-                        self.active_stack.push(res)
-                        msg = f"summed entire stack ({items}) = {res}"
+                        self.act_stk.push(res)
+                        msg = f"summed entire stack = {res}"
                     else:
                         msg = "ignored (empty stack)"
 
             elif v_type == 3:
                 if not is_long:
                     # Staccato: Power (a ** b).
-                    if self.active_stack.size() >= 2:
-                        a, b = self.active_stack.pop(), self.active_stack.pop()
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
                         res = a**b
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"power {a} ^ {b} = {res}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Division (a / b).
-                    if self.active_stack.size() >= 2:
-                        a, b = self.active_stack.pop(), self.active_stack.pop()
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
                         # Do not handle division by zero; let it raise naturally.
                         res = a / b
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"divided {a} / {b} = {res}"
                     else:
                         msg = "ignored (underflow)"
 
             else:
-                if self.active_stack.size() >= 2:
-                    a, b = self.active_stack.pop(), self.active_stack.pop()
+                if self.act_stk.size() >= 2:
+                    a, b = self.act_stk.pop(), self.act_stk.pop()
                     # Staccato: Modulo (a % b).
                     if not is_long:
                         res = a % b
@@ -863,7 +936,7 @@ class Symphony_Interpreter:
                         # Tenuto: Floor Division (a // b).
                         res = a // b
                         op = "floor div"
-                    self.active_stack.push(res)
+                    self.act_stk.push(res)
                     msg = f"{op} {a}, {b} = {res}"
                 else:
                     msg = "ignored (underflow)"
@@ -872,9 +945,9 @@ class Symphony_Interpreter:
         # Note E performs logical operations and unary transformations.
         elif isinstance(token, E_Note_Token):
             if v_type == 0:
-                if not self.active_stack.is_empty():
+                if not self.act_stk.is_empty():
                     # Staccato: Round down (Floor).
-                    val = self.active_stack.pop()
+                    val = self.act_stk.pop()
                     if not is_long:
                         res = math.floor(val)
                         op = "floored"
@@ -882,27 +955,27 @@ class Symphony_Interpreter:
                         # Tenuto: Round up (Ceil).
                         res = math.ceil(val)
                         op = "ceiled"
-                    self.active_stack.push(res)
-                    msg = f"  {note_prefix} ({display_v}, {display_d}): {op} {val} to {res}"
+                    self.act_stk.push(res)
+                    msg = f"{op} {val} = {res}"
                 else:
                     msg = "ignored (underflow)"
 
             elif v_type == 1:
                 # Staccato: Logical OR of top two values.
                 if not is_long:
-                    if self.active_stack.size() >= 2:
-                        a, b = self.active_stack.pop(), self.active_stack.pop()
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
                         res = 1.0 if (a > 0 or b > 0) else 0.0
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"logical OR {a} or {b} = {res}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Logical OR of all values in the stack.
-                    items = self.active_stack.pop_all()
+                    items = self.act_stk.pop_all()
                     if items:
                         res = 1.0 if any(val > 0 for val in items) else 0.0
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"logical OR of entire stack = {res}"
                     else:
                         msg = "ignored (empty stack)"
@@ -910,44 +983,44 @@ class Symphony_Interpreter:
             elif v_type == 2:
                 # Staccato: Logical AND of top two values.
                 if not is_long:
-                    if self.active_stack.size() >= 2:
-                        a, b = self.active_stack.pop(), self.active_stack.pop()
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
                         res = 1.0 if (a > 0 and b > 0) else 0.0
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"logical AND {a} and {b} = {res}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Logical AND of all values in the stack.
-                    items = self.active_stack.pop_all()
+                    items = self.act_stk.pop_all()
                     if items:
                         res = 1.0 if all(val > 0 for val in items) else 0.0
-                        self.active_stack.push(res)
+                        self.act_stk.push(res)
                         msg = f"logical AND of entire stack = {res}"
                     else:
                         msg = "ignored (empty stack)"
 
             elif v_type == 3:
-                if not self.active_stack.is_empty():
+                if not self.act_stk.is_empty():
                     # Staccato: Logical NOT of the top value.
                     if not is_long:
-                        val = self.active_stack.pop()
+                        val = self.act_stk.pop()
                         res = 1.0 if val <= 0 else 0.0
                         op = "logical NOT"
                     else:
                         # Tenuto: Absolute value of the top value.
-                        val = self.active_stack.pop()
+                        val = self.act_stk.pop()
                         res = abs(val)
                         op = "absolute value"
-                    self.active_stack.push(res)
-                    msg = f"  {note_prefix} ({display_v}, {display_d}): {op} of {val} = {res}"
+                    self.act_stk.push(res)
+                    msg = f"{op} of {val} = {res}"
                 else:
                     msg = "ignored (underflow)"
 
             else:
-                if not self.active_stack.is_empty():
+                if not self.act_stk.is_empty():
                     # Staccato: Square root of the top value.
-                    val = self.active_stack.pop()
+                    val = self.act_stk.pop()
                     if not is_long:
                         res = val**0.5
                         op = "square root"
@@ -955,8 +1028,8 @@ class Symphony_Interpreter:
                         # Tenuto: Natural logarithm (ln) of the top value.
                         res = math.log(val)
                         op = "natural log"
-                    self.active_stack.push(res)
-                    msg = f"  {note_prefix} ({display_v}, {display_d}): {op} of {val} = {res}"
+                    self.act_stk.push(res)
+                    msg = f"{op} of {val} = {res}"
                 else:
                     msg = "ignored (underflow)"
 
@@ -966,22 +1039,22 @@ class Symphony_Interpreter:
             if v_type == 0:
                 # Staccato: Read a single number from input.
                 if not is_long:
-                    inp = input("\n[Input Number]: ").strip()
+                    inp = input("  \n[Input Number]: ").strip()
                     # Do not handle conversion errors; let them raise naturally.
                     val = float(inp)
-                    self.active_stack.push(val)
+                    self.act_stk.push(val)
                     msg = f"read number {val}"
                 else:
                     # Tenuto: Read numbers until an empty input is given.
                     numbers = []
                     while True:
-                        inp = input("\n[Input Number or Empty to Stop]: ").strip()
+                        inp = input("\n  [Input Number or Empty to Stop]: ").strip()
                         if not inp:
                             break
                         val = float(inp)
                         numbers.append(val)
                     for num in numbers:
-                        self.active_stack.push(num)
+                        self.act_stk.push(num)
                     msg = f"read numbers {numbers}"
 
                 input_end_time = time.perf_counter()
@@ -989,9 +1062,9 @@ class Symphony_Interpreter:
             elif v_type == 1:
                 # Staccato: Read a single character from input.
                 if not is_long:
-                    inp = input("\n[Input Char]: ")
+                    inp = input("  \n[Input Char]: ")
                     val = float(ord(inp[0])) if inp else 0.0
-                    self.active_stack.push(val)
+                    self.act_stk.push(val)
                     msg = (
                         f"read char '{inp[0]}' as ASCII {val}"
                         if inp
@@ -999,10 +1072,10 @@ class Symphony_Interpreter:
                     )
                 else:
                     # Tenuto: Read a string (sequence of characters).
-                    inp = input("\n[Input String]: ")
+                    inp = input("  \n[Input String]: ")
                     ascii_values = [float(ord(c)) for c in inp]
                     for val in ascii_values:
-                        self.active_stack.push(val)
+                        self.act_stk.push(val)
                     msg = f"read string '{inp}' as ASCII values {ascii_values}"
 
                 input_end_time = time.perf_counter()
@@ -1010,15 +1083,15 @@ class Symphony_Interpreter:
             elif v_type == 2:
                 # Staccato: Print the top value as a number.
                 if not is_long:
-                    if not self.active_stack.is_empty():
-                        val = self.active_stack.pop()
+                    if not self.act_stk.is_empty():
+                        val = self.act_stk.pop()
                         print(val, end=" ", flush=True)
                         msg = f"printed number {val}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Print all values in the stack as numbers (comma-separated).
-                    items = self.active_stack.pop_all()
+                    items = self.act_stk.pop_all()
                     if items:
                         print(", ".join(map(str, items)), end=" ", flush=True)
                         msg = f"printed numbers {items}"
@@ -1028,8 +1101,8 @@ class Symphony_Interpreter:
             elif v_type == 3:
                 # Staccato: Print the top value as an ASCII character.
                 if not is_long:
-                    if not self.active_stack.is_empty():
-                        val = self.active_stack.pop()
+                    if not self.act_stk.is_empty():
+                        val = self.act_stk.pop()
                         try:
                             char = chr(int(val))
                             print(char, end="", flush=True)
@@ -1040,7 +1113,7 @@ class Symphony_Interpreter:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Print all values in the stack as a joined string.
-                    items = self.active_stack.pop_all()
+                    items = self.act_stk.pop_all()
                     if items:
                         try:
                             string = "".join(chr(int(val)) for val in items)
@@ -1065,62 +1138,73 @@ class Symphony_Interpreter:
         # Note G manipulates the stacks.
         elif isinstance(token, G_Note_Token) or isinstance(token, G_Sharp_Note_Token):
             if v_type == 0:
-                # Staccato: Move left (decrement array pointer).
-                if not is_long:
-                    try:
-                        self.move_left()
-                        msg = "moved array pointer left"
-                    except IndexError:
-                        msg = "ignored (already at leftmost stack)"
+                if self.act_stk.is_empty():
+                    msg = "ignored (empty stack)"
                 else:
-                    # Tenuto: Move right (increment array pointer).
-                    self.move_right()
-                    msg = "moved array pointer right"
+                    # Staccato: Move top element to the next stack.
+                    if not is_long:
+                        val = self.act_stk.pop()
+                        self.move_right()
+                        self.act_stk.push(val)
+                        self.move_left()
+                        msg = f"moved top value {val} to next stack"
+                    else:
+                        # Tenuto: Move top element to the previous stack.
+                        if self.current_stack_index > 0:
+                            val = self.act_stk.pop()
+                            self.move_left()
+                            self.act_stk.push(val)
+                            self.move_right()
+                            msg = f"moved top value {val} to previous stack"
+                        else:
+                            msg = "ignored (no previous stack)"
 
             elif v_type == 1:
+                # Staccato: Pop top element.
+                if not is_long:
+                    if not self.act_stk.is_empty():
+                        val = self.act_stk.pop()
+                        msg = f"removed top value {val}"
+                    else:
+                        msg = "ignored (empty stack)"
+                else:
+                    # Tenuto: Pop all elements (clear stack).
+                    self.act_stk.clear()
+                    msg = "cleared the entire stack"
+
+            elif v_type == 2:
                 # Staccato: Copy top element (duplicate top value).
                 if not is_long:
-                    if not self.active_stack.is_empty():
-                        val = self.active_stack.peek()
-                        self.active_stack.push(val)
+                    if not self.act_stk.is_empty():
+                        val = self.act_stk.peek()
+                        self.act_stk.push(val)
                         msg = f"duplicated top value {val}"
                     else:
                         msg = "ignored (empty stack)"
                 else:
                     # Tenuto: Copy entire stack (copy stack to the next array position).
                     self.move_right()
-                    self.active_stack.set_contents(self.stacks[self.current_stack_index - 1].peek_all())
+                    self.act_stk.set_contents(
+                        self.stacks[self.current_stack_index - 1].peek_all()
+                    )
                     self.move_left()
                     msg = "copied entire stack to the next array position"
-
-            elif v_type == 2:
-                # Staccato: Remove top element.
-                if not is_long:
-                    if not self.active_stack.is_empty():
-                        val = self.active_stack.pop()
-                        msg = f"removed top value {val}"
-                    else:
-                        msg = "ignored (empty stack)"
-                else:
-                    # Tenuto: Remove all elements (clear stack).
-                    self.active_stack.clear()
-                    msg = "cleared the entire stack"
 
             elif v_type == 3:
                 # Staccato: Reverse first and last elements.
                 if not is_long:
-                    if self.active_stack.size() >= 2:
-                        first = self.active_stack.pop_bottom()
-                        last = self.active_stack.pop()
-                        self.active_stack.push(first)
-                        self.active_stack.push_bottom(last)
+                    if self.act_stk.size() >= 2:
+                        first = self.act_stk.pop_bottom()
+                        last = self.act_stk.pop()
+                        self.act_stk.push(first)
+                        self.act_stk.push_bottom(last)
                         msg = f"reversed first and last elements: {first} <-> {last}"
                     else:
                         msg = "ignored (stack underflow)"
                 else:
                     # Tenuto: Reverse the entire stack.
-                    if not self.active_stack.is_empty():
-                        self.active_stack.reverse()
+                    if not self.act_stk.is_empty():
+                        self.act_stk.reverse()
                         msg = "reversed the entire stack"
                     else:
                         msg = "ignored (empty stack)"
@@ -1128,18 +1212,18 @@ class Symphony_Interpreter:
             else:
                 # Staccato: Swap top two elements.
                 if not is_long:
-                    if self.active_stack.size() >= 2:
-                        first, second = self.active_stack.pop(), self.active_stack.pop()
-                        self.active_stack.push(first)
-                        self.active_stack.push(second)
+                    if self.act_stk.size() >= 2:
+                        first, second = self.act_stk.pop(), self.act_stk.pop()
+                        self.act_stk.push(first)
+                        self.act_stk.push(second)
                         msg = "swapped top two elements"
                     else:
                         msg = "ignored (stack underflow)"
                 else:
                     # Tenuto: Over (copy 2nd element to the top).
-                    if self.active_stack.size() >= 2:
-                        val = self.active_stack.get_index(self.active_stack.size() - 2)
-                        self.active_stack.push(val)
+                    if self.act_stk.size() >= 2:
+                        val = self.act_stk.get_index(self.act_stk.size() - 2)
+                        self.act_stk.push(val)
                         msg = f"copied 2nd element {val} to the top (over)"
                     else:
                         msg = "ignored (stack underflow)"
@@ -1154,14 +1238,14 @@ class Symphony_Interpreter:
             if v_type == 0:
                 # Staccato: Jump if zero.
                 # Tenuto: Jump if not zero.
-                val = self.active_stack.pop()
+                val = self.act_stk.pop()
                 should_jump = val == 0.0 if not is_long else val != 0.0
                 jump_type = "zero" if not is_long else "non-zero"
 
             elif v_type == 1:
                 # Staccato: Jump if positive (> 0).
                 # Tenuto: Jump if negative (< 0).
-                val = self.active_stack.pop()
+                val = self.act_stk.pop()
                 should_jump = val > 0.0 if not is_long else val < 0.0
                 jump_type = "positive" if not is_long else "negative"
 
@@ -1171,7 +1255,7 @@ class Symphony_Interpreter:
                     should_jump = True
                     jump_type = "unconditional"
                 else:
-                    # Tenuto: Jump to previous label IN THE CURRENT MATRIX.
+                    # Tenuto: Jump to previous label (in the current matrix/section).
                     current_ip = self.instruction_pointer
                     prev_label_name = ""
                     prev_label_row = -1
@@ -1185,15 +1269,14 @@ class Symphony_Interpreter:
 
                     if prev_label_row != -1:
                         self.instruction_pointer = prev_label_row - 1
-                        if p:
-                            print(
-                                f"  {note_prefix} ({display_v}, {display_d}): jumped to previous label '{prev_label_name}'"
-                            )
+                        msg = f"jumped to previous label '{prev_label_name}'"
                     else:
-                        if p:
-                            print(
-                                f"  {note_prefix} ({display_v}, {display_d}): no previous label found in this section"
-                            )
+                        msg = f"no previous label found in this section"
+
+                    if p:
+                        print(
+                            f"  {note_prefix} ({display_v}, {display_d}) ({stack_info}): {msg}"
+                        )
 
                     # Exit early as we handled the IP change.
                     return 0.0
@@ -1201,14 +1284,14 @@ class Symphony_Interpreter:
             elif v_type == 3:
                 # Staccato: Jump if top two are equal.
                 # Tenuto: Jump if unequal.
-                a, b = self.active_stack.pop(), self.active_stack.pop()
+                a, b = self.act_stk.pop(), self.act_stk.pop()
                 should_jump = a == b if not is_long else a != b
                 jump_type = "equality" if not is_long else "inequality"
 
-            elif v_type == 4:
+            else:
                 # Staccato: Jump if a > b.
                 # Tenuto: Jump if a < b.
-                a, b = self.active_stack.pop(), self.active_stack.pop()
+                a, b = self.act_stk.pop(), self.act_stk.pop()
                 should_jump = a > b if not is_long else a < b
                 jump_type = f"comparison: {a} {'greater than' if not is_long else 'less than'} {b}"
 
@@ -1216,28 +1299,24 @@ class Symphony_Interpreter:
             if target in self.labels:
                 if should_jump:
                     target_matrix, target_row = self.labels[target]
+
                     # Switch the active matrix context and the pointer.
                     self.current_matrix = target_matrix
                     self.instruction_pointer = target_row - 1
 
-                if p:
-                    status = "jumped" if should_jump else "skipped"
-                    print(
-                        f"  {note_prefix} ({display_v}, {display_d}): jump to '{target}' ({jump_type}) result: {status}"
-                    )
+                status = "jumped" if should_jump else "skipped"
+                msg = f"jump to '{target}' ({jump_type}) result: {status}"
             else:
-                if p:
-                    msg = (
-                        "no target label specified"
-                        if target is None
-                        else f"label '{target}' not found"
-                    )
-                    print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                msg = (
+                    "no target label specified"
+                    if target is None
+                    else f"label '{target}' not found"
+                )
 
         # --- NOTE B: THE CRITIC (Logic/Comparison) ---
         # Note B compares values and pushes 1.0 (True) or 0.0 (False) onto the stack.
         elif isinstance(token, B_Note_Token):
-            a, b = self.active_stack.pop(), self.active_stack.pop()
+            a, b = self.act_stk.pop(), self.act_stk.pop()
             res = False
             op = ""
 
@@ -1282,7 +1361,7 @@ class Symphony_Interpreter:
                     res = a >= b
                     op = ">="
 
-            elif v_type == 4:
+            else:
                 # Staccato: Logical AND (Both are non-zero).
                 # Tenuto: Logical OR (Either is non-zero).
                 # Note: This is logical, not bitwise (handled by Note E).
@@ -1294,21 +1373,43 @@ class Symphony_Interpreter:
                     op = "OR"
 
             result_val = 1.0 if res else 0.0
-            self.push(result_val)
-            if p:
-                print(
-                    f"  {note_prefix} ({display_v}, {display_d}): logic {a} {op} {b} result: {result_val}"
-                )
+            self.act_stk.push(result_val)
+            msg = f"logic {a} {op} {b} result: {result_val}"
 
-        # --- DRUMS: PERCUSSION (No Logic Yet) ---
-        elif isinstance(token, Percussion_Token):
-            msg = "no instruction effect"
-                
+        # Print note execution summary.
         if p:
-            f"  {note_prefix} ({display_v}, {display_d}) ({stack_info}): {msg}"
+            print(f"  {note_prefix} ({display_v}, {display_d}) ({stack_info}): {msg}")
 
         # Return any input time taken.
         return input_end_time - input_start_time
+
+    def _process_percussion_instruction(self, token: Percussion_Token):
+        """
+        Logic for percussion tokens based on note number.
+        """
+
+        # --- DRUMS: PERCUSSION ---
+        # Percussion tokens control stack pointer movement.
+
+        # Odd note numbers: Move left (decrement array pointer).
+        if token.note_number % 2 != 0:
+            try:
+                self.move_left()
+                msg = "moved array pointer left"
+            except IndexError:
+                msg = "ignored (already at leftmost stack)"
+        else:
+            # Even note numbers: Move right (increment array pointer).
+            self.move_right()
+            msg = "moved array pointer right"
+
+        p = self.print_config.instructions
+        note_prefix = f"Percussion Note {token.note_number}"
+
+        # Print percussion execution summary.
+        if p:
+            print(f"  {note_prefix}: {msg}")
+        return 0.0
 
     def refresh_audio_player(self) -> None:
         """Refreshes audio resources (e.g., after a device change)."""

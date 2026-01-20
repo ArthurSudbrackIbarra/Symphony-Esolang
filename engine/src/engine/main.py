@@ -10,7 +10,7 @@ from datetime import datetime
 import pygame.midi
 from engine.tokens import C_Note_Token
 from engine.parser import Symphony_Parser
-from engine.stack import Symphony_Stack, Symphony_Stack_Print_Config
+from engine.interpreter import Symphony_Interpreter, Symphony_Interpreter_Print_Config
 from engine.midi import Symphony_Midi_Manager
 from engine.writer import Symphony_Writer
 from engine.merger import Symphony_Merger, MergeMode
@@ -87,10 +87,10 @@ def load_user_config():
 
     if not os.path.exists(USER_CONFIG_FILE):
         default_config = {
-            "stack_printing": {
+            "interpreter_printing": {
                 "tokens": False,
                 "instructions": False,
-                "stack": False,
+                "stacks": False,
             }
         }
         with open(USER_CONFIG_FILE, "w") as f:
@@ -151,7 +151,7 @@ def list_files(
 
 
 def execute_symphony_file(
-    parser: Symphony_Parser, stack: Symphony_Stack, file_path: str
+    parser: Symphony_Parser, interpreter: Symphony_Interpreter, file_path: str
 ) -> int:
     """Parses and runs a symphony file, returning the exit code."""
     clear_screen()
@@ -165,13 +165,13 @@ def execute_symphony_file(
         print(f"  ❌ Parser Error: {e}")
         return 1
 
-    stack.reset()
+    interpreter.reset()
 
     print(f"  ✨ Initializing performance...")
     print(f"  🎵 Score: {os.path.basename(file_path)}\n")
 
     try:
-        stack.run_score(score, sections)
+        interpreter.run_score(score, sections)
         print("\n  ✅ Performance finished.")
     except Exception as e:
         print(f"\n  ❌ Execution Error: {e}")
@@ -264,14 +264,14 @@ def main():
     ensure_pygame_midi_initialized()
 
     user_config = load_user_config()
-    stack_config = user_config.get("stack_printing", {})
+    print_config = user_config.get("interpreter_printing", {})
 
     parser = Symphony_Parser()
-    stack = Symphony_Stack(
-        Symphony_Stack_Print_Config(
-            tokens=stack_config.get("tokens", False),
-            instructions=stack_config.get("instructions", True),
-            stack=stack_config.get("stack", False),
+    interpreter = Symphony_Interpreter(
+        Symphony_Interpreter_Print_Config(
+            tokens=print_config.get("tokens", False),
+            instructions=print_config.get("instructions", True),
+            stacks=print_config.get("stacks", False),
         )
     )
     midi_manager = Symphony_Midi_Manager()
@@ -291,8 +291,8 @@ def main():
         abs_file_path = os.path.abspath(os.path.join(os.getcwd(), file_path_arg))
 
         # Execute the file and exit.
-        exit_code = execute_symphony_file(parser, stack, abs_file_path)
-        stack.close_audio_player()
+        exit_code = execute_symphony_file(parser, interpreter, abs_file_path)
+        interpreter.close_audio_player()
         pygame.midi.quit()
         sys.exit(exit_code)
 
@@ -308,7 +308,7 @@ def main():
             print("  [4] 🎹 MIDI to Symphony Converter")
             print("  [5] 🎙️  Live MIDI Performance")
             print("  [6] 🛠️  Merge Logic into Music")
-            print("  [7] ⚙️  Configure Stack Monitor")
+            print("  [7] ⚙️  Configure Printing")
             print("  [0] 🚪 Exit")
 
             choice = input("\n  Select an option: ").strip()
@@ -322,7 +322,7 @@ def main():
                     f"No files found in '{USER_SYMPHONY_DIR}'.",
                 )
                 if selected_file:
-                    execute_symphony_file(parser, stack, selected_file)
+                    execute_symphony_file(parser, interpreter, selected_file)
                     input("\n  Press enter to return to menu...")
 
             # --- Option 2: Run samples ---
@@ -346,7 +346,7 @@ def main():
                 if target_dir:
                     selected_file = list_files(target_dir, ".symphony")
                     if selected_file:
-                        execute_symphony_file(parser, stack, selected_file)
+                        execute_symphony_file(parser, interpreter, selected_file)
                         input("\n  Press enter to return to menu...")
 
             # --- Option 3: Run recording ---
@@ -358,7 +358,7 @@ def main():
                     "No recordings found. Use Option 5 to record!",
                 )
                 if selected_file:
-                    execute_symphony_file(parser, stack, selected_file)
+                    execute_symphony_file(parser, interpreter, selected_file)
                     input("\n  Press enter to return to menu...")
 
             # --- Option 4: MIDI to symphony ---
@@ -429,12 +429,12 @@ def main():
                         token = parser.parse_single_instruction(instr)
                         if token is not None:
                             if isinstance(token, C_Note_Token) and token.octave == 8:
-                                stack.reset()
-                                print("\n  ✨ [C8 Played - Stack Reset]\n")
+                                interpreter.reset()
+                                print("\n  ✨ [C8 Played - Stacks Reset]\n")
                             else:
                                 try:
                                     if mode == "1":
-                                        stack.run_single_instruction(token)
+                                        interpreter.run_single_instruction(token)
                                 except Exception as e:
                                     print(f"  ❌ [Runtime Error]: {e}")
 
@@ -448,11 +448,11 @@ def main():
                     print(f"🔴 RECORDING ON DEVICE {device_id}\n")
                     print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
                     if mode == "1":
-                        print("  - Play C8 to reset the stack.")
+                        print("  - Play C8 to reset all stacks.")
                     print("  - Press Ctrl + C to stop and save.")
                     print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 
-                    stack.reset()
+                    interpreter.reset()
                     midi_manager.listen(
                         device_id=device_id,
                         on_instruction=on_instruction,
@@ -466,28 +466,32 @@ def main():
                 finally:
                     pygame.midi.quit()
                     pygame.midi.init()
-                    stack.refresh_audio_player()
+                    interpreter.refresh_audio_player()
 
             # --- Option 6: Merge Logic ---
             elif choice == "6":
                 merge_workflow(parser, merger, writer)
 
-            # --- Option 7: Stack Printing Config ---
+            # --- Option 7: Printing Config ---
             elif choice == "7":
                 user_config = load_user_config()
                 cfg = user_config.setdefault(
-                    "stack_printing",
-                    {"tokens": False, "instructions": False, "stack": False},
+                    "interpreter_printing",
+                    {"tokens": False, "instructions": False, "stacks": False},
                 )
 
                 while True:
                     clear_screen()
-                    render_boxed_header("STACK MONITOR CONFIGURATION")
-                    print(f"  [1] Tokens:       {'[ON]' if cfg['tokens'] else '[OFF]'}")
+                    render_boxed_header("PRINTING CONFIGURATION")
                     print(
-                        f"  [2] Instructions: {'[ON]' if cfg['instructions'] else '[OFF]'}"
+                        f"  [1] Tokens:        {'[ON]' if cfg['tokens'] else '[OFF]'}"
                     )
-                    print(f"  [3] Stack State:  {'[ON]' if cfg['stack'] else '[OFF]'}")
+                    print(
+                        f"  [2] Instructions:  {'[ON]' if cfg['instructions'] else '[OFF]'}"
+                    )
+                    print(
+                        f"  [3] Stack States:  {'[ON]' if cfg['stacks'] else '[OFF]'}"
+                    )
                     print(f"  [4] Enable All")
                     print(f"  [5] Disable All")
                     print(f"  [0] Save & Back")
@@ -499,14 +503,14 @@ def main():
                     elif opt == "2":
                         cfg["instructions"] = not cfg["instructions"]
                     elif opt == "3":
-                        cfg["stack"] = not cfg["stack"]
+                        cfg["stacks"] = not cfg["stacks"]
                     elif opt == "4":
                         cfg.update(
-                            {"tokens": True, "instructions": True, "stack": True}
+                            {"tokens": True, "instructions": True, "stacks": True}
                         )
                     elif opt == "5":
                         cfg.update(
-                            {"tokens": False, "instructions": False, "stack": False}
+                            {"tokens": False, "instructions": False, "stacks": False}
                         )
                     elif opt == "0":
                         break
@@ -514,11 +518,11 @@ def main():
                         continue
 
                     save_user_config(user_config)
-                    stack.set_print_config(
-                        Symphony_Stack_Print_Config(
+                    interpreter.set_print_config(
+                        Symphony_Interpreter_Print_Config(
                             tokens=cfg["tokens"],
                             instructions=cfg["instructions"],
-                            stack=cfg["stack"],
+                            stacks=cfg["stacks"],
                         )
                     )
 
@@ -535,7 +539,7 @@ def main():
         print("\n\n  Exiting Symphony. Goodbye! 👋")
     finally:
         # Cleanup.
-        stack.close_audio_player()
+        interpreter.close_audio_player()
         pygame.midi.quit()
         sys.exit(0)
 
