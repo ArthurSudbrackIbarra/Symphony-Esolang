@@ -207,8 +207,8 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
           ["0-40 (pp)", "Push -1.0", "Push -0.1"],
           ["41-65 (p)", "Push 0.1", "Push 0.01"],
           ["66-90 (mp)", "Push 1.0", "Push 0.0"],
-          ["91-110 (mf)", "Push 10.0", "Push 100.0"],
-          ["111-127 (ff)", "Push PI", "Push Euler"],
+          ["91-110 (mf)", "Push 10.0", "Push Stack Size (Before this Push)"],
+          ["111-127 (ff)", "Push PI (3.14159)", "Push Euler (2.71828)"],
         ];
         break;
 
@@ -217,23 +217,23 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "eb":
         category = "Arithmetic (a operator b)";
         rows = [
-          ["0-40 (pp)", "Increment (+1)", "Decrement (-1)"],
-          ["41-65 (p)", "Multiply (a * b)", "Divide (a / b)"],
-          ["66-90 (mp)", "Add (a + b)", "Subtract (a - b)"],
-          ["91-110 (mf)", "Root (a ^ 1 / b)", "Power (a ^ b)"],
-          ["111-127 (ff)", "Modulo (a % b)", "Floor Div (a // b)"],
+          ["0-40 (pp)", "Subtract (a - b)", "Subtract Entire Stack"],
+          ["41-65 (p)", "Multiply (a * b)", "Multiply Entire Stack"],
+          ["66-90 (mp)", "Add (a + b)", "Sum Entire Stack"],
+          ["91-110 (mf)", "Power (a ** b)", "Divide (a / b)"],
+          ["111-127 (ff)", "Modulo (a % b)", "Floor Division (a // b)"],
         ];
         break;
 
       case "e":
       case "fb":
-        category = "Transformers (Unary / Bitwise)";
+        category = "Transformers (Logical & Unary)";
         rows = [
-          ["0-40 (pp)", "Floor", "Ceil"],
-          ["41-65 (p)", "Bitwise AND", "Bitwise OR"],
-          ["66-90 (mp)", "Abs Value", "Negate"],
-          ["91-110 (mf)", "Bitwise XOR", "Bitwise NOT"],
-          ["111-127 (ff)", "Sqrt", "Natural Log (ln)"],
+          ["0-40 (pp)", "Floor (Round Down)", "Ceil (Round Up)"],
+          ["41-65 (p)", "Logical OR (a or b)", "Logical OR (Entire Stack)"],
+          ["66-90 (mp)", "Logical AND (a and b)", "Logical AND (Entire Stack)"],
+          ["91-110 (mf)", "Logical NOT (a)", "Logical NOT (Entire Stack)"],
+          ["111-127 (ff)", "Negate Sign (val * -1)", "Absolute Value"],
         ];
         break;
 
@@ -243,49 +243,61 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "gb":
         category = "Voice (Input / Output)";
         rows = [
-          ["0-40 (pp)", "Read Digit (0-9)", "Read Char (ASCII)"],
-          ["41-65 (p)", "Read Float", "Print Fixed (2 Dec)"],
-          ["66-90 (mp)", "Print (ASCII)", "Print (Raw Num)"],
-          ["91-110 (mf)", 'Print Space (" ")', 'Print Newline ("\\n")'],
-          ["111-127 (ff)", "Print Hex", "Print Binary"],
+          ["0-40 (pp)", "Read Single Number", "Read Multiple Numbers"],
+          [
+            "41-65 (p)",
+            "Read Single Char (ASCII)",
+            "Read String (ASCII Chars)",
+          ],
+          ["66-90 (mp)", "Print as Number", "Print Entire Stack as Numbers"],
+          [
+            "91-110 (mf)",
+            "Print as ASCII Char",
+            "Print Entire Stack as String (ASCII Chars)",
+          ],
+          ["111-127 (ff)", 'Print Space (" ")', 'Print Newline ("\\n")'],
         ];
         break;
 
       case "g":
       case "g#":
       case "ab":
-        category = "Conductor (Stack Ops)";
+        category = "Conductor (Stack Management)";
         rows = [
-          ["0-40 (pp)", "Clear Stack", "Drop Top 2"],
-          ["41-65 (p)", "Rotate (Top 3)", "Nip (Drop 2nd)"],
-          ["66-90 (mp)", "Duplicate", "Drop Top"],
-          ["91-110 (mf)", "Swap", "Over (Copy 2nd)"],
-          ["111-127 (ff)", "Tuck", "Roll"],
+          ["0-40 (pp)", "Move Top to Next Stack", "Move Top to Previous Stack"],
+          ["41-65 (p)", "Pop Top Element", "Clear Entire Stack"],
+          ["66-90 (mp)", "Duplicate Top Element", "Copy Stack to Next"],
+          ["91-110 (mf)", "Reverse First and Last", "Reverse Entire Stack"],
+          ["111-127 (ff)", "Swap Top Two Elements", "Over (Copy 2nd to Top)"],
         ];
         break;
 
       case "a":
       case "a#":
       case "bb":
-        category = "Navigator (Flow Control)";
+        category = "Navigator (Control Flow)";
         rows = [
-          ["0-40 (pp)", "Jump If Zero", "Jump If !Zero"],
-          ["41-65 (p)", "Jump If Pos (> 0)", "Jump If Neg (< 0)"],
-          ["66-90 (mp)", "Unconditional Jump", "Jump Prev Label"],
-          ["91-110 (mf)", "Jump Eq (a == b)", "Jump !Eq (a != b)"],
-          ["111-127 (ff)", "Jump If a > b", "Jump If a < b"],
+          ["0-40 (pp)", "Jump if Zero", "Jump if Not Zero"],
+          ["41-65 (p)", "Jump if Positive (> 0)", "Jump if Negative (< 0)"],
+          ["66-90 (mp)", "Unconditional Jump", "Jump to Previous Label"],
+          [
+            "91-110 (mf)",
+            "Jump if Equal (a == b)",
+            "Jump if Not Equal (a != b)",
+          ],
+          ["111-127 (ff)", "Jump if a > b", "Jump if a < b"],
         ];
         break;
 
       case "b":
       case "cb":
-        category = "Critic (Logic / Comparison)";
+        category = "Ranger (Ranges, Proximity, Equality)";
         rows = [
-          ["0-40 (pp)", "Proximity (~ 1.0)", "Precision (~ 0.01)"],
-          ["41-65 (p)", "Less Than (a < b)", "Less / Eq (a <= b)"],
-          ["66-90 (mp)", "Equal (a == b)", "Not Equal (a != b)"],
-          ["91-110 (mf)", "Greater Than (a > b)", "Greater / Eq (a >= b)"],
-          ["111-127 (ff)", "Logical AND", "Logical OR"],
+          ["0-40 (pp)", "Less Than (a < b)", "Less or Equal (a <= b)"],
+          ["41-65 (p)", "Greater Than (a > b)", "Greater or Equal (a >= b)"],
+          ["66-90 (mp)", "Equality (a == b)", "All Equal"],
+          ["91-110 (mf)", "Inequality (a != b)", "All Unequal"],
+          ["111-127 (ff)", "Proximity Check", "Proximity Range Check"],
         ];
         break;
 

@@ -814,8 +814,7 @@ class Symphony_Interpreter:
         )
         display_v = f"Velocity={v_label}({raw_v})"
 
-        # Stack info and message placeholder.
-        stack_info = f"Stack[{self.current_stack_index}]"
+        # Message placeholder.
         msg = "no operation performed"
 
         # --- NOTE C: THE FOUNDATION (Constants) ---
@@ -905,27 +904,24 @@ class Symphony_Interpreter:
                         msg = "ignored (empty stack)"
 
             elif v_type == 3:
-                if not is_long:
-                    # Staccato: Power (a ** b).
-                    if self.act_stk.size() >= 2:
+                if self.act_stk.size() >= 2:
+                    if not is_long:
+                        # Staccato: Power (a ** b).
                         a, b = self.act_stk.pop(), self.act_stk.pop()
                         res = a**b
                         self.act_stk.push(res)
                         msg = f"power {a} ^ {b} = {res}"
                     else:
-                        msg = "ignored (underflow)"
-                else:
-                    # Tenuto: Division (a / b).
-                    if self.act_stk.size() >= 2:
+                        # Tenuto: Division (a / b).
                         a, b = self.act_stk.pop(), self.act_stk.pop()
-                        # Do not handle division by zero; let it raise naturally.
+                        # Do not handle divisions by zero; let it raise naturally.
                         res = a / b
                         self.act_stk.push(res)
                         msg = f"divided {a} / {b} = {res}"
-                    else:
-                        msg = "ignored (underflow)"
+                else:
+                    msg = "ignored (underflow)"
 
-            else:
+            elif v_type == 4:
                 if self.act_stk.size() >= 2:
                     a, b = self.act_stk.pop(), self.act_stk.pop()
                     # Staccato: Modulo (a % b).
@@ -942,7 +938,7 @@ class Symphony_Interpreter:
                     msg = "ignored (underflow)"
 
         # --- NOTE E: THE TRANSFORMER (Logical & Unary Operations) ---
-        # Note E performs logical operations and unary transformations.
+        # Note E performs logical operations (OR, AND, NOT) and unary transformations.
         elif isinstance(token, E_Note_Token):
             if v_type == 0:
                 if not self.act_stk.is_empty():
@@ -1001,35 +997,37 @@ class Symphony_Interpreter:
                         msg = "ignored (empty stack)"
 
             elif v_type == 3:
-                if not self.act_stk.is_empty():
-                    # Staccato: Logical NOT of the top value.
-                    if not is_long:
+                # Staccato: Logical NOT of the top value.
+                if not is_long:
+                    if not self.act_stk.is_empty():
                         val = self.act_stk.pop()
                         res = 1.0 if val <= 0 else 0.0
-                        op = "logical NOT"
+                        self.act_stk.push(res)
+                        msg = f"logical NOT of {val} = {res}"
                     else:
-                        # Tenuto: Absolute value of the top value.
-                        val = self.act_stk.pop()
-                        res = abs(val)
-                        op = "absolute value"
-                    self.act_stk.push(res)
-                    msg = f"{op} of {val} = {res}"
+                        msg = "ignored (underflow)"
                 else:
-                    msg = "ignored (underflow)"
+                    # Tenuto: Logical NOT of all values in the stack.
+                    items = self.act_stk.pop_all()
+                    if items:
+                        res = 1.0 if all(val <= 0 for val in items) else 0.0
+                        self.act_stk.push(res)
+                        msg = f"logical NOT of entire stack = {res}"
+                    else:
+                        msg = "ignored (empty stack)"
 
-            else:
+            elif v_type == 4:
                 if not self.act_stk.is_empty():
-                    # Staccato: Square root of the top value.
+                    # Staccato: Negate the sign of the top value.
                     val = self.act_stk.pop()
                     if not is_long:
-                        res = val**0.5
-                        op = "square root"
+                        res = -val
+                        msg = f"negated {val} = {res}"
                     else:
-                        # Tenuto: Natural logarithm (ln) of the top value.
-                        res = math.log(val)
-                        op = "natural log"
+                        # Tenuto: Absolute value of the top value.
+                        res = abs(val)
+                        msg = f"absolute value of {val} = {res}"
                     self.act_stk.push(res)
-                    msg = f"{op} of {val} = {res}"
                 else:
                     msg = "ignored (underflow)"
 
@@ -1056,7 +1054,6 @@ class Symphony_Interpreter:
                     for num in numbers:
                         self.act_stk.push(num)
                     msg = f"read numbers {numbers}"
-
                 input_end_time = time.perf_counter()
 
             elif v_type == 1:
@@ -1077,7 +1074,6 @@ class Symphony_Interpreter:
                     for val in ascii_values:
                         self.act_stk.push(val)
                     msg = f"read string '{inp}' as ASCII values {ascii_values}"
-
                 input_end_time = time.perf_counter()
 
             elif v_type == 2:
@@ -1124,7 +1120,7 @@ class Symphony_Interpreter:
                     else:
                         msg = "ignored (empty stack)"
 
-            else:
+            elif v_type == 4:
                 # Staccato: Print a space (" ").
                 if not is_long:
                     print(" ", end="", flush=True)
@@ -1138,9 +1134,7 @@ class Symphony_Interpreter:
         # Note G manipulates the stacks.
         elif isinstance(token, G_Note_Token) or isinstance(token, G_Sharp_Note_Token):
             if v_type == 0:
-                if self.act_stk.is_empty():
-                    msg = "ignored (empty stack)"
-                else:
+                if not self.act_stk.is_empty():
                     # Staccato: Move top element to the next stack.
                     if not is_long:
                         val = self.act_stk.pop()
@@ -1158,6 +1152,8 @@ class Symphony_Interpreter:
                             msg = f"moved top value {val} to previous stack"
                         else:
                             msg = "ignored (no previous stack)"
+                else:
+                    msg = "ignored (empty stack)"
 
             elif v_type == 1:
                 # Staccato: Pop top element.
@@ -1209,24 +1205,21 @@ class Symphony_Interpreter:
                     else:
                         msg = "ignored (empty stack)"
 
-            else:
+            elif v_type == 4:
                 # Staccato: Swap top two elements.
-                if not is_long:
-                    if self.act_stk.size() >= 2:
+                if self.act_stk.size() >= 2:
+                    if not is_long:
                         first, second = self.act_stk.pop(), self.act_stk.pop()
                         self.act_stk.push(first)
                         self.act_stk.push(second)
                         msg = "swapped top two elements"
                     else:
-                        msg = "ignored (stack underflow)"
-                else:
-                    # Tenuto: Over (copy 2nd element to the top).
-                    if self.act_stk.size() >= 2:
+                        # Tenuto: Over (copy 2nd element to the top).
                         val = self.act_stk.get_index(self.act_stk.size() - 2)
                         self.act_stk.push(val)
                         msg = f"copied 2nd element {val} to the top (over)"
-                    else:
-                        msg = "ignored (stack underflow)"
+                else:
+                    msg = "ignored (stack underflow)"
 
         # --- NOTE A: THE NAVIGATOR (Control Flow) ---
         # Note A jumps to labels.
@@ -1236,18 +1229,30 @@ class Symphony_Interpreter:
             jump_type = ""
 
             if v_type == 0:
-                # Staccato: Jump if zero.
-                # Tenuto: Jump if not zero.
-                val = self.act_stk.pop()
-                should_jump = val == 0.0 if not is_long else val != 0.0
-                jump_type = "zero" if not is_long else "non-zero"
+                # Staccato: Jump if zero | Tenuto: Jump if not zero.
+                if not self.act_stk.is_empty():
+                    val = self.act_stk.pop()
+                    should_jump = val == 0.0 if not is_long else val != 0.0
+                    jump_type = "zero" if not is_long else "non-zero"
+                else:
+                    # Exit early on underflow.
+                    msg = "ignored (underflow)"
+                    if p:
+                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                    return 0.0
 
             elif v_type == 1:
-                # Staccato: Jump if positive (> 0).
-                # Tenuto: Jump if negative (< 0).
-                val = self.act_stk.pop()
-                should_jump = val > 0.0 if not is_long else val < 0.0
-                jump_type = "positive" if not is_long else "negative"
+                # Staccato: Jump if positive (> 0) | Tenuto: Jump if negative (< 0).
+                if not self.act_stk.is_empty():
+                    val = self.act_stk.pop()
+                    should_jump = val > 0.0 if not is_long else val < 0.0
+                    jump_type = "positive" if not is_long else "negative"
+                else:
+                    # Exit early on underflow.
+                    msg = "ignored (underflow)"
+                    if p:
+                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                    return 0.0
 
             elif v_type == 2:
                 # Staccato: Unconditional jump.
@@ -1274,26 +1279,36 @@ class Symphony_Interpreter:
                         msg = f"no previous label found in this section"
 
                     if p:
-                        print(
-                            f"  {note_prefix} ({display_v}, {display_d}) ({stack_info}): {msg}"
-                        )
+                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
 
                     # Exit early as we handled the IP change.
                     return 0.0
 
             elif v_type == 3:
-                # Staccato: Jump if top two are equal.
-                # Tenuto: Jump if unequal.
-                a, b = self.act_stk.pop(), self.act_stk.pop()
-                should_jump = a == b if not is_long else a != b
-                jump_type = "equality" if not is_long else "inequality"
+                # Staccato: Jump if top two are equal | Tenuto: Jump if unequal
+                if self.act_stk.size() >= 2:
+                    a, b = self.act_stk.pop(), self.act_stk.pop()
+                    should_jump = a == b if not is_long else a != b
+                    jump_type = "equality" if not is_long else "inequality"
+                else:
+                    # Exit early on underflow.
+                    msg = "ignored (underflow)"
+                    if p:
+                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                    return 0.0
 
-            else:
-                # Staccato: Jump if a > b.
-                # Tenuto: Jump if a < b.
-                a, b = self.act_stk.pop(), self.act_stk.pop()
-                should_jump = a > b if not is_long else a < b
-                jump_type = f"comparison: {a} {'greater than' if not is_long else 'less than'} {b}"
+            elif v_type == 4:
+                # Staccato: Jump if a > b | Tenuto: Jump if a < b.
+                if self.act_stk.size() >= 2:
+                    a, b = self.act_stk.pop(), self.act_stk.pop()
+                    should_jump = a > b if not is_long else a < b
+                    jump_type = f"comparison: {a} {'greater than' if not is_long else 'less than'} {b}"
+                else:
+                    # Exit early on underflow.
+                    msg = "ignored (underflow)"
+                    if p:
+                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                    return 0.0
 
             # --- Execution of Targeted Jumps ---
             if target in self.labels:
@@ -1305,7 +1320,7 @@ class Symphony_Interpreter:
                     self.instruction_pointer = target_row - 1
 
                 status = "jumped" if should_jump else "skipped"
-                msg = f"jump to '{target}' ({jump_type}) result: {status}"
+                msg = f"jump to '{target}' ({jump_type}), result: {status}"
             else:
                 msg = (
                     "no target label specified"
@@ -1313,72 +1328,109 @@ class Symphony_Interpreter:
                     else f"label '{target}' not found"
                 )
 
-        # --- NOTE B: THE CRITIC (Logic/Comparison) ---
-        # Note B compares values and pushes 1.0 (True) or 0.0 (False) onto the stack.
+        # --- NOTE B: THE RANGER (Ranges, Proximity, Equality) ---
+        # Note B handles range-based comparisons, proximity checks, and equality.
+        # It pushes 1.0 (True) or 0.0 (False) onto the stack based on the result.
         elif isinstance(token, B_Note_Token):
-            a, b = self.act_stk.pop(), self.act_stk.pop()
-            res = False
-            op = ""
+            # Initialize result.
+            res = -1
 
             if v_type == 0:
-                # Staccato: Proximity (Are they within 1.0 of each other?)
-                # Tenuto: Precision (Are they within 0.01 of each other?)
-                diff = abs(a - b)
-                if not is_long:
-                    res = diff <= 1.0
-                    op = "is within 1.0 of"
+                # Staccato: Less than.
+                if self.act_stk.size() >= 2:
+                    a, b = self.act_stk.pop(), self.act_stk.pop()
+                    if not is_long:
+                        res = 1.0 if a < b else 0.0
+                        op = "<"
+                    else:
+                        # Tenuto: Less than or equal.
+                        res = 1.0 if a <= b else 0.0
+                        op = "<="
+                    msg = f"logic {a} {op} {b}, result: {res}"
                 else:
-                    res = diff <= 0.01
-                    op = "is nearly equal to (0.01 tolerance)"
+                    msg = "ignored (underflow)"
 
             elif v_type == 1:
-                # Staccato: Less than.
-                # Tenuto: Less than or equal.
-                if not is_long:
-                    res = a < b
-                    op = "<"
+                # Staccato: Greater than.
+                if self.act_stk.size() >= 2:
+                    a, b = self.act_stk.pop(), self.act_stk.pop()
+                    if not is_long:
+                        res = 1.0 if a > b else 0.0
+                        op = ">"
+                    else:
+                        # Tenuto: Greater than or equal.
+                        res = 1.0 if a >= b else 0.0
+                        op = ">="
+                    msg = f"logic {a} {op} {b}, result: {res}"
                 else:
-                    res = a <= b
-                    op = "<="
+                    msg = "ignored (underflow)"
 
             elif v_type == 2:
-                # Staccato: Equality.
-                # Tenuto: Inequality.
+                # Staccato: Equality (a == b).
                 if not is_long:
-                    res = a == b
-                    op = "=="
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
+                        res = 1.0 if a == b else 0.0
+                        msg = f"logic {a} == {b}, result: {res}"
+                    else:
+                        msg = "ignored (underflow)"
                 else:
-                    res = a != b
-                    op = "!="
+                    # Tenuto: All values in the stack are equal.
+                    if not self.act_stk.is_empty():
+                        items = self.act_stk.pop_all()
+                        res = 1.0 if all(val == items[0] for val in items) else 0.0
+                        msg = f"logic all equal, result: {res}"
+                    else:
+                        msg = "ignored (empty stack)"
 
             elif v_type == 3:
-                # Staccato: Greater than.
-                # Tenuto: Greater than or equal.
+                # Staccato: Inequality (a != b).
                 if not is_long:
-                    res = a > b
-                    op = ">"
+                    if self.act_stk.size() >= 2:
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
+                        res = 1.0 if a != b else 0
+                        msg = f"logic {a} != {b}, result: {res}"
+                    else:
+                        msg = "ignored (underflow)"
                 else:
-                    res = a >= b
-                    op = ">="
+                    # Tenuto: All values in the stack are unequal.
+                    if not self.act_stk.is_empty():
+                        items = self.act_stk.pop_all()
+                        res = 1.0 if len(set(items)) == len(items) else 0.0
+                        msg = f"logic all unequal, result: {res}"
+                    else:
+                        msg = "ignored (empty stack)"
 
-            else:
-                # Staccato: Logical AND (Both are non-zero).
-                # Tenuto: Logical OR (Either is non-zero).
-                # Note: This is logical, not bitwise (handled by Note E).
+            elif v_type == 4:
+                # Staccato: Proximity (within a range defined by the top value).
                 if not is_long:
-                    res = bool(a) and bool(b)
-                    op = "AND"
+                    if self.act_stk.size() >= 3:
+                        proximity = self.act_stk.pop()
+                        a, b = self.act_stk.pop(), self.act_stk.pop()
+                        diff = abs(a - b)
+                        res = 1.0 if diff <= proximity else 0.0
+                        msg = f"logic {a} and {b} within {proximity}, result: {res}"
+                    else:
+                        msg = "ignored (underflow)"
                 else:
-                    res = bool(a) or bool(b)
-                    op = "OR"
+                    # Tenuto: All values are within the range defined by the top value.
+                    if self.act_stk.size() >= 2:
+                        proximity = self.act_stk.pop()
+                        items = self.act_stk.pop_all()
+                        min_val, max_val = min(items), max(items)
+                        diff = max_val - min_val
+                        res = 1.0 if diff <= proximity else 0.0
+                        msg = f"logic all values within {proximity}, result: {res}"
+                    else:
+                        msg = "ignored (underflow)"
 
-            result_val = 1.0 if res else 0.0
-            self.act_stk.push(result_val)
-            msg = f"logic {a} {op} {b} result: {result_val}"
+            # Push the result onto the stack (1.0 for True, 0.0 for False).
+            if res != -1:
+                self.act_stk.push(res)
 
         # Print note execution summary.
         if p:
-            print(f"  {note_prefix} ({display_v}, {display_d}) ({stack_info}): {msg}")
+            print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
 
         # Return any input time taken.
         return input_end_time - input_start_time
@@ -1406,10 +1458,8 @@ class Symphony_Interpreter:
         p = self.print_config.instructions
         note_prefix = f"Percussion Note {token.note_number}"
 
-        # Print percussion execution summary.
         if p:
             print(f"  {note_prefix}: {msg}")
-        return 0.0
 
     def refresh_audio_player(self) -> None:
         """Refreshes audio resources (e.g., after a device change)."""
