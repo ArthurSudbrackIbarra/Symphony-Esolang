@@ -1,35 +1,18 @@
 [start]
 [set-bpm 200]
 
-c v40               // Initialize the stack with -1 (used as a marker for the end of the stack).
-f v60               // Read a float value (the number 'n' to sum up to).
+f v30           // Read the number 'N' from the user.
 
 :loop:
-g                   // Duplicate the top value of the stack (current counter).
-d v30 d1000         // Decrement the counter by 1.
-g                   // Duplicate the new top value.
-g v60               // Rotate the top three values on the stack.
-d                   // Add the top two values (accumulate the sum).
-g v100              // Swap the top two values.
-d v30 d1000         // Decrement the counter by 1 again.
-g                   // Duplicate the top value.
-a v60 :loop:        // If the top value is positive, jump back to :loop:.
-g d1000             // Discard the top value (0 or -1, indicating the loop is done).
+g               // Duplicate the top element of the stack (current value of 'n').
+g v30           // Move the duplicated value to the next stack.
+c v30           // Push -1 onto the stack.
+d               // Add the top two elements (n + -1) to decrement 'n'.
+g               // Duplicate the top element of the stack (decremented 'n').
 
-// At this point, the stack contains the partial sums of numbers from 1 to n.
-// For example, if n = 10, the stack will have 10 + 9, then 8 + 7, then 6 + 5, etc.
-// In the sum loop step, we are summing these partial sums together until the -1 marker is encountered.
-:sum-loop:
-g v100              // Swap the top two values.
-g                   // Duplicate the top value.
-a v60 d1000 :end:   // If the top value is -1, jump to :end:.
-g v100              // Swap the top two values.
-d                   // Add the top two values.
-g                   // Duplicate the top value.
-a v60 :sum-loop:    // If the top value is positive, continue summing in :sum-loop:.
+a v60 :loop:    // If the top of the stack is positive, jump back to :loop:.
 
-:end:
-g d1000         // Discard the top value (-1 marker).
-f d1000         // Print the final result (sum of numbers from 1 to n).
+p36             // Move the stack pointer to the left (to the stack with all values).
+d d2000         // Sum all elements in the stack and push the result.
 
-[end]
+f               // Print the result as a number.
