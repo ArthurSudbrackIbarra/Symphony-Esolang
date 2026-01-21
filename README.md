@@ -262,13 +262,13 @@ With **7 notes**, **5 velocity levels**, and **2 duration types**, the language 
 
 Used to push primitive numbers onto the stack.
 
-| Velocity (MIDI) | Staccato (Short)  | Tenuto (Long)                      |
-| --------------- | ----------------- | ---------------------------------- |
-| 0-40            | Push -1.0         | Push -0.1                          |
-| 41-65           | Push 0.1          | Push 0.01                          |
-| **66-90**       | **Push 1.0**      | **Push 0.0**                       |
-| 91-110          | Push 10.0         | Push Stack Size (Before this Push) |
-| 111-127         | Push PI (3.14159) | Push Euler (2.71828)               |
+| Velocity (MIDI) | Staccato (Short)  | Tenuto (Long)                        |
+| --------------- | ----------------- | ------------------------------------ |
+| 0-40            | Push -1.0         | Push -0.1                            |
+| 41-65           | Push 0.1          | Push 0.01                            |
+| **66-90**       | **Push 1.0**      | **Push 0.0**                         |
+| 91-110          | Push 10.0         | Push stack size _(before this push)_ |
+| 111-127         | Push PI (3.14159) | Push Euler (2.71828)                 |
 
 ### Notes D/D#/E♭: The Artisan (Arithmetic)
 
@@ -276,11 +276,15 @@ Performs math between the top two elements (let **a** be the top element and **b
 
 | Velocity (MIDI) | Staccato (Short)  | Tenuto (Long)           |
 | --------------- | ----------------- | ----------------------- |
-| 0-40            | Subtract (a - b)  | Subtract Entire Stack   |
-| 41-65           | Multiply (a \* b) | Multiply Entire Stack   |
-| **66-90**       | **Add (a + b)**   | **Sum Entire Stack**    |
+| 0-40            | Subtract (a - b)  | Subtract entire stack   |
+| 41-65           | Multiply (a \* b) | Multiply entire stack   |
+| **66-90**       | **Add (a + b)**   | **Sum entire stack**    |
 | 91-110          | Power (a \*\* b)  | Divide (a / b)          |
-| 111-127         | Modulo (a % b)    | Floor Division (a // b) |
+| 111-127         | Modulo (a % b)    | Floor division (a // b) |
+
+> **Simple operations** (e.g., add, subtract, multiply, etc.) take the top two elements from the stack (`a` and `b`), perform the calculation, and push the result back onto the stack.
+
+> **Entire stack operations** consume all elements in the stack, apply the operation cumulatively, and push a single result.
 
 ### Notes E/F♭: The Transformer (Logical & Unary)
 
@@ -288,39 +292,41 @@ Performs logical operations or unary transformations.
 
 | Velocity (MIDI) | Staccato (Short)          | Tenuto (Long)                  |
 | --------------- | ------------------------- | ------------------------------ |
-| 0-40            | Floor (Round Down)        | Ceil (Round Up)                |
-| 41-65           | Logical OR (a or b)       | Logical OR (Entire Stack)      |
-| **66-90**       | **Logical AND (a and b)** | **Logical AND (Entire Stack)** |
-| 91-110          | Logical NOT (a)           | Logical NOT (Entire Stack)     |
-| 111-127         | Negate Sign (val \* -1)   | Absolute Value                 |
+| 0-40            | Floor (round down)        | Ceil (round up)                |
+| 41-65           | Logical OR (a OR b)       | Logical OR (entire stack)      |
+| **66-90**       | **Logical AND (a AND b)** | **Logical AND (entire stack)** |
+| 91-110          | Logical NOT (a)           | Logical NOT (entire stack)     |
+| 111-127         | Negate sign (val \* -1)   | Absolute value                 |
 
 > In Symphony, positive numbers are considered `True` and zero or negative numbers are considered `False` for logical operations.
 
-> Logical instructions will push either `1.0` (True) or `0.0` (False) onto the stack.
+> Logical instructions like AND/OR/NOT will push either `1.0` (True) or `0.0` (False) onto the stack.
 
 ### Notes F/F#/G♭: The Voice (I/O)
 
 Handles all input and output operations.
 
-| Velocity (MIDI) | Staccato (Short)         | Tenuto (Long)                              |
-| --------------- | ------------------------ | ------------------------------------------ |
-| 0-40            | Read Single Number       | Read Multiple Numbers                      |
-| 41-65           | Read Single Char (ASCII) | Read String (ASCII Chars)                  |
-| **66-90**       | **Print as Number**      | **Print Entire Stack as Numbers**          |
-| 91-110          | Print as ASCII Char      | Print Entire Stack as String (ASCII Chars) |
-| 111-127         | Print Space (" ")        | Print Newline ("\n")                       |
+| Velocity (MIDI) | Staccato (Short)  | Tenuto (Long)                    |
+| --------------- | ----------------- | -------------------------------- |
+| 0-40            | Read number       | Read multiple numbers            |
+| 41-65           | Read char         | Read string                      |
+| **66-90**       | **Print number**  | **Print entire stack (numbers)** |
+| 91-110          | Print char        | Print entire stack (string)      |
+| 111-127         | Print space (" ") | Print newline ("\n")             |
+
+> Symphony stacks only store numeric values. Characters are represented by their ASCII codes, and strings are stored as sequences of ASCII numbers pushed onto the stack one after another.
 
 ### Notes G/G#/A♭: The Conductor (Stack Management)
 
-Manipulates the order and state of the data stack.
+Manipulates the order and state of the stacks.
 
-| Velocity (MIDI) | Staccato (Short)          | Tenuto (Long)              |
-| --------------- | ------------------------- | -------------------------- |
-| 0-40            | Move Top to Next Stack    | Move Top to Previous Stack |
-| 41-65           | Pop Top Element           | Clear Entire Stack         |
-| **66-90**       | **Duplicate Top Element** | **Copy Stack to Next**     |
-| 91-110          | Reverse First and Last    | Reverse Entire Stack       |
-| 111-127         | Swap Top Two Elements     | Over (Copy 2nd to Top)     |
+| Velocity (MIDI) | Staccato (Short)                | Tenuto (Long)                                      |
+| --------------- | ------------------------------- | -------------------------------------------------- |
+| 0-40            | Move top element to next stack  | Move top element to previous stack                 |
+| 41-65           | Pop top element                 | Clear entire stack                                 |
+| **66-90**       | **Duplicate top element**       | **Make the next stack equal to the current stack** |
+| 91-110          | Reverse first and last elements | Reverse entire stack                               |
+| 111-127         | Swap top two elements           | Over (copy 2nd to top)                             |
 
 ### Notes A/A#/B♭: The Navigator (Control Flow)
 
@@ -328,36 +334,36 @@ Handles conditional jumps to labels. Let **a** be the top element and **b** be t
 
 | Velocity (MIDI) | Staccato (Short)       | Tenuto (Long)              |
 | --------------- | ---------------------- | -------------------------- |
-| 0-40            | Jump if Zero           | Jump if Not Zero           |
-| 41-65           | Jump if Positive (> 0) | Jump if Negative (< 0)     |
-| **66-90**       | **Unconditional Jump** | **Jump to Previous Label** |
-| 91-110          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
+| 0-40            | Jump if zero           | Jump if not zero           |
+| 41-65           | Jump if positive (> 0) | Jump if negative (< 0)     |
+| **66-90**       | **Unconditional jump** | **Jump to previous label** |
+| 91-110          | Jump if equal (a == b) | Jump if not equal (a != b) |
 | 111-127         | Jump if a > b          | Jump if a < b              |
+
+> **Jump Scope:** Jumps are limited to their current context. If you are inside a section, you can only jump to labels defined within that same section. Attempting to jump to a label outside the current section will not work.
 
 ### Notes B/C♭: The Ranger (Comparisons)
 
-Handles range-based comparisons, proximity checks, and equality. Pushes 1.0 (True) or 0.0 (False) onto the stack.
+Handles range-based comparisons, proximity checks, and equality. Pushes **1.0 (True)** or **0.0 (False)** onto the stack. Let **a** be the top element, **b** be the second element, and **c** be the third element (if needed).
 
 | Velocity (MIDI) | Staccato (Short)      | Tenuto (Long)             |
 | --------------- | --------------------- | ------------------------- |
-| 0-40            | Less Than (a < b)     | Less or Equal (a <= b)    |
-| 41-65           | Greater Than (a > b)  | Greater or Equal (a >= b) |
-| **66-90**       | **Equality (a == b)** | **All Equal**             |
-| 91-110          | Inequality (a != b)   | All Unequal               |
-| 111-127         | Proximity Check       | Proximity Range Check     |
-
-> For proximity Staccato, let **a** represent the proximity threshold, and **b** and **c** be the two values to compare. If the absolute difference between **b** and **c** (|b - c|) is less than or equal to **a**, push 1.0 onto the stack; otherwise, push 0.0.
+| 0-40            | Less than (a < b)     | Less or equal (a <= b)    |
+| 41-65           | Greater than (a > b)  | Greater or equal (a >= b) |
+| **66-90**       | **Equality (a == b)** | **All equal**             |
+| 91-110          | Inequality (a != b)   | All unequal               |
+| 111-127         | Proximity check       | Proximity range check     |
 
 > For proximity Tenuto, the top value on the stack defines the allowed range. All other values on the stack are compared against this range, and the result is pushed onto the stack.
 
 ### Percussion Notes: Stack Pointer Movement
 
-Percussion doesn't follow the pitch/velocity rules. It is solely used to move the pointer across your stacks.
+Percussion doesn't follow the pitch/velocity rules. It is solely used to move the [pointer](#-the-pointer) across your stacks.
 
 | Note Number        | Action             |
 | ------------------ | ------------------ |
-| Odd (`e.g., p49`)  | Move Pointer Left  |
-| Even (`e.g., p36`) | Move Pointer Right |
+| Odd (`e.g., p49`)  | Move pointer left  |
+| Even (`e.g., p36`) | Move pointer right |
 
 ## Macros
 

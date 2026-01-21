@@ -1,4 +1,3 @@
-
 from engine.tokens import (
     Pitch,
     C_Note_Token,
@@ -53,7 +52,6 @@ NOTE_CLASSES_BY_PITCH = {
     Pitch.GF: F_Sharp_Note_Token,
     Pitch.AF: G_Sharp_Note_Token,
     Pitch.BF: A_Sharp_Note_Token,
-
     # Naturals.
     Pitch.C: C_Note_Token,
     Pitch.D: D_Note_Token,
@@ -62,7 +60,6 @@ NOTE_CLASSES_BY_PITCH = {
     Pitch.G: G_Note_Token,
     Pitch.A: A_Note_Token,
     Pitch.B: B_Note_Token,
-
     # Sharps.
     Pitch.CS: C_Sharp_Note_Token,
     Pitch.DS: D_Sharp_Note_Token,

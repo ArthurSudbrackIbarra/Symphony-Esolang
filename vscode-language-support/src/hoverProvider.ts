@@ -164,20 +164,33 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
   ): vscode.Hover {
     let statusDesc = "";
     if (isLogicMuted && isMusicMuted) {
-      statusDesc = "*(Full Mute: No Audio, No Logic)*";
+      statusDesc = "*( Full Mute: No Audio, No Logic) *";
     } else if (isLogicMuted) {
-      statusDesc = "*(Music Only: Logic Skipped)*";
+      statusDesc = "*( Music Only: Logic Skipped )*";
     } else if (isMusicMuted) {
-      statusDesc = "*(Logic Only: Audio Muted)*";
+      statusDesc = "*( Logic Only: Audio Muted )*";
     }
 
-    return new vscode.Hover(
-      new vscode.MarkdownString(
-        `**Percussion**\n\n` +
-          `Triggers MIDI Drum Note **${word.substring(1)}**.\n\n` +
-          statusDesc,
-      ),
+    // const noteNum = word.substring(1);
+
+    const md = new vscode.MarkdownString();
+
+    // Title and category.
+    md.appendMarkdown(`### 🥁 Percussion\n\n`);
+    md.appendMarkdown(`**Category**: Stack Pointer Movement  \n`);
+    if (statusDesc) {
+      md.appendMarkdown(`${statusDesc}\n`);
+    }
+
+    // Table.
+    md.appendMarkdown(
+      `| Note Number | Action |\n| :--- | :--- |\n` +
+        `| Odd ( e.g., **p49** ) | \`Move pointer left\` |\n` +
+        `| Even ( e.g., **p36** ) | \`Move pointer right\` |\n\n`,
     );
+
+    md.isTrusted = true;
+    return new vscode.Hover(md);
   }
 
   // Generates the detailed table for Instructions based on Velocity and Duration.
@@ -207,7 +220,7 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
           ["0-40 (pp)", "Push -1.0", "Push -0.1"],
           ["41-65 (p)", "Push 0.1", "Push 0.01"],
           ["66-90 (mp)", "Push 1.0", "Push 0.0"],
-          ["91-110 (mf)", "Push 10.0", "Push Stack Size (Before this Push)"],
+          ["91-110 (mf)", "Push 10.0", "Push stack size (before this push)"],
           ["111-127 (ff)", "Push PI (3.14159)", "Push Euler (2.71828)"],
         ];
         break;
@@ -215,13 +228,13 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "d":
       case "d#":
       case "eb":
-        category = "Arithmetic (a operator b)";
+        category = "Arithmetic";
         rows = [
-          ["0-40 (pp)", "Subtract (a - b)", "Subtract Entire Stack"],
-          ["41-65 (p)", "Multiply (a * b)", "Multiply Entire Stack"],
-          ["66-90 (mp)", "Add (a + b)", "Sum Entire Stack"],
+          ["0-40 (pp)", "Subtract (a - b)", "Subtract entire stack"],
+          ["41-65 (p)", "Multiply (a * b)", "Multiply entire stack"],
+          ["66-90 (mp)", "Add (a + b)", "Sum entire stack"],
           ["91-110 (mf)", "Power (a ** b)", "Divide (a / b)"],
-          ["111-127 (ff)", "Modulo (a % b)", "Floor Division (a // b)"],
+          ["111-127 (ff)", "Modulo (a % b)", "Floor division (a // b)"],
         ];
         break;
 
@@ -229,11 +242,11 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "fb":
         category = "Transformers (Logical & Unary)";
         rows = [
-          ["0-40 (pp)", "Floor (Round Down)", "Ceil (Round Up)"],
-          ["41-65 (p)", "Logical OR (a or b)", "Logical OR (Entire Stack)"],
-          ["66-90 (mp)", "Logical AND (a and b)", "Logical AND (Entire Stack)"],
-          ["91-110 (mf)", "Logical NOT (a)", "Logical NOT (Entire Stack)"],
-          ["111-127 (ff)", "Negate Sign (val * -1)", "Absolute Value"],
+          ["0-40 (pp)", "Floor (round down)", "Ceil (round up)"],
+          ["41-65 (p)", "Logical OR (a OR b)", "Logical OR (entire stack)"],
+          ["66-90 (mp)", "Logical AND (a AND b)", "Logical AND (entire stack)"],
+          ["91-110 (mf)", "Logical NOT (a)", "Logical NOT (entire stack)"],
+          ["111-127 (ff)", "Negate sign (val * -1)", "Absolute value"],
         ];
         break;
 
@@ -243,19 +256,11 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "gb":
         category = "Voice (Input / Output)";
         rows = [
-          ["0-40 (pp)", "Read Single Number", "Read Multiple Numbers"],
-          [
-            "41-65 (p)",
-            "Read Single Char (ASCII)",
-            "Read String (ASCII Chars)",
-          ],
-          ["66-90 (mp)", "Print as Number", "Print Entire Stack as Numbers"],
-          [
-            "91-110 (mf)",
-            "Print as ASCII Char",
-            "Print Entire Stack as String (ASCII Chars)",
-          ],
-          ["111-127 (ff)", 'Print Space (" ")', 'Print Newline ("\\n")'],
+          ["0-40 (pp)", "Read number", "Read multiple numbers"],
+          ["41-65 (p)", "Read char", "Read string"],
+          ["66-90 (mp)", "Print number", "Print entire stack (numbers)"],
+          ["91-110 (mf)", "Print char", "Print entire stack (string)"],
+          ["111-127 (ff)", 'Print space (" ")', 'Print newline ("\\n")'],
         ];
         break;
 
@@ -264,11 +269,23 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "ab":
         category = "Conductor (Stack Management)";
         rows = [
-          ["0-40 (pp)", "Move Top to Next Stack", "Move Top to Previous Stack"],
-          ["41-65 (p)", "Pop Top Element", "Clear Entire Stack"],
-          ["66-90 (mp)", "Duplicate Top Element", "Copy Stack to Next"],
-          ["91-110 (mf)", "Reverse First and Last", "Reverse Entire Stack"],
-          ["111-127 (ff)", "Swap Top Two Elements", "Over (Copy 2nd to Top)"],
+          [
+            "0-40 (pp)",
+            "Move top element to next stack",
+            "Move top element to previous stack",
+          ],
+          ["41-65 (p)", "Pop top element", "Clear entire stack"],
+          [
+            "66-90 (mp)",
+            "Duplicate top element",
+            "Make the next stack equal to the current stack",
+          ],
+          [
+            "91-110 (mf)",
+            "Reverse first and last elements",
+            "Reverse entire stack",
+          ],
+          ["111-127 (ff)", "Swap top two elements", "Over (copy 2nd to top)"],
         ];
         break;
 
@@ -277,13 +294,13 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "bb":
         category = "Navigator (Control Flow)";
         rows = [
-          ["0-40 (pp)", "Jump if Zero", "Jump if Not Zero"],
-          ["41-65 (p)", "Jump if Positive (> 0)", "Jump if Negative (< 0)"],
-          ["66-90 (mp)", "Unconditional Jump", "Jump to Previous Label"],
+          ["0-40 (pp)", "Jump if zero", "Jump if not zero"],
+          ["41-65 (p)", "Jump if positive (> 0)", "Jump if negative (< 0)"],
+          ["66-90 (mp)", "Unconditional jump", "Jump to previous label"],
           [
             "91-110 (mf)",
-            "Jump if Equal (a == b)",
-            "Jump if Not Equal (a != b)",
+            "Jump if equal (a == b)",
+            "Jump if not equal (a != b)",
           ],
           ["111-127 (ff)", "Jump if a > b", "Jump if a < b"],
         ];
@@ -293,11 +310,11 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "cb":
         category = "Ranger (Ranges, Proximity, Equality)";
         rows = [
-          ["0-40 (pp)", "Less Than (a < b)", "Less or Equal (a <= b)"],
-          ["41-65 (p)", "Greater Than (a > b)", "Greater or Equal (a >= b)"],
-          ["66-90 (mp)", "Equality (a == b)", "All Equal"],
-          ["91-110 (mf)", "Inequality (a != b)", "All Unequal"],
-          ["111-127 (ff)", "Proximity Check", "Proximity Range Check"],
+          ["0-40 (pp)", "Less than (a < b)", "Less or equal (a <= b)"],
+          ["41-65 (p)", "Greater than (a > b)", "Greater or equal (a >= b)"],
+          ["66-90 (mp)", "Equality (a == b)", "All equal"],
+          ["91-110 (mf)", "Inequality (a != b)", "All unequal"],
+          ["111-127 (ff)", "Proximity check", "Proximity range check"],
         ];
         break;
 
@@ -310,17 +327,17 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
 
     // Determine the status description based on mute flags.
     if (isLogicMuted && isMusicMuted) {
-      statusDesc = "*(Full Mute: No Audio, No Logic)*";
+      statusDesc = "*( Full Mute: No Audio, No Logic )*";
     } else if (isLogicMuted) {
-      statusDesc = "*(Music Only: Logic Skipped)*";
+      statusDesc = "*( Music Only: Logic Skipped )*";
     } else if (isMusicMuted) {
-      statusDesc = "*(Logic Only: Audio Muted)*";
+      statusDesc = "*( Logic Only: Audio Muted )*";
     }
 
     // Header section.
     md.appendMarkdown(`### 🎼 Note ${displayNote}`);
     if (octave) {
-      md.appendMarkdown(` (Octave ${octave})`);
+      md.appendMarkdown(octave);
     }
     md.appendMarkdown(`\n\n**Category**: ${category}  \n`);
 
