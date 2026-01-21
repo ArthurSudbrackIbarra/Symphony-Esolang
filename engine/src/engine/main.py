@@ -8,7 +8,7 @@ import sys
 import json
 from datetime import datetime
 import pygame.midi
-from engine.tokens import C_Note_Token
+from engine.tokens import A_Note_Token, B_Note_Token, C_Note_Token
 from engine.parser import Symphony_Parser
 from engine.interpreter import Symphony_Interpreter, Symphony_Interpreter_Print_Config
 from engine.midi import Symphony_Midi_Manager
@@ -428,9 +428,19 @@ def main():
                     def on_instruction(instr):
                         token = parser.parse_single_instruction(instr)
                         if token is not None:
-                            if isinstance(token, C_Note_Token) and token.octave == 8:
+                            if isinstance(token, A_Note_Token) and token.octave == 0:
+                                try:
+                                    interpreter.move_left()
+                                    print("  ⬅️  [A0 Played - Pointer Left]")
+                                except IndexError:
+                                    # If already at the leftmost position, do nothing.
+                                    pass
+                            elif isinstance(token, C_Note_Token) and token.octave == 8:
+                                interpreter.move_right()
+                                print("  ➡️  [C8 Played - Pointer Right]")
+                            elif isinstance(token, B_Note_Token) and token.octave == 7:
                                 interpreter.reset()
-                                print("\n  ✨ [C8 Played - Stacks Reset]\n")
+                                print("  🔄 [B7 Played - Stacks Reset]")
                             else:
                                 try:
                                     if mode == "1":
@@ -445,10 +455,14 @@ def main():
                     os.makedirs(USER_RECORDINGS_DIR, exist_ok=True)
 
                     clear_screen()
-                    print(f"🔴 RECORDING ON DEVICE {device_id}\n")
+                    print(f"  🔴 RECORDING ON DEVICE {device_id}\n")
                     print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
                     if mode == "1":
-                        print("  - Play C8 to reset all stacks.")
+                        print("  - Play A0 (Lowest A) to move pointer left (Special).")
+                        print(
+                            "  - Play C8 (Highest C) to move pointer right (Special)."
+                        )
+                        print("  - Play B7 (Highest B) to reset all stacks (Special).")
                     print("  - Press Ctrl + C to stop and save.")
                     print("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
 

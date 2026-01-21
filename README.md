@@ -5,7 +5,6 @@
 Symphony is an interpreted stack-based esoteric programming language where the source code is a musical score. Instead of writing logic that executes instantly, you write a performance. As the audio plays, each note triggers its mapped instruction, meaning your programming logic flows at the exact same pace as the music.
 
 <p align="center">
-  <!-- Add your app screenshot or logo here -->
   <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
 </p>
 
@@ -13,19 +12,19 @@ Symphony is an interpreted stack-based esoteric programming language where the s
 
 (The video is in portuguese, but YouTube auto-captions should help you understand most parts).
 
-## 🌊 Waveform Memory (The Data Structure)
+## 📊 Spectrum Memory (The Data Structure)
 
-In most stack-based languages, you work with a single "bucket" of data. In Symphony, data is a landscape.
+In most stack-based languages, you work with a single "bucket" of data. In Symphony, data is a **landscape**.
 
-The language utilizes an **Array of Stacks**. Instead of one stack, you have a sequence of multiple stacks positioned side-by-side. This structure was specifically chosen to resemble **Digital Audio Waveforms** or a frequency visualizer — where different "bars" rise and fall at different heights:
+The language utilizes an **Array of Stacks**. Instead of one stack, you have a sequence of multiple stacks positioned side-by-side. This structure was specifically chosen to resemble the **audio bars or spectrum analyzers** that you often see in musical contexts, such as DJ setups or music production software:
 
 <p align="center">
-<img src="assets/waveform-comparison.png" alt="Comparison between Audio Waves and Symphony Stacks" width="80%" />
+<img src="assets/stacks-vs-audio-bars-comparison.png" alt="Comparison Between Symphony Stacks And Audio Bars" width="80%" />
 </p>
 
 _(This image was AI-generated and is provided solely for illustrative purposes.)_
 
-### 📍 The Playhead (Active Pointer)
+### 📍 The Pointer
 
 To interact with this memory, Symphony uses a **Pointer**.
 
@@ -35,7 +34,7 @@ To interact with this memory, Symphony uses a **Pointer**.
 
 ### 🧱 Stack Logic: The "Top-Down" Rule
 
-Each individual bar in the waveform follows standard **LIFO (Last-In, First-Out)** stack behavior.
+Each individual bar in the spectrum follows standard **LIFO (Last-In, First-Out)** stack behavior.
 
 - **Push:** Adding data makes the "audio bar" grow taller.
 - **Pop/Peek:** Operations are always performed on the **most recent element(s)** (the top of the stack).
@@ -50,7 +49,7 @@ S0     S1     S2
     (Pointer)
 ```
 
-_In the example above, the pointer is on **S1**, so any instructions executed will only impact that stack. For instance, operations like copying or rounding (ceil/floor) will apply to the value `[9]`. Later on, we'll explore instructions that work with multiple elements or even interact across stacks, but for now, let's keep things straightforward._
+_In the example above, the pointer is on **S1**, so any instructions executed will only impact that stack. For instance, operations like copying or rounding (ceil/floor) will apply to the value `[9]`. Later on, we'll explore instructions that work with multiple elements or even interact across stacks, but for now, let's keep things simple._
 
 ## 🎹 The Symphony "Score"
 
@@ -295,6 +294,10 @@ Performs logical operations or unary transformations.
 | 91-110          | Logical NOT (a)           | Logical NOT (Entire Stack)     |
 | 111-127         | Negate Sign (val \* -1)   | Absolute Value                 |
 
+> In Symphony, positive numbers are considered `True` and zero or negative numbers are considered `False` for logical operations.
+
+> Logical instructions will push either `1.0` (True) or `0.0` (False) onto the stack.
+
 ### Notes F/F#/G♭: The Voice (I/O)
 
 Handles all input and output operations.
@@ -331,7 +334,7 @@ Handles conditional jumps to labels. Let **a** be the top element and **b** be t
 | 91-110          | Jump if Equal (a == b) | Jump if Not Equal (a != b) |
 | 111-127         | Jump if a > b          | Jump if a < b              |
 
-### Notes B/C♭: The Ranger (Ranges, Proximity, Equality)
+### Notes B/C♭: The Ranger (Comparisons)
 
 Handles range-based comparisons, proximity checks, and equality. Pushes 1.0 (True) or 0.0 (False) onto the stack.
 
@@ -349,12 +352,12 @@ Handles range-based comparisons, proximity checks, and equality. Pushes 1.0 (Tru
 
 ### Percussion Notes: Stack Pointer Movement
 
-Handles stack pointer movement based on note number.
+Percussion doesn't follow the pitch/velocity rules. It is solely used to move the pointer across your stacks.
 
-| Note Number | Action             |
-| ----------- | ------------------ |
-| Odd         | Move Pointer Left  |
-| Even        | Move Pointer Right |
+| Note Number        | Action             |
+| ------------------ | ------------------ |
+| Odd (`e.g., p49`)  | Move Pointer Left  |
+| Even (`e.g., p36`) | Move Pointer Right |
 
 ## Macros
 
@@ -362,7 +365,7 @@ Macros are special high-level instructions that control the environment and stru
 
 There are two distinct types of macros in Symphony:
 
-1. **Performance Macros `[]` (Runtime):** These occur **live** as the music plays. When the playhead hits a bracketed instruction, the engine executes it immediately.
+1. **Performance Macros `[]` (Runtime):** These occur **live** as the music plays. When the playhead hits a bracketed instruction, the engine executes it.
 2. **Generation Macros `()` (Parse-time):** These occur **before** the music starts. They are pre-processor commands that physically reshape the score (adding lines, merging tracks) before the first note is ever played.
 
 ### Performance Controls

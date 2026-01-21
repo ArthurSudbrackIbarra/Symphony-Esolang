@@ -1,7 +1,7 @@
 {
     "interpreter_printing": {
-        "tokens": true,
-        "instructions": true,
-        "stacks": false
+        "tokens": false,
+        "instructions": false,
+        "stacks": true
     }
 }
