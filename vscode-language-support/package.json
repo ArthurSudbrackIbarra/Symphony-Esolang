@@ -28,7 +28,7 @@
       {
         "command": "symphony-esolang.runSymphonyFile",
         "title": "Run Symphony File",
-        "icon": "$(play)" 
+        "icon": "$(play)"
       }
     ],
     "menus": {
@@ -52,8 +52,8 @@
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./icons/symphony.png",
-          "dark": "./icons/symphony.png"
+          "light": "./icons/symphony-logo.png",
+          "dark": "./icons/symphony-logo.png"
         }
       }
     ],

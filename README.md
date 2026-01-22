@@ -4,9 +4,13 @@
 
 Symphony is an interpreted stack-based esoteric programming language where the source code is a musical score. Instead of writing logic that executes instantly, you write a performance. As the audio plays, each note triggers its mapped instruction, meaning your programming logic flows at the exact same pace as the music.
 
+<br />
+<br />
 <p align="center">
-  <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
+  <img src="assets/symphony-logo.png" alt="Scripts Creator Showcase" width="40%" />
 </p>
+<br />
+<br />
 
 https://github.com/user-attachments/assets/ef0c9db4-040a-47b2-8059-744720652fa9
 
