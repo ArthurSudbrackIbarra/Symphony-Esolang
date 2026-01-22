@@ -111,7 +111,7 @@ If parameters are not explicitly defined, Symphony assumes the following:
 
 Instructions are determined by the **3D Mapping** of a note: its **Pitch**, **Velocity**, and **Duration**.
 
-### 1. Velocity (Volume & Dynamics)
+### 1. Velocity (`v`) (Volume & Dynamics)
 
 Velocity (0–127) represents how hard a note is struck. In Symphony, this directly affects the **audio volume** and determines which of the 5 instruction categories is used.
 
@@ -123,7 +123,7 @@ Velocity (0–127) represents how hard a note is struck. In Symphony, this direc
 | **4** | **Mezzo-Forte (mf)** | 91-110     | Moderately Loud Volume        |
 | **5** | **Fortissimo (ff)**  | 111-127    | Very Loud Volume              |
 
-### 2. Duration (Articulation)
+### 2. Duration (`d`) (Articulation)
 
 The duration of a note determines its "Articulation," splitting every velocity level into two possible instructions:
 
@@ -190,6 +190,8 @@ c4 i1;   // Bright Acoustic Piano (Classical logic).
 e4 i24;  // Nylon Guitar (Acoustic logic).
 g4 i40;  // Violin (Orchestral logic).
 ```
+
+Unlike the `v` and `d` parameters, the `i` parameter does **not affect instruction mapping**. It is purely aesthetic for now (maybe future versions will explore instrument-based logic).
 
 Refer to the table below for the full list of general MIDI instrument numbers:
 
@@ -388,6 +390,8 @@ Handles range-based comparisons, proximity checks, and equality. Pushes **1.0 (T
 | 91-110          | Inequality (a != b)   | All unequal               |
 | 111-127         | Proximity check       | Proximity range check     |
 
+> For proximity Staccato, the top value (**a**) defines the proximity threshold. The next two values (**b** and **c**) are compared against this threshold, and the result is pushed onto the stack.
+
 > For proximity Tenuto, the top value on the stack defines the allowed range. All other values on the stack are compared against this range, and the result is pushed onto the stack.
 
 ### Percussion Notes: Stack Pointer Movement
@@ -415,7 +419,6 @@ There are two distinct types of macros in Symphony:
 - **`[wait <ms>]`**: Pauses the entire performance for a specific amount of milliseconds.
 - **`[wait-beat <count>]`**: Pauses the performance for a specific number of beats (relative to the current BPM).
 - **`[set-bpm <value>]`**: Sets the tempo of the performance in beats per minute (e.g., **[set-bpm 120]**).
-  - The default tempo is **120 BPM**.
   - To disable automatic timing and control all timing manually, use **[set-bpm off]**. This causes the interpreter to execute lines as quickly as possible, with no automatic delays between them. You are then responsible for all timing using the **[wait]** macro.
 - **`[set-resolution <n>]`**: Sets the resolution for the performance. Each line will represent 1/`n` of a beat. For example, **[set-resolution 24]** means each line is 1/24th of a beat. This is especially important for files converted from MIDI, ensuring timing matches the original.
 
