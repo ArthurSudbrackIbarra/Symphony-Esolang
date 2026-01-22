@@ -30,7 +30,7 @@ The language utilizes an **Array of Stacks**. Instead of one stack, you have a s
 
 ### 📍 The Pointer
 
-To interact with this memory, Symphony uses a **Pointer** (called `P`).
+To interact with this memory, Symphony uses a **Pointer**.
 
 - The pointer `P` selects which stack you want to perform operations on.
 - Only **one stack is active** at any given time.
@@ -132,24 +132,37 @@ The duration of a note determines its "Articulation," splitting every velocity l
 
 ## ⏳ Rhythm & Performance
 
-Symphony treats the source code as a chronological score. Time is measured in lines, where the vertical position of a command determines when it occurs.
+Symphony treats your source code as a chronological score. To understand how code is executed, imagine a **Vertical Playhead** scanning downward through your file.
+
+The vertical position of a command determines exactly when it occurs in time. As the playhead passes over a line, every note and instruction on that row is triggered simultaneously. You can control the speed at which this playhead moves by adjusting the **BPM (Beats Per Minute)**.
 
 ### The Beat System
 
-- **1 Line = 1 Beat:** Each line represents a discrete unit of time.
-- **Empty Lines:** These function as "Rests," creating silence in the audio and a pause in logical execution.
+Symphony uses a strictly linear relationship between your code and the clock:
+
+- **1 Line = 1 Beat:** Each row in your file represents a discrete unit of musical and logical time.
+- **Empty Lines (Rests):** An empty line functions as a "Rest." The playhead still passes over it, but because there are no instructions, it creates a moment of silence in the audio and a pause in the logical execution.
 
 ```text
-a  // Beat 1: Execute Note A.
-b  // Beat 2: Execute Note B.
-   // Beat 3: Rest.
-   // Beat 4: Another Rest.
-c  // Beat 5: Execute Note C.
+[set-bpm 120] // The playhead now moves at 120 beats per minute.
+a             // Beat 1: Note A triggers.
+b             // Beat 2: Note B triggers.
+              // Beat 3: Rest (The playhead moves, but nothing happens).
+              // Beat 4: Rest.
+c             // Beat 5: Note C triggers.
 ```
+
+By default, the playhead moves at **120 BPM**, meaning each line lasts exactly **500ms**. You can change this at any time using the `[set-bpm <value>]` macro.
+
+<p align="center">
+<img src="assets/playhead-line.gif" alt="Playhead Moving Down The Score" width="100%" />
+</p>
+
+_The image above illustrates two examples of the playhead moving down the score at different tempos. (Ignore the BPM values in the code, this is just a visual representation)._
 
 ### Simultaneity & Chords
 
-To trigger multiple events at the exact same moment, use the **semicolon (`;`)**. This allows you to build chords and execute multiple stack operations within a single beat.
+To create complex musical textures — like chords, harmonies, or a melody with accompaniment — you can place multiple notes on the same line, separated by semicolons (`;`). When the playhead reaches that row, all notes on the line are triggered **simultaneously**. However, instructions are always processed from **left to right**.
 
 ```text
 // Play a C-Major chord.
@@ -163,8 +176,6 @@ g5;     c; e; g
 // Combine macros and notes on one beat.
 [set-bpm 140]; e5; g5; b5
 ```
-
-> **Order of Execution:** Instructions on the same line are processed **left-to-right**.
 
 ## 🎻 Orchestration
 
