@@ -30,17 +30,22 @@ The language utilizes an **Array of Stacks**. Instead of one stack, you have a s
 
 ### 📍 The Pointer
 
-To interact with this memory, Symphony uses a **Pointer**.
+To interact with this memory, Symphony uses a **Pointer** (called `P`).
 
+- The pointer `P` selects which stack you want to perform operations on.
 - Only **one stack is active** at any given time.
 - You can use specific instructions to move the pointer left or right across the array.
 - When you execute a logic command (like adding a number or performing math), it only affects the stack currently highlighted by the pointer.
+
+<p align="center">
+<img src="assets/pointer.gif" alt="Pointer Moving Across Stacks" width="30%" />
+</p>
 
 ### 🧱 Stack Logic: The "Top-Down" Rule
 
 Each individual bar in the spectrum follows standard **LIFO (Last-In, First-Out)** stack behavior.
 
-- **Push:** Adding data makes the "audio bar" grow taller.
+- **Push:** Adding data makes the bar grow taller.
 - **Pop/Peek:** Operations are always performed on the **most recent element(s)** (the top of the stack).
 
 ```text
@@ -54,6 +59,12 @@ S0     S1     S2
 ```
 
 _In the example above, the pointer is on **S1**, so any instructions executed will only impact that stack. For instance, operations like copying or rounding (ceil/floor) will apply to the value `[9]`. Later on, we'll explore instructions that work with multiple elements or even interact across stacks, but for now, let's keep things simple._
+
+<p align="center">
+<img src="assets/stack-add-operations.gif" alt="ADD Instruction Examples (Stack)" width="30%" />
+</p>
+
+_The image above showcases two examples: the first demonstrates the add instruction (which adds the top two elements of the stack), and the second shows the sum all instruction (which consumes the entire stack to produce a single value)._
 
 ## 🪅 Fun Fact
 
