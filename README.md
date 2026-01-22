@@ -8,7 +8,9 @@ Symphony is an interpreted stack-based esoteric programming language where the s
   <img src="assets/symphony.png" alt="Scripts Creator Showcase" width="60%" />
 </p>
 
-**Demo Video:** https://youtu.be/jPbStUA1cMo
+https://github.com/user-attachments/assets/ef0c9db4-040a-47b2-8059-744720652fa9
+
+**Full Demo Video:** https://youtu.be/jPbStUA1cMo
 
 (The video is in portuguese, but YouTube auto-captions should help you understand most parts).
 
@@ -16,13 +18,11 @@ Symphony is an interpreted stack-based esoteric programming language where the s
 
 In most stack-based languages, you work with a single "bucket" of data. In Symphony, data is a **landscape**.
 
-The language utilizes an **Array of Stacks**. Instead of one stack, you have a sequence of multiple stacks positioned side-by-side. This structure was specifically chosen to resemble the **audio bars or spectrum analyzers** that you often see in musical contexts, such as DJ setups or music production software:
+The language utilizes an **Array of Stacks**. Instead of one stack, you have a sequence of multiple stacks positioned side-by-side. This structure was specifically chosen to resemble the **bars you see in equalizers or spectrum analyzers** in musical contexts, such as DJ setups or music production software:
 
 <p align="center">
-<img src="assets/stacks-vs-audio-bars-comparison.png" alt="Comparison Between Symphony Stacks And Audio Bars" width="80%" />
+<img src="assets/data-structure-vs-equalizer-comparison.gif" alt="Comparison Between Symphony Stacks And Equalizer Bars" width="80%" />
 </p>
-
-_(This image was AI-generated and is provided solely for illustrative purposes.)_
 
 ### 📍 The Pointer
 
@@ -50,6 +50,14 @@ S0     S1     S2
 ```
 
 _In the example above, the pointer is on **S1**, so any instructions executed will only impact that stack. For instance, operations like copying or rounding (ceil/floor) will apply to the value `[9]`. Later on, we'll explore instructions that work with multiple elements or even interact across stacks, but for now, let's keep things simple._
+
+## 🪅 Fun Fact
+
+When I was designing Symphony, I actually thought about making stacks lose elements every few instructions — kind of like how bars keep bouncing up and down in equalizers. That would mean you’d have to constantly "refresh" your data to keep it alive.
+
+I also considered limiting how many elements each stack could hold, which would force people to spread data across more stacks, making the overall stack layout resemble a real audio spectrum even more.
+
+In the end, I figured that was a little too evil (and would probably drive everyone crazy), so I dropped it.....
 
 ## 🎹 The Symphony "Score"
 

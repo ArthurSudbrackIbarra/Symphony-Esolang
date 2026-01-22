@@ -292,7 +292,7 @@ class Symphony_Interpreter:
         Prints stacks vertically with aligned brackets and dynamic width pointers.
         """
         if not self.stacks or all(stack.is_empty() for stack in self.stacks):
-            print("Empty Stack Array")
+            print("  Empty Stack Array")
             return
 
         # Prepare data and determine the global maximum width of values.
