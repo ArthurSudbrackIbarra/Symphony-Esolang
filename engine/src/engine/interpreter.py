@@ -1,5 +1,6 @@
 import time
 import math
+from typing import Callable
 from functools import reduce
 import operator
 import sys
@@ -97,7 +98,10 @@ class Stack:
         raise IndexError("The stack is empty!")
 
     def pop_all(self) -> List[float]:
-        """Remove and return all items from the stack, in order."""
+        """
+        Remove and return all items from the stack, in order.
+        Older items come first.
+        """
         all_items = self._items[:]
         self._items.clear()
         return all_items
@@ -115,7 +119,10 @@ class Stack:
         raise IndexError("The stack is empty!")
 
     def peek_all(self) -> List[float]:
-        """Return all items from the stack without removing them."""
+        """
+        Return all items from the stack without removing them.
+        Older items come first.
+        """
         return self._items[:]
 
     def is_empty(self) -> bool:
@@ -292,7 +299,7 @@ class Symphony_Interpreter:
         Prints stacks vertically with aligned brackets and dynamic width pointers.
         """
         if not self.stacks or all(stack.is_empty() for stack in self.stacks):
-            print("  Empty Stack Array")
+            print("Empty Stack Array")
             return
 
         # Prepare data and determine the global maximum width of values.
@@ -415,55 +422,55 @@ class Symphony_Interpreter:
         if isinstance(token, Set_BPM_Token):
             self.bpm = token.bpm
             if p:
-                print(f"  BPM Set To: {token.bpm if token.bpm is not None else 'Off'}")
+                print(f"BPM Set To: {token.bpm if token.bpm is not None else 'Off'}")
 
         elif isinstance(token, Set_Default_Octave_Token):
             self.default_octave = token.octave
             if p:
-                print(f"  Default Octave Set To: {token.octave}")
+                print(f"Default Octave Set To: {token.octave}")
 
         elif isinstance(token, Set_Default_Duration_Token):
             self.default_duration = token.duration_ms
             if p:
-                print(f"  Default Duration Set To: {token.duration_ms} Milliseconds")
+                print(f"Default Duration Set To: {token.duration_ms} Milliseconds")
 
         elif isinstance(token, Set_Default_Velocity_Token):
             self.default_velocity = token.velocity
             if p:
-                print(f"  Default Velocity Set To: {token.velocity}")
+                print(f"Default Velocity Set To: {token.velocity}")
 
         elif isinstance(token, Set_Default_Instrument_Token):
             self.default_instrument = token.instrument_id
             if p:
-                print(f"  Default Instrument Set To: {token.instrument_id}")
+                print(f"Default Instrument Set To: {token.instrument_id}")
 
         # --- Forces ---
         elif isinstance(token, Force_Octave_Token):
             self.forced_octave = token.octave
             if p:
                 print(
-                    f"  Force Octave {'On: ' + str(token.octave) if token.enable else 'Off'}"
+                    f"Force Octave {'On: ' + str(token.octave) if token.enable else 'Off'}"
                 )
 
         elif isinstance(token, Force_Duration_Token):
             self.forced_duration = token.duration_ms
             if p:
                 print(
-                    f"  Force Duration {'On: ' + str(token.duration_ms) if token.enable else 'Off'}"
+                    f"Force Duration {'On: ' + str(token.duration_ms) if token.enable else 'Off'}"
                 )
 
         elif isinstance(token, Force_Velocity_Token):
             self.forced_velocity = token.velocity
             if p:
                 print(
-                    f"  Force Velocity {'On: ' + str(token.velocity) if token.enable else 'Off'}"
+                    f"Force Velocity {'On: ' + str(token.velocity) if token.enable else 'Off'}"
                 )
 
         elif isinstance(token, Force_Instrument_Token):
             self.forced_instrument = token.instrument_id
             if p:
                 print(
-                    f"  Force Instrument {'On: ' + str(token.instrument_id) if token.enable else 'Off'}"
+                    f"Force Instrument {'On: ' + str(token.instrument_id) if token.enable else 'Off'}"
                 )
 
         # --- Adds ---
@@ -471,32 +478,32 @@ class Symphony_Interpreter:
             self.octave_offset += token.offset
             if p:
                 print(
-                    f"  Octave Offset Adjusted By: {token.offset} | New Offset: {self.octave_offset}"
+                    f"Octave Offset Adjusted By: {token.offset} | New Offset: {self.octave_offset}"
                 )
 
         elif isinstance(token, Add_Velocity_Token):
             self.velocity_offset += token.offset
             if p:
                 print(
-                    f"  Velocity Offset Adjusted By: {token.offset} | New Offset: {self.velocity_offset}"
+                    f"Velocity Offset Adjusted By: {token.offset} | New Offset: {self.velocity_offset}"
                 )
 
         elif isinstance(token, Add_Duration_Token):
             self.duration_offset += token.offset
             if p:
                 print(
-                    f"  Duration Offset Adjusted By: {token.offset} | New Offset: {self.duration_offset}"
+                    f"Duration Offset Adjusted By: {token.offset} | New Offset: {self.duration_offset}"
                 )
 
         # --- Timing ---
         elif isinstance(token, Wait_Token):
             if p:
-                print(f"  Added Wait: {token.duration_ms} Milliseconds")
+                print(f"Added Wait: {token.duration_ms} Milliseconds")
             return token.duration_ms / 1000.0, 0.0
 
         elif isinstance(token, Wait_Beat_Token):
             if p:
-                print(f"  Added Wait: {token.beat_count} Beats")
+                print(f"Added Wait: {token.beat_count} Beats")
             return 0.0, token.beat_count
 
         elif isinstance(token, Set_Resolution_Token):
@@ -504,18 +511,18 @@ class Symphony_Interpreter:
                 self.line_resolution = 1.0 / token.resolution
                 if p:
                     print(
-                        f"  Line Resolution Set To 1/{token.resolution} (Each Line = {self.line_resolution} Beats)"
+                        f"Line Resolution Set To 1/{token.resolution} (Each Line = {self.line_resolution} Beats)"
                     )
             else:
                 if p:
-                    print("  Invalid resolution value; must be > 0.")
+                    print("Invalid resolution value; must be > 0.")
 
         # --- Call (Functions) ---
         elif isinstance(token, Call_Token):
             if token.section_name in self.sections:
                 if p:
                     print(
-                        f"  Calling Section: {token.section_name} ({token.repeat_count}x)"
+                        f"Calling Section: {token.section_name} ({token.repeat_count}x)"
                     )
 
                 # Save current context to return to later.
@@ -536,7 +543,7 @@ class Symphony_Interpreter:
                 self.current_repeats = token.repeat_count
             else:
                 if p:
-                    print(f"  Error: Section '{token.section_name}' not found.")
+                    print(f"Error: Section '{token.section_name}' not found.")
 
         # --- Logic (Notes C-B) ---
         elif isinstance(token, Base_Note_Token):
@@ -554,7 +561,7 @@ class Symphony_Interpreter:
     def run_single_instruction(self, token: Base_Token):
         """Runs a single token immediately."""
         if self.print_config.tokens:
-            print(f"  Processing Token: {token}")
+            print(f"Processing Token: {token}")
 
         # 1. Handle Audio immediately (if it's a note).
         if isinstance(token, (Base_Note_Token, Percussion_Token)):
@@ -570,7 +577,7 @@ class Symphony_Interpreter:
         try:
             self._dispatch_instruction(token)
         except Exception as e:
-            print(f"  Runtime Error: {e}")
+            print(f"Runtime Error: {e}")
 
         # 3. Print stack state.
         if self.print_config.stacks:
@@ -582,7 +589,9 @@ class Symphony_Interpreter:
     def run_score(
         self,
         matrix: List[List[Base_Token]],
-        sections: Dict[str, List[List[Base_Token]]],
+        sections: Dict[str, List[List[Base_Token]]] = {},
+        on_tokens_processed: Union[Callable[[List[Base_Token]], None], None] = None,
+        skip_waiting: bool = False,
     ) -> None:
         """Executes a full Symphony score matrix with section support."""
         self.sections = sections
@@ -663,6 +672,10 @@ class Symphony_Interpreter:
                 # Fetch pre-cached notes for this specific line
                 cached_notes = self.note_cache[self.instruction_pointer]
 
+                # Callback for processed tokens.
+                if on_tokens_processed is not None:
+                    on_tokens_processed(row)
+
                 # Execute line logic.
                 extra_wait_sec, extra_wait_beats = self.execute_line(row, cached_notes)
 
@@ -671,7 +684,7 @@ class Symphony_Interpreter:
                     row[0], (Label_Token, Call_Token)
                 )
 
-                if self.has_started and not is_meta_line:
+                if self.has_started and not is_meta_line and not skip_waiting:
                     line_duration_sec = 0.0
 
                     # Only calculate beat-based duration if BPM is defined (not set to 'off' by the user).
@@ -702,7 +715,7 @@ class Symphony_Interpreter:
                 self.instruction_pointer += 1
 
         except KeyboardInterrupt:
-            print("  --- Performance Interrupted ---")
+            print("--- Performance Interrupted ---")
 
         finally:
             # Enable Garbage Collection again.
@@ -738,14 +751,14 @@ class Symphony_Interpreter:
         # Sequential logic processing.
         for token in row:
             if self.print_config.tokens:
-                print(f"  Processing Token: {token}")
+                print(f"Processing Token: {token}")
 
             # Handle Flow Control (Start/End) explicitly here.
             if isinstance(token, Start_Token):
                 if not self.has_started:
                     self.has_started = True
                     if p:
-                        print("  --- Performance Started ---")
+                        print("--- Performance Started ---")
                 # Done with this token.
                 continue
 
@@ -758,7 +771,7 @@ class Symphony_Interpreter:
                 self.call_stack.clear()
                 self.instruction_pointer = sys.maxsize
                 if p:
-                    print("  --- Performance Ended ---")
+                    print("--- Performance Ended ---")
                 return 0.0, 0.0
 
             # 3. Handle everything else via the shared dispatcher.
@@ -856,6 +869,10 @@ class Symphony_Interpreter:
                 else:
                     # Tenuto: Subtract all items in the current stack.
                     items = self.act_stk.pop_all()
+
+                    # We need to reverse the items to maintain correct subtraction order.
+                    items.reverse()
+
                     if items:
                         res = reduce(operator.sub, items)
                         self.act_stk.push(res)
@@ -1046,7 +1063,7 @@ class Symphony_Interpreter:
                     # Tenuto: Read numbers until an empty input is given.
                     numbers = []
                     while True:
-                        inp = input("\n  [Input Number or Empty to Stop]: ").strip()
+                        inp = input("\n[Input Number or Empty to Stop]: ").strip()
                         if not inp:
                             break
                         val = float(inp)
@@ -1088,9 +1105,13 @@ class Symphony_Interpreter:
                 else:
                     # Tenuto: Print all values in the stack as numbers (comma-separated).
                     items = self.act_stk.pop_all()
+
+                    # Reverse to maintain original order.
+                    items.reverse()
+
                     if items:
                         print(", ".join(map(str, items)), end=" ", flush=True)
-                        msg = f"printed numbers {items}"
+                        msg = f"printed all numbers"
                     else:
                         msg = "ignored (empty stack)"
 
@@ -1110,6 +1131,7 @@ class Symphony_Interpreter:
                 else:
                     # Tenuto: Print all values in the stack as a joined string.
                     items = self.act_stk.pop_all()
+                    items.reverse()
                     if items:
                         try:
                             string = "".join(chr(int(val)) for val in items)
@@ -1238,7 +1260,7 @@ class Symphony_Interpreter:
                     # Exit early on underflow.
                     msg = "ignored (underflow)"
                     if p:
-                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                        print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
                     return 0.0
 
             elif v_type == 1:
@@ -1251,7 +1273,7 @@ class Symphony_Interpreter:
                     # Exit early on underflow.
                     msg = "ignored (underflow)"
                     if p:
-                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                        print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
                     return 0.0
 
             elif v_type == 2:
@@ -1279,7 +1301,7 @@ class Symphony_Interpreter:
                         msg = f"no previous label found in this section"
 
                     if p:
-                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                        print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
                     # Exit early as we handled the IP change.
                     return 0.0
@@ -1294,7 +1316,7 @@ class Symphony_Interpreter:
                     # Exit early on underflow.
                     msg = "ignored (underflow)"
                     if p:
-                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                        print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
                     return 0.0
 
             elif v_type == 4:
@@ -1307,7 +1329,7 @@ class Symphony_Interpreter:
                     # Exit early on underflow.
                     msg = "ignored (underflow)"
                     if p:
-                        print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+                        print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
                     return 0.0
 
             # --- Execution of Targeted Jumps ---
@@ -1430,7 +1452,7 @@ class Symphony_Interpreter:
 
         # Print note execution summary.
         if p:
-            print(f"  {note_prefix} ({display_v}, {display_d}): {msg}")
+            print(f"{note_prefix} ({display_v}, {display_d}): {msg}")
 
         # Return any input time taken.
         return input_end_time - input_start_time
@@ -1459,7 +1481,7 @@ class Symphony_Interpreter:
         note_prefix = f"Percussion Note {token.note_number}"
 
         if p:
-            print(f"  {note_prefix}: {msg}")
+            print(f"{note_prefix}: {msg}")
 
     def refresh_audio_player(self) -> None:
         """Refreshes audio resources (e.g., after a device change)."""

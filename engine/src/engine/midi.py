@@ -522,9 +522,9 @@ class Symphony_Midi_Manager:
 
         # --- Post-Processing: MIDI to Symphony ---
         if save_path:
-            choice = input("\n  Save recording? (y/n): ").strip().lower()
+            choice = input("\nSave recording? (y/n): ").strip().lower()
             if choice != "y":
-                print("  Recording discarded.")
+                print("Recording discarded.")
                 return
 
             with tempfile.NamedTemporaryFile(suffix=".mid", delete=False) as tmp_midi:
@@ -532,10 +532,10 @@ class Symphony_Midi_Manager:
                 mid.save(temp_midi_path)
 
             try:
-                print(f"  Converting recording to Symphony format...")
+                print(f"Converting recording to Symphony format...")
                 self.convert_file(temp_midi_path, save_path)
-                print("  ✅ Recording saved!")
-                print(f"  📂 Path: {save_path}")
+                print("✅ Recording saved!")
+                print(f"📂 Path: {save_path}")
             finally:
                 if os.path.exists(temp_midi_path):
                     os.remove(temp_midi_path)
