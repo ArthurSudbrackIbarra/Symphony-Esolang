@@ -25,7 +25,7 @@ In most stack-based languages, you work with a single "bucket" of data. In Symph
 The language utilizes an **Array of Stacks**. Instead of one stack, you have a sequence of multiple stacks positioned side-by-side. This structure was specifically chosen to resemble the **bars you see in equalizers or spectrum analyzers** in musical contexts, such as DJ setups or music production software:
 
 <p align="center">
-<img src="assets/data-structure-vs-equalizer-comparison.gif" alt="Comparison Between Symphony Stacks And Equalizer Bars" width="80%" />
+<img src="assets/data-structure-vs-equalizer-comparison.gif" alt="Comparison Between Symphony Stacks And Equalizer Bars" width="70%" />
 </p>
 
 ### 📍 The Pointer
@@ -38,7 +38,7 @@ To interact with this memory, Symphony uses a **Pointer**.
 - When you execute a logic command (like adding a number or performing math), it only affects the stack currently highlighted by the pointer.
 
 <p align="center">
-<img src="assets/pointer.gif" alt="Pointer Moving Across Stacks" width="30%" />
+<img src="assets/pointer.gif" alt="Pointer Moving Across Stacks" width="20%" />
 </p>
 
 ### 🧱 Stack Logic: The "Top-Down" Rule
@@ -61,7 +61,7 @@ S0     S1     S2
 _In the example above, the pointer is on **S1**, so any instructions executed will only impact that stack. For instance, operations like copying or rounding (ceil/floor) will apply to the value `[9]`. Later on, we'll explore instructions that work with multiple elements or even interact across stacks, but for now, let's keep things simple._
 
 <p align="center">
-<img src="assets/stack-add-operations.gif" alt="ADD Instruction Examples (Stack)" width="30%" />
+<img src="assets/stack-add-operations.gif" alt="ADD Instruction Examples (Stack)" width="20%" />
 </p>
 
 _The image above showcases two examples: the first demonstrates the add instruction (which adds the top two elements of the stack), and the second shows the sum all instruction (which consumes the entire stack to produce a single value)._

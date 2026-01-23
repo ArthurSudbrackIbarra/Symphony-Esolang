@@ -162,75 +162,71 @@ class Symphony_Audio:
 
         now = time.perf_counter()
 
-        # Buffer to store prepared MIDI data: (note_num, velocity, channel, duration_sec).
-        prepared_notes = []
+        # --- STAGE 1: CALCULATION (Thread-Safe) ---
+        # We pair each token with its calculated MIDI data.
+        tasks = []
 
-        # --- STAGE 1: CALCULATION (No Lock) ---
-        # Do all the math here so we don't block the scheduler thread.
         for token in tokens:
-            # Skip muted notes early.
             if token.mute:
                 continue
 
             if isinstance(token, Percussion_Token):
-                channel = MIDI_PERCUSSION_CHANNEL
                 note_num = token.note_number
                 velocity = token.velocity if token.velocity is not None else 100
-                duration_ms = (
+                duration_sec = (
                     token.duration_ms if token.duration_ms is not None else 200
-                )
-                prepared_notes.append(
-                    (note_num, velocity, channel, duration_ms / 1000.0)
+                ) / 1000.0
+
+                # We flag this as percussion so Stage 2 knows to use Channel 9.
+                tasks.append(
+                    {
+                        "is_percussion": True,
+                        "note_num": note_num,
+                        "velocity": velocity,
+                        "duration_sec": duration_sec,
+                    }
                 )
             else:
-                # Note: We access self._instrument_to_channel here.
-                # This is technically shared state, but usually safe for reading.
-                # To be purely thread-safe, channel assignment logic might need the lock,
-                # but calculating pitch/octave does not.
-
                 inst_id = token.instrument_id if token.instrument_id is not None else 1
                 octave = token.octave if token.octave is not None else 3
 
-                # Pre-calculate pitch.
+                # Pre-calculate MIDI note number: (Octave + 1) * 12 + Pitch.
                 note_num = (octave + 1) * 12 + PITCH_MAP[token.pitch]
                 velocity = token.velocity if token.velocity is not None else 85
-                duration_ms = (
+                duration_sec = (
                     token.duration_ms if token.duration_ms is not None else 500
+                ) / 1000.0
+
+                tasks.append(
+                    {
+                        "is_percussion": False,
+                        "inst_id": inst_id,
+                        "note_num": note_num,
+                        "velocity": velocity,
+                        "duration_sec": duration_sec,
+                    }
                 )
 
-                # We defer channel assignment slightly or assume optimistically,
-                # but for simplicity, let's keep assignment in the lock
-                # OR move the purely mathematical part (note_num) out.
-                prepared_notes.append(
-                    (note_num, velocity, inst_id, duration_ms / 1000.0)
-                )
-
-        # --- STAGE 2: EXECUTION (With Lock) ---
-        # Now we lock just for the critical I/O operations.
+        # --- STAGE 2: EXECUTION (Locked I/O) ---
         with self._lock:
-            for p_note in prepared_notes:
-                # Check if it is percussion (channel is explicit) or melodic (inst_id).
-                # We can distinguish by checking if the 3rd element is 9 (percussion)
-                # or an arbitrary instrument ID.
-
-                # Re-implementing logic safely:
-                if isinstance(tokens[prepared_notes.index(p_note)], Percussion_Token):
-                    note_num, velocity, channel, duration_sec = p_note
+            for task in tasks:
+                # Resolve the channel.
+                if task["is_percussion"]:
+                    channel = MIDI_PERCUSSION_CHANNEL
                 else:
-                    note_num, velocity, inst_id, duration_sec = p_note
-                    # Only this needs locking.
-                    channel = self._assign_channel(inst_id)
+                    # Assign a melodic channel based on the Instrument ID.
+                    channel = self._assign_channel(task["inst_id"])
 
-                # Send MIDI.
-                self.player.note_on(note_num, velocity, channel)
+                # Send MIDI Note On.
+                self.player.note_on(task["note_num"], task["velocity"], channel)
 
-                # Scheduler Heap Push.
-                key = (channel, note_num)
+                # Schedule the Note Off event.
+                key = (channel, task["note_num"])
                 self._active_notes[key] = self._active_notes.get(key, 0) + 1
-                stop_at = now + duration_sec
-                heapq.heappush(self._off_queue, (stop_at, channel, note_num))
+                stop_at = now + task["duration_sec"]
+                heapq.heappush(self._off_queue, (stop_at, channel, task["note_num"]))
 
-        # Wake up scheduler.
+        # Signal the scheduler thread to wake up and check the new durations.
         self._schedule_update.set()
 
     def refresh_audio_player(self):
