@@ -189,7 +189,7 @@ def merge_workflow(
     render_boxed_header("MERGE LOGIC INTO MUSIC")
 
     # 1. Select Music File.
-    input("  Step 1: Press Enter to select the MUSICAL base... ")
+    input("Step 1: Press Enter to select the MUSICAL base... ")
     music_path = list_files(
         USER_SYMPHONY_DIR, ".symphony", f"No files found in '{USER_SYMPHONY_DIR}'."
     )
@@ -372,7 +372,7 @@ def main():
                 )
 
                 if selected_midi:
-                    output_name = input("  Output filename: ").strip()
+                    output_name = input("Output filename: ").strip()
                     if not output_name.endswith(".symphony"):
                         output_name += ".symphony"
 
@@ -419,7 +419,7 @@ def main():
 
                     # Select mode.
                     mode = input(
-                        "  Select mode - [1] Live Process Instructions, [2] Record Only: "
+                        "Select mode - [1] Live Process Instructions, [2] Record Only: "
                     ).strip()
                     if mode not in ["1", "2"]:
                         print("[!] Invalid mode selection.")
@@ -534,32 +534,6 @@ def main():
                             stacks=cfg["stacks"],
                         )
                     )
-
-            elif choice == "8":
-                # Hidden option for testing: Flatten a program and display the result.
-                ensure_pygame_midi_initialized()
-                selected_file = list_files(
-                    USER_SYMPHONY_DIR,
-                    ".symphony",
-                    f"No files found in '{USER_SYMPHONY_DIR}'.",
-                )
-                if selected_file:
-                    try:
-                        score, sections = parser.parse_file(selected_file)
-                        print(score)
-                        flattened = flatten_program(interpreter, score, sections)
-                        print("\nFlattened Program:")
-                        for row in flattened:
-                            print(" ", " ".join(str(token) for token in row))
-                        # use the writer to save the flattened score to a file
-                        output_path = os.path.join(
-                            USER_SYMPHONY_DIR, "flattened.symphony"
-                        )
-                        writer.write_file(flattened, output_path)
-                        print(f"\n✅ Flattened program saved to {output_path}")
-                    except Exception as e:
-                        print(f"\n❌ Error: {e}")
-                    input("\nPress enter to return to menu...")
 
             # --- EXIT ---
             elif choice == "0":

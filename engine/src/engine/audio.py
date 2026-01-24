@@ -153,7 +153,7 @@ class Symphony_Audio:
         input_data: Union[
             Base_Note_Token,
             Percussion_Token,
-            List[Union[Base_Note_Token, Percussion_Token]],
+            List[Base_Note_Token | Percussion_Token],
         ],
     ):
         tokens = input_data if isinstance(input_data, list) else [input_data]

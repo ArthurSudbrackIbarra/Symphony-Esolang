@@ -203,8 +203,21 @@ class Symphony_Interpreter:
         # Sections store named matrices for call/return functionality.
         self.sections: Dict[str, List[List[Base_Token]]] = {}
 
-        # (Matrix, Return_IP, Remaining_Repeats).
-        self.call_stack: List[Tuple[List[List[Base_Token]], int, int]] = []
+        # Note caches for fast access during performance.
+        self.current_notes_cache: List[List[Base_Note_Token | Percussion_Token]] = []
+        self.section_notes_cache: Dict[
+            str, List[List[Base_Note_Token | Percussion_Token]]
+        ] = {}
+
+        # (Matrix, Return_IP, Remaining_Repeats, Notes_Cache)
+        self.call_stack: List[
+            Tuple[
+                List[List[Base_Token]],
+                int,
+                int,
+                List[List[Base_Note_Token | Percussion_Token]],
+            ]
+        ] = []
 
         self.current_matrix: List[List[Base_Token]] = []
         self.current_repeats = 1
@@ -290,6 +303,8 @@ class Symphony_Interpreter:
         self.velocity_offset = 0
         self.labels.clear()
         self.sections.clear()
+        self.current_notes_cache.clear()
+        self.section_notes_cache.clear()
         self.call_stack.clear()
         self.current_matrix = []
         self.current_repeats = 1
@@ -299,7 +314,7 @@ class Symphony_Interpreter:
         Prints stacks vertically with aligned brackets and dynamic width pointers.
         """
         if not self.stacks or all(stack.is_empty() for stack in self.stacks):
-            print("Empty Stack Array")
+            # Skip printing if there are no stacks or all are empty.
             return
 
         # Prepare data and determine the global maximum width of values.
@@ -327,7 +342,7 @@ class Symphony_Interpreter:
             # [value ] is max_val_width + 2 for the brackets.
             col_widths.append(max(len(label), max_val_width + 2))
 
-        print(f"\n--- Stack Array State (Current: S{self.current_stack_index}) ---")
+        print(f"\n--- Stack Array State (Pointer: S{self.current_stack_index}) ---")
 
         # Print the stacks from the top down.
         for row_idx in range(max_height - 1, -1, -1):
@@ -532,11 +547,15 @@ class Symphony_Interpreter:
                         self.current_matrix,
                         self.instruction_pointer,
                         self.current_repeats,
+                        self.current_notes_cache,
                     )
                 )
 
                 # Switch to new context.
                 self.current_matrix = self.sections[token.section_name]
+
+                # Switch to the pre-built note cache for this section.
+                self.current_notes_cache = self.section_notes_cache[token.section_name]
 
                 # Set to -1 because the loop increments it to 0 immediately after dispatch.
                 self.instruction_pointer = -1
@@ -611,7 +630,7 @@ class Symphony_Interpreter:
         map_matrix_labels(self.current_matrix)
 
         # Map all section matrices.
-        for s_name, s_matrix in self.sections.items():
+        for _, s_matrix in self.sections.items():
             map_matrix_labels(s_matrix)
 
         # Check for [start] token (search main matrix only).
@@ -624,9 +643,16 @@ class Symphony_Interpreter:
         current_beat_cursor = 0.0
         self.instruction_pointer = 0
 
-        # OPTIMIZATION: Build the Note Cache.
+        # OPTIMIZATION: Build the Note Caches.
         # We create a parallel list where index i contains only the notes for matrix[i].
-        self.note_cache = self._build_note_cache(self.current_matrix)
+
+        # Build cache for the main program.
+        self.current_notes_cache = self._build_note_cache(self.current_matrix)
+
+        # Build a dictionary of caches for every section.
+        self.section_notes_cache = {}
+        for name, section_matrix in self.sections.items():
+            self.section_notes_cache[name] = self._build_note_cache(section_matrix)
 
         # OPTIMIZATION: Disable Garbage Collection.
         # This prevents random "stutters" during playback.
@@ -652,6 +678,7 @@ class Symphony_Interpreter:
                             self.current_matrix,
                             self.instruction_pointer,
                             self.current_repeats,
+                            self.current_notes_cache,
                         ) = self.call_stack.pop()
 
                         # Move to the next line after the [call].
@@ -670,7 +697,7 @@ class Symphony_Interpreter:
                 row = self.current_matrix[self.instruction_pointer]
 
                 # Fetch pre-cached notes for this specific line
-                cached_notes = self.note_cache[self.instruction_pointer]
+                cached_notes = self.current_notes_cache[self.instruction_pointer]
 
                 # Callback for processed tokens.
                 if on_tokens_processed is not None:
@@ -722,7 +749,8 @@ class Symphony_Interpreter:
             gc.enable()
 
             # Clear cached notes (to free memory).
-            self.note_cache.clear()
+            self.current_notes_cache.clear()
+            self.section_notes_cache.clear()
 
             # Stop the background thread responsible for handling note durations.
             self.audio_player.stop_scheduler()
@@ -759,12 +787,11 @@ class Symphony_Interpreter:
                     self.has_started = True
                     if p:
                         print("--- Performance Started ---")
-                # Done with this token.
-                continue
+                return 0.0, 0.0
 
             if not self.has_started:
                 # Skip everything else if not started.
-                continue
+                return 0.0, 0.0
 
             if isinstance(token, End_Token):
                 self.has_started = False
@@ -871,6 +898,7 @@ class Symphony_Interpreter:
                     items = self.act_stk.pop_all()
 
                     # We need to reverse the items to maintain correct subtraction order.
+                    # pop_all gives us [oldest, ..., newest].
                     items.reverse()
 
                     if items:
@@ -1054,7 +1082,7 @@ class Symphony_Interpreter:
             if v_type == 0:
                 # Staccato: Read a single number from input.
                 if not is_long:
-                    inp = input("  \n[Input Number]: ").strip()
+                    inp = input("[Input Number]: ").strip()
                     # Do not handle conversion errors; let them raise naturally.
                     val = float(inp)
                     self.act_stk.push(val)
@@ -1063,7 +1091,7 @@ class Symphony_Interpreter:
                     # Tenuto: Read numbers until an empty input is given.
                     numbers = []
                     while True:
-                        inp = input("\n[Input Number or Empty to Stop]: ").strip()
+                        inp = input("[Input Number or Empty to Stop]: ").strip()
                         if not inp:
                             break
                         val = float(inp)
@@ -1076,7 +1104,7 @@ class Symphony_Interpreter:
             elif v_type == 1:
                 # Staccato: Read a single character from input.
                 if not is_long:
-                    inp = input("  \n[Input Char]: ")
+                    inp = input("[Input Char]: ")
                     val = float(ord(inp[0])) if inp else 0.0
                     self.act_stk.push(val)
                     msg = (
@@ -1086,8 +1114,10 @@ class Symphony_Interpreter:
                     )
                 else:
                     # Tenuto: Read a string (sequence of characters).
-                    inp = input("  \n[Input String]: ")
+                    inp = input("[Input String]: ")
                     ascii_values = [float(ord(c)) for c in inp]
+                    # Reverse so the first character ends up on top of the stack.
+                    ascii_values.reverse()
                     for val in ascii_values:
                         self.act_stk.push(val)
                     msg = f"read string '{inp}' as ASCII values {ascii_values}"
@@ -1098,19 +1128,17 @@ class Symphony_Interpreter:
                 if not is_long:
                     if not self.act_stk.is_empty():
                         val = self.act_stk.pop()
-                        print(val, end=" ", flush=True)
+                        print(val)
                         msg = f"printed number {val}"
                     else:
                         msg = "ignored (underflow)"
                 else:
                     # Tenuto: Print all values in the stack as numbers (comma-separated).
                     items = self.act_stk.pop_all()
-
-                    # Reverse to maintain original order.
                     items.reverse()
 
                     if items:
-                        print(", ".join(map(str, items)), end=" ", flush=True)
+                        print(", ".join(map(str, items)))
                         msg = f"printed all numbers"
                     else:
                         msg = "ignored (empty stack)"
@@ -1122,6 +1150,8 @@ class Symphony_Interpreter:
                         val = self.act_stk.pop()
                         try:
                             char = chr(int(val))
+                            # Print without newline and flush immediately.
+                            # This allows chars to be printed in sequence properly (same line).
                             print(char, end="", flush=True)
                             msg = f"printed char '{char}'"
                         except (ValueError, OverflowError):
@@ -1132,10 +1162,11 @@ class Symphony_Interpreter:
                     # Tenuto: Print all values in the stack as a joined string.
                     items = self.act_stk.pop_all()
                     items.reverse()
+
                     if items:
                         try:
                             string = "".join(chr(int(val)) for val in items)
-                            print(string, end="", flush=True)
+                            print(string)
                             msg = f"printed string '{string}'"
                         except (ValueError, OverflowError):
                             msg = f"invalid chars for values {items}"
@@ -1149,7 +1180,7 @@ class Symphony_Interpreter:
                     msg = "printed space"
                 else:
                     # Tenuto: Print a newline ("\n").
-                    print("\n", end="", flush=True)
+                    print()
                     msg = "printed newline"
 
         # --- NOTE G: THE CONDUCTOR (Stacks Management) ---

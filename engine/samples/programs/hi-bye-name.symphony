@@ -1,0 +1,168 @@
+// === Helper Functions ===
+
+// Prints the character at the top of the current stack.
+section print_char {
+    f v100
+}
+
+// Prints a space character.
+section print_space {
+    f v120
+}
+
+// Prints a newline character.
+section print_new_line {
+    f v120 d1000
+}
+
+// Prints a string by repeatedly printing characters from the stack until it is empty.
+section print_string {
+    :loop:
+    c v100 d1000            // Push stack size onto the stack.
+    a v30 :exit:            // If top is zero, exit.
+    [call print_char]       // Otherwise, print the character.
+    a :loop:                // Repeat.
+    :exit:
+}
+
+// === Character Pushers ===
+// Each section pushes the ASCII code for a specific character onto the stack.
+
+// ASCII: 72 ('H')
+section push_H {
+    c v100
+    c v30
+    c v30
+    c v30
+    d
+    d
+    d
+    c v100
+    d v60
+    c
+    c
+    d
+    d
+}
+
+// ASCII: 105 ('i')
+section push_i {
+    c v100
+    c v100
+    d v60
+    c
+    c
+    c
+    c
+    c
+    d
+    d
+    d
+    d
+    d
+}
+
+// ASCII: 66 ('B')
+section push_B {
+    c v100
+    c v30
+    c v30
+    c v30
+    c v30
+    d
+    d
+    d
+    d
+    g
+    c v100
+    d v60
+    d
+}
+
+// ASCII: 121 ('y')
+section push_y {
+    c v100
+    c
+    d
+    g
+    d v60
+}
+
+// ASCII: 101 ('e')
+section push_e {
+    c
+    c v100
+    c v100
+    d v60
+    d
+}
+
+// ASCII: 44 (',')
+section push_comma {
+    c
+    c
+    c
+    c
+    d
+    d
+    d
+    g
+    c v100
+    d v60
+    d
+}
+
+// ASCII: 33 ('!')
+section push_exclamation_mark {
+    c
+    c
+    c
+    d
+    d
+    g
+    c v100
+    d v60
+    d
+}
+
+// === Main Program ===
+
+[start]
+[set-bpm 300]
+
+f v60 d1000                     // Read input (user name) and store ASCII codes in stack 0.
+g d1000                         // Copy stack 0 to stack 1, so we can print the name twice (once for Hi, once for Bye).
+p36; p36                        // Move to stack 2 for constructing output strings.
+
+// --- Print "Hi, <name>!" ---
+[call print_new_line]
+[call push_H]
+[call print_char]
+[call push_i]
+[call print_char]
+[call push_comma]
+[call print_char]
+[call print_space]
+p49                             // Move to stack 1 (where the name is stored).
+[call print_string]             // Print the name from stack 1.
+p36                             // Move back to stack 2.
+[call push_exclamation_mark]
+[call print_char]
+[call print_new_line]
+
+// --- Print "Bye, <name>!" ---
+[call push_B]
+[call print_char]
+[call push_y]
+[call print_char]
+[call push_e]
+[call print_char]
+[call push_comma]
+[call print_char]
+[call print_space]
+p49; p49                        // Move to stack 0 (where the name is also stored).
+[call print_string]             // Print the name from stack 0.
+[call push_exclamation_mark]
+[call print_char]
+[call print_new_line]
+[end]
