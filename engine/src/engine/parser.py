@@ -142,6 +142,11 @@ class Symphony_Parser:
                     section_token_matrix.append(tokens)
             sections[section_name] = section_token_matrix
 
+        # --- STEP 8: SEPARATE CALL TOKENS ---
+        score_matrix = self._separate_call_tokens(score_matrix)
+        for section_name in sections.keys():
+            sections[section_name] = self._separate_call_tokens(sections[section_name])
+
         return score_matrix, sections
 
     # =========================================================================
@@ -428,6 +433,41 @@ class Symphony_Parser:
             final_lines.append("; ".join(virtual_line_parts))
 
         return final_lines
+
+    def _separate_call_tokens(
+        self, tokens: List[List[Base_Token]]
+    ) -> List[List[Base_Token]]:
+        """
+        Separates each Call_Token into its own line for easier runtime processing.
+
+        Given a matrix of tokens (where each inner list represents a line of tokens),
+        this method ensures that every Call_Token appears on its own line. All other
+        tokens are grouped together in lines as they originally appeared, except that
+        any Call_Token is split out into a separate line.
+
+        Example:
+            Input:  [[Note, Note, Call_Token, Note, Call_Token]]
+            Output: [[Note, Note], [Call_Token], [Note], [Call_Token]]
+
+        This allows users to write multiple calls on the same line in source code,
+        but internally, calls are separated for consistent and predictable execution.
+        """
+        separated_tokens: List[List[Base_Token]] = []
+
+        for line in tokens:
+            current_line: List[Base_Token] = []
+            for token in line:
+                if isinstance(token, Call_Token):
+                    if current_line:
+                        separated_tokens.append(current_line)
+                        current_line = []
+                    separated_tokens.append([token])
+                else:
+                    current_line.append(token)
+            if current_line:
+                separated_tokens.append(current_line)
+
+        return separated_tokens
 
     # =========================================================================
     # TOKENIZATION (Runtime Parsing)

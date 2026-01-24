@@ -597,7 +597,7 @@ class Call_Token(Base_Token):
         return macro_to_symphony_syntax("call", self.section_name, self.repeat_count)
 
     def __repr__(self):
-        return f"{self.__class__.__name__}(SectionName={self.section_name}, RepeatCount={self.repeat_count})"
+        return f"{self.__class__.__name__}(Section={self.section_name}, RepeatCount={self.repeat_count})"
 
 
 class End_Token(Base_Token):

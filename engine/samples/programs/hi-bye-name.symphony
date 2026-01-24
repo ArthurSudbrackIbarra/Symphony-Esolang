@@ -136,33 +136,24 @@ p36; p36                        // Move to stack 2 for constructing output strin
 
 // --- Print "Hi, <name>!" ---
 [call print_new_line]
-[call push_H]
-[call print_char]
-[call push_i]
-[call print_char]
-[call push_comma]
-[call print_char]
+[call push_H]; [call print_char]
+[call push_i]; [call print_char]
+[call push_comma]; [call print_char]
 [call print_space]
 p49                             // Move to stack 1 (where the name is stored).
 [call print_string]             // Print the name from stack 1.
 p36                             // Move back to stack 2.
-[call push_exclamation_mark]
-[call print_char]
+[call push_exclamation_mark]; [call print_char]
 [call print_new_line]
 
 // --- Print "Bye, <name>!" ---
-[call push_B]
-[call print_char]
-[call push_y]
-[call print_char]
-[call push_e]
-[call print_char]
-[call push_comma]
-[call print_char]
+[call push_B]; [call print_char]
+[call push_y]; [call print_char]
+[call push_e]; [call print_char]
+[call push_comma]; [call print_char]
 [call print_space]
 p49; p49                        // Move to stack 0 (where the name is also stored).
 [call print_string]             // Print the name from stack 0.
-[call push_exclamation_mark]
-[call print_char]
+[call push_exclamation_mark]; [call print_char]
 [call print_new_line]
 [end]

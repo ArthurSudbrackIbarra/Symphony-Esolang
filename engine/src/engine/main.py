@@ -14,7 +14,6 @@ from engine.interpreter import Symphony_Interpreter, Symphony_Interpreter_Print_
 from engine.midi import Symphony_Midi_Manager
 from engine.writer import Symphony_Writer
 from engine.merger import Symphony_Merger, MergeMode
-from engine.helper import flatten_program
 
 # --- Path Constants ---
 
@@ -36,6 +35,7 @@ PROGRAM_SAMPLES_DIR = os.path.abspath(
 USER_CONFIG_FILE = os.path.abspath(
     os.path.join(script_dir, "..", "..", "user", "config", "config.json")
 )
+USER_LOGS_DIR = os.path.abspath(os.path.join(script_dir, "..", "..", "user", "logs"))
 USER_MIDI_INPUT_DIR = os.path.abspath(
     os.path.join(script_dir, "..", "..", "user", "midi")
 )
@@ -310,6 +310,7 @@ def main():
             print("[5] 🎙️  Live MIDI Performance")
             print("[6] 🛠️  Merge Logic into Music")
             print("[7] ⚙️  Configure Printing")
+            print("[8] 🪲  Debugging Tools")
             print("[0] 🚪 Exit")
 
             choice = input("\nSelect an option: ").strip()
@@ -334,7 +335,7 @@ def main():
                 print("1. 🎼 Music Examples")
                 print("2. 🧪 Demo Examples")
                 print("3. 💻 Program Examples")
-                sub_choice = input("\nSelect category (or 'c'): ").strip()
+                sub_choice = input("\nSelect category (or 'c' to cancel): ").strip()
 
                 target_dir = None
                 if sub_choice == "1":
@@ -403,7 +404,7 @@ def main():
                     for idx, name in devices:
                         print(f"ID: {idx:2} - {name}")
 
-                    device_id_input = input("\nDevice ID (or 'c'): ").strip()
+                    device_id_input = input("\nDevice ID (or 'c' to cancel): ").strip()
                     if device_id_input.lower() == "c":
                         continue
 
@@ -534,6 +535,59 @@ def main():
                             stacks=cfg["stacks"],
                         )
                     )
+
+            # --- Option 8: Debugging Tools ---
+            elif choice == "8":
+                clear_screen()
+                render_boxed_header("DEBUGGING TOOLS")
+                print("[1] 📝 Export Parser Token Log")
+
+                dbg_choice = input("\nSelect option (or 'c' to cancel): ").strip()
+
+                if dbg_choice == "1":
+                    selected_file = list_files(
+                        USER_SYMPHONY_DIR,
+                        ".symphony",
+                        "No symphony files found to debug.",
+                    )
+
+                    if selected_file:
+                        try:
+                            # Parse the file to get the matrix (score) and sections.
+                            score, sections = parser.parse_file(selected_file)
+
+                            # Generate unique filename.
+                            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                            base_name = os.path.basename(selected_file).replace(
+                                ".symphony", ""
+                            )
+                            log_filename = f"log_{base_name}_{timestamp}.txt"
+                            log_path = os.path.join(USER_LOGS_DIR, log_filename)
+
+                            os.makedirs(USER_LOGS_DIR, exist_ok=True)
+
+                            # Write tokens to file.
+                            with open(log_path, "w", encoding="utf-8") as f:
+                                f.write(f"[SYMPHONY PARSER DEBUG LOG]\n\n")
+                                f.write(f"Source:    {selected_file}\n")
+                                f.write(f"Generated: {datetime.now()}\n\n")
+
+                                f.write("--- SCORE MATRIX (Main Performance) ---\n\n")
+                                for i, row in enumerate(score):
+                                    f.write(f"Line {i:05}: {row}\n")
+
+                                f.write("\n--- SECTIONS (Named Logic Blocks) ---\n")
+                                for section_name, tokens in sections.items():
+                                    f.write(f'\nSection "{section_name}":\n')
+                                    for i, row in enumerate(tokens):
+                                        f.write(f"Line {i:05}: {row}\n")
+
+                            print(f"\n✅ Debug log created successfully!")
+                            print(f"📂 Location: {log_path}")
+                        except Exception as e:
+                            print(f"\n❌ Debugger Error: {e}")
+
+                        input("\nPress enter to return...")
 
             # --- EXIT ---
             elif choice == "0":
