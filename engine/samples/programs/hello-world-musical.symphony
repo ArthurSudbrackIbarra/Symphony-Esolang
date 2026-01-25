@@ -1,4 +1,9 @@
-// Auto-generated Symphony file.
+// Auto-generated Symphony Score: "The Entertainer" by Scott Joplin.
+
+// This program executes a "Hello, World!" routine concurrently with the musical performance.
+// Logical instructions are embedded throughout the score via muted notes (prefixed with !) to
+// maintain the integrity of the original composition while driving the interpreter logic.
+
 [start]
 [set-resolution 192]
 [set-bpm 23040]

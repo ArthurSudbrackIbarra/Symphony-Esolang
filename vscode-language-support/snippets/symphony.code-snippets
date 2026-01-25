@@ -19,6 +19,11 @@
     "body": ["[call ${1:section_name} ${2:1}]"],
     "description": "Function Call: The playhead jumps to the section, performs it 'n' times, then returns here.",
   },
+  "Exit": {
+    "prefix": "exit",
+    "body": ["[exit]"],
+    "description": "Function Exit: Immediately returns the playhead to the point after the last call to this section.",
+  },
   "Empty Lines (Generation)": {
     "prefix": "empty-lines",
     "body": ["(empty-lines ${1:count})"],

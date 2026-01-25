@@ -41,6 +41,7 @@ from engine.tokens import (
     Add_Velocity_Token,
     Add_Duration_Token,
     Call_Token,
+    Exit_Token,
 )
 from engine.audio import Symphony_Audio
 
@@ -163,6 +164,9 @@ DEFAULT_NOTE_INSTRUMENT = 1
 # 1 line = 1 beat.
 DEFAULT_LINE_RESOLUTION = 1.0
 
+# Default main section name.
+MAIN_SECTION_NAME = "__main__"
+
 
 class Symphony_Interpreter:
     """Interpreter for executing Symphony language scores."""
@@ -198,7 +202,8 @@ class Symphony_Interpreter:
         self.velocity_offset = 0
 
         # Labels to store (Matrix_Reference, Row_Index) for cross-section jumping.
-        self.labels: Dict[str, Tuple[List[List[Base_Token]], int]] = {}
+        # Each section has its own label dictionary.
+        self.labels: Dict[str, Dict[str, Tuple[List[List[Base_Token]], int]]] = {}
 
         # Sections store named matrices for call/return functionality.
         self.sections: Dict[str, List[List[Base_Token]]] = {}
@@ -209,10 +214,11 @@ class Symphony_Interpreter:
             str, List[List[Base_Note_Token | Percussion_Token]]
         ] = {}
 
-        # (Matrix, Return_IP, Remaining_Repeats, Notes_Cache)
+        # (Matrix, Section_Name, Return_IP, Remaining_Repeats, Notes_Cache)
         self.call_stack: List[
             Tuple[
                 List[List[Base_Token]],
+                str,
                 int,
                 int,
                 List[List[Base_Note_Token | Percussion_Token]],
@@ -220,6 +226,7 @@ class Symphony_Interpreter:
         ] = []
 
         self.current_matrix: List[List[Base_Token]] = []
+        self.current_section = MAIN_SECTION_NAME
         self.current_repeats = 1
 
     @property
@@ -306,7 +313,8 @@ class Symphony_Interpreter:
         self.current_notes_cache.clear()
         self.section_notes_cache.clear()
         self.call_stack.clear()
-        self.current_matrix = []
+        self.current_matrix.clear()
+        self.current_section = MAIN_SECTION_NAME
         self.current_repeats = 1
 
     def print_stacks(self):
@@ -545,6 +553,7 @@ class Symphony_Interpreter:
                 self.call_stack.append(
                     (
                         self.current_matrix,
+                        self.current_section,
                         self.instruction_pointer,
                         self.current_repeats,
                         self.current_notes_cache,
@@ -553,16 +562,33 @@ class Symphony_Interpreter:
 
                 # Switch to new context.
                 self.current_matrix = self.sections[token.section_name]
-
-                # Switch to the pre-built note cache for this section.
-                self.current_notes_cache = self.section_notes_cache[token.section_name]
+                self.current_section = token.section_name
 
                 # Set to -1 because the loop increments it to 0 immediately after dispatch.
                 self.instruction_pointer = -1
                 self.current_repeats = token.repeat_count
+
+                # Switch to the pre-built note cache for this section.
+                self.current_notes_cache = self.section_notes_cache[token.section_name]
             else:
                 if p:
                     print(f"Error: Section '{token.section_name}' not found.")
+
+        elif isinstance(token, Exit_Token):
+            if self.call_stack:
+                (
+                    self.current_matrix,
+                    self.current_section,
+                    self.instruction_pointer,
+                    self.current_repeats,
+                    self.current_notes_cache,
+                ) = self.call_stack.pop()
+
+                if p:
+                    print(f"Exiting to Section: {self.current_section}")
+            else:
+                if p:
+                    print("Error: No active section to exit from.")
 
         # --- Logic (Notes C-B) ---
         elif isinstance(token, Base_Note_Token):
@@ -615,23 +641,29 @@ class Symphony_Interpreter:
         """Executes a full Symphony score matrix with section support."""
         self.sections = sections
         self.current_matrix = matrix
+        self.current_section = MAIN_SECTION_NAME
         self.current_repeats = 1
 
-        # Map labels across ALL matrices (Main + Sections).
+        # Map labels across all matrices (Main + Sections).
         self.labels.clear()
 
-        def map_matrix_labels(m):
+        print("teste")
+
+        def map_matrix_labels(m, n):
+            # m = Matrix, n = Section Name.
             for r_idx, r in enumerate(m):
                 for t in r:
                     if isinstance(t, Label_Token):
-                        self.labels[t.label_name] = (m, r_idx)
+                        if n not in self.labels:
+                            self.labels[n] = {}
+                        self.labels[n][t.label_name] = (m, r_idx)
 
         # Map the main matrix.
-        map_matrix_labels(self.current_matrix)
+        map_matrix_labels(self.current_matrix, MAIN_SECTION_NAME)
 
         # Map all section matrices.
-        for _, s_matrix in self.sections.items():
-            map_matrix_labels(s_matrix)
+        for s_name, s_matrix in self.sections.items():
+            map_matrix_labels(s_matrix, s_name)
 
         # Check for [start] token (search main matrix only).
         if not any(
@@ -676,6 +708,7 @@ class Symphony_Interpreter:
                         # Return to caller.
                         (
                             self.current_matrix,
+                            self.current_section,
                             self.instruction_pointer,
                             self.current_repeats,
                             self.current_notes_cache,
@@ -689,6 +722,7 @@ class Symphony_Interpreter:
                             continue
                     else:
                         # Truly the end of the main score.
+                        print("--- End of Score Reached ---")
                         break
 
                 if self.instruction_pointer >= len(self.current_matrix):
@@ -708,7 +742,7 @@ class Symphony_Interpreter:
 
                 # Lines that are "meta" (labels, calls...) don't consume a beat.
                 is_meta_line = len(row) == 1 and isinstance(
-                    row[0], (Label_Token, Call_Token)
+                    row[0], (Label_Token, Call_Token, Exit_Token)
                 )
 
                 if self.has_started and not is_meta_line and not skip_waiting:
@@ -796,7 +830,7 @@ class Symphony_Interpreter:
             if isinstance(token, End_Token):
                 self.has_started = False
                 self.call_stack.clear()
-                self.instruction_pointer = sys.maxsize
+                self.instruction_pointer = sys.maxsize - 1
                 if p:
                     print("--- Performance Ended ---")
                 return 0.0, 0.0
@@ -1278,6 +1312,7 @@ class Symphony_Interpreter:
         # Note A jumps to labels.
         elif isinstance(token, A_Note_Token) or isinstance(token, A_Sharp_Note_Token):
             target = token.target_label
+            curr_sect = self.current_section
             should_jump = False
             jump_type = ""
 
@@ -1318,7 +1353,7 @@ class Symphony_Interpreter:
                     prev_label_name = ""
                     prev_label_row = -1
 
-                    for label_name, (l_matrix, l_row) in self.labels.items():
+                    for label_name, (l_matrix, l_row) in self.labels[curr_sect].items():
                         # Only look for labels within the same section/matrix we are currently playing.
                         if l_matrix is self.current_matrix and l_row < current_ip:
                             if l_row > prev_label_row:
@@ -1364,9 +1399,9 @@ class Symphony_Interpreter:
                     return 0.0
 
             # --- Execution of Targeted Jumps ---
-            if target in self.labels:
+            if target in self.labels[curr_sect]:
                 if should_jump:
-                    target_matrix, target_row = self.labels[target]
+                    target_matrix, target_row = self.labels[curr_sect][target]
 
                     # Switch the active matrix context and the pointer.
                     self.current_matrix = target_matrix

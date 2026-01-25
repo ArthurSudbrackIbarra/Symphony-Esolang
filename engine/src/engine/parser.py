@@ -29,6 +29,7 @@ from engine.tokens import (
     Percussion_Token,
     Force_Octave_Token,
     Call_Token,
+    Exit_Token,
 )
 
 
@@ -108,22 +109,22 @@ class Symphony_Parser:
 
         # --- STEP 6: SCORE TOKENIZATION ---
         score_matrix: List[List[Base_Token]] = []
-        defined_labels = set()
+        main_labels = set()
 
         for line_idx, line in enumerate(sanitized_lines):
             tokens = self.parse_line(line)
             if tokens:
                 for t in tokens:
                     if isinstance(t, Label_Token):
-                        if t.label_name in defined_labels:
+                        if t.label_name in main_labels:
                             raise ValueError(
-                                f"Duplicate label error: '::{t.label_name}::' redefined in main score at line {line_idx + 1}"
+                                f"Duplicate label error: ':{t.label_name}:' redefined in main score at line {line_idx + 1}"
                             )
-                        defined_labels.add(t.label_name)
+                        main_labels.add(t.label_name)
                 score_matrix.append(tokens)
 
         # --- STEP 7: SECTION TOKENIZATION ---
-        # We tokenize the "Baked" sections so they can be Called/looped dynamically at runtime.
+        # We tokenize the "Baked" sections so they can be called/looped dynamically at runtime.
         sections: Dict[str, List[List[Base_Token]]] = {}
         for section_name, section_lines in sections_str.items():
             section_token_matrix: List[List[Base_Token]] = []
@@ -136,7 +137,7 @@ class Symphony_Parser:
                         if isinstance(t, Label_Token):
                             if t.label_name in section_labels:
                                 raise ValueError(
-                                    f"Duplicate label error: '::{t.label_name}::' redefined in section '{section_name}' at line {row_idx + 1}"
+                                    f"Duplicate label error: ':{t.label_name}:' redefined in section '{section_name}' at line {row_idx + 1}"
                                 )
                             section_labels.add(t.label_name)
                     section_token_matrix.append(tokens)
@@ -605,6 +606,9 @@ class Symphony_Parser:
                     else:
                         raise ValueError("call repeat count must be a number")
                 return Call_Token(section_name, repeat_count)
+
+            if head == "exit":
+                return Exit_Token()
 
             raise ValueError(f"Unknown macro instruction: {head}")
 

@@ -600,6 +600,16 @@ class Call_Token(Base_Token):
         return f"{self.__class__.__name__}(Section={self.section_name}, RepeatCount={self.repeat_count})"
 
 
+class Exit_Token(Base_Token):
+    """Exit Instruction (Exits Current Section)."""
+
+    def __init__(self):
+        super().__init__(is_macro=True)
+
+    def to_symphony_syntax(self) -> str:
+        return macro_to_symphony_syntax("exit")
+
+
 class End_Token(Base_Token):
     """End Instruction."""
 

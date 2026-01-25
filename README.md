@@ -247,6 +247,8 @@ a :verse:
 
 > **Note:** **A#** and **B♭** notes can also be used for jumps.
 
+> **Note:** Jumps are scoped to their current context. If you are inside a section, you can only jump to labels defined within that same section. Attempting to jump to a label outside the current section will not work.
+
 ## 🏗 Sections (Reusable Sequences)
 
 Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it.
@@ -258,6 +260,8 @@ Think of a section as a "blueprint" or a "function definition" that stays dorman
 There are three ways to utilize a section:
 
 - **`[call <name>]`** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the section to execute its logic/music, and then **returns** to the exact point it left off.
+  - Sections called with **[call]** have their own local labels and jumps, independent of the main score.
+  - You can exit a section early using the `[exit]` macro.
 - **`(inject <name>)`** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
 - **`(overlay <name>)`** A pre-processor command that layers the section’s notes on top of your main timeline.
 
@@ -515,7 +519,7 @@ Acts as a "template expander." It takes the entire body of a defined `section` a
 
 The `(overlay)` macro is the most powerful generation tool in Symphony. It transforms the sequencer from a single-track flow into a **multitrack workstation** by layering section content onto your main timeline without moving the "playhead" forward.
 
-Unlike Structural Macros, `(overlay)` commands **can** be placed on the same line as other instructions using the semicolon `;` operator. This allows you to start multiple overlays simultaneously.
+Unlike Structural Macros, `(overlay)` commands **can be placed on the same line as other instructions using the semicolon `;` operator**. This allows you to start multiple overlays simultaneously.
 
 | Parameter     | Function                                                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
