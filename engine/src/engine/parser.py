@@ -190,7 +190,7 @@ class Symphony_Parser:
         """Helper to validate if a string is a positive integer."""
         if not value.isdigit() or int(value) <= 0:
             self._raise_error(
-                f"{instruction_name} expects a positive number, got {value}.",
+                f"{instruction_name} expects a positive number, got '{value}'.",
                 section_name,
                 line_idx,
             )
@@ -205,7 +205,7 @@ class Symphony_Parser:
         """Helper to validate if a string is a non-negative integer."""
         if not value.isdigit() or int(value) < 0:
             self._raise_error(
-                f"{instruction_name} expects a non-negative number, got {value}.",
+                f"{instruction_name} expects a non-negative number, got '{value}'.",
                 section_name,
                 line_idx,
             )
@@ -222,7 +222,7 @@ class Symphony_Parser:
         """Helper to validate if a string is an integer within a specific range."""
         if not value.isdigit() or (int(value) < min_value or int(value) > max_value):
             self._raise_error(
-                f"{instruction_name} expects a number between {min_value} and {max_value}, got {value}.",
+                f"{instruction_name} expects a number between {min_value} and {max_value}, got '{value}'.",
                 section_name,
                 line_idx,
             )
@@ -263,7 +263,7 @@ class Symphony_Parser:
                 # Validate integer.
                 if not arg.isdigit() or int(arg) <= 0:
                     self._raise_error(
-                        f"(empty-lines) argument must be a positive integer, got {arg}.",
+                        f"(empty-lines) argument must be a positive integer, got '{arg}'.",
                         line_idx=line_idx,
                     )
 
@@ -292,7 +292,7 @@ class Symphony_Parser:
 
         for line in lines:
             # We strip whitespace for logic checks but need to be careful with empty lines.
-            clean_line = line.split("//")[0].strip()
+            clean_line = line.split("//", 1)[0].strip()
 
             # 1. Check for Section Start: "section name {".
             start_match = re.match(r"section\s+(\w+)\s*\{", clean_line)
@@ -582,7 +582,7 @@ class Symphony_Parser:
         line_idx: Union[int, None] = None,
     ) -> List[Base_Token]:
         """Parses a single line of text into a list of Base_Tokens."""
-        clean_line = line.split("//")[0].strip()
+        clean_line = line.split("//", 1)[0].strip()
 
         # Empty lines translate to empty tokens (Rest).
         if not clean_line:
@@ -591,6 +591,12 @@ class Symphony_Parser:
         # Label line.
         if clean_line.startswith(":") and clean_line.endswith(":"):
             label_name = clean_line.strip(":")
+            if not label_name.isidentifier():
+                self._raise_error(
+                    f"Invalid label name: ':{label_name}:'. Must be a valid identifier (alphanumeric and underscores, not starting with a digit).",
+                    section_name,
+                    line_idx,
+                )
             if not label_name:
                 self._raise_error(
                     "Label names cannot be empty.", section_name, line_idx
@@ -622,7 +628,7 @@ class Symphony_Parser:
         # --- 1. Handle Macros (Surrounded By []) ---
         if text.startswith("[") and text.endswith("]"):
             content = text[1:-1].strip()
-            parts = content.split()
+            parts = content.split(" ")
             if not parts:
                 return None
 
@@ -658,7 +664,7 @@ class Symphony_Parser:
                     bpm = int(parts[1])
                 else:
                     self._raise_error(
-                        "[set-bpm] requires a positive number or 'off'.",
+                        "[set-bpm] expects a positive number or 'off'.",
                         section_name,
                         line_idx,
                     )
@@ -704,7 +710,7 @@ class Symphony_Parser:
                         octave = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-octave] requires a number between -1 and 9 or 'off'.",
+                            "[force-octave] expects a number between -1 and 9 or 'off'.",
                             section_name,
                             line_idx,
                         )
@@ -720,7 +726,7 @@ class Symphony_Parser:
                         duration_ms = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-duration] requires a non negative number or 'off'.",
+                            "[force-duration] expects a non-negative number or 'off'.",
                             section_name,
                             line_idx,
                         )
@@ -736,7 +742,7 @@ class Symphony_Parser:
                         velocity = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-velocity] requires a number between 0 and 127 or 'off'.",
+                            "[force-velocity] expects a number between 0 and 127 or 'off'.",
                             section_name,
                             line_idx,
                         )
@@ -752,7 +758,7 @@ class Symphony_Parser:
                         instrument_id = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-instrument] requires a number between 0 and 127 or 'off'.",
+                            "[force-instrument] expects a number between 0 and 127 or 'off'.",
                             section_name,
                             line_idx,
                         )
@@ -766,7 +772,7 @@ class Symphony_Parser:
             if head == "add-duration":
                 if not parts[1].lstrip("-").isdigit():
                     self._raise_error(
-                        "[add-duration] requires an integer value.",
+                        "[add-duration] expects an integer value.",
                         section_name,
                         line_idx,
                     )
@@ -781,7 +787,7 @@ class Symphony_Parser:
                 section_name = parts[1]
                 if not section_name:
                     self._raise_error(
-                        "[call] requires a section name to call.",
+                        "[call] expects a section name to call.",
                         section_name,
                         line_idx,
                     )
@@ -811,7 +817,7 @@ class Symphony_Parser:
             )
 
         # --- 2. Handle Notes and Drums ---
-        parts = text.split()
+        parts = text.split(" ")
         if not parts:
             return None
 
@@ -830,7 +836,7 @@ class Symphony_Parser:
             if p_lower.startswith("v"):
                 if not p_lower[1:].isdigit() or not (0 <= int(p_lower[1:]) <= 127):
                     self._raise_error(
-                        f"Velocity must be between 0 and 127, got {p_lower[1:]}.",
+                        f"Velocity must be between 0 and 127, got '{p_lower[1:]}'.",
                         section_name,
                         line_idx,
                     )
@@ -838,7 +844,7 @@ class Symphony_Parser:
             elif p_lower.startswith("d"):
                 if not p_lower[1:].isdigit() or int(p_lower[1:]) < 0:
                     self._raise_error(
-                        f"Duration must be a non-negative integer, got {p_lower[1:]}.",
+                        f"Duration must be a non-negative integer, got '{p_lower[1:]}'.",
                         section_name,
                         line_idx,
                     )
@@ -846,20 +852,26 @@ class Symphony_Parser:
             elif p_lower.startswith("i"):
                 if not p_lower[1:].isdigit() or not (0 <= int(p_lower[1:]) <= 127):
                     self._raise_error(
-                        f"Instrument ID must be between 0 and 127, got {p_lower[1:]}.",
+                        f"Instrument ID must be between 0 and 127, got '{p_lower[1:]}'.",
                         section_name,
                         line_idx,
                     )
                 instrument_id = int(p_lower[1:])
             elif p_lower.startswith(":") and p_lower.endswith(":"):
                 target_label = p.strip(":")
+                if not target_label.isidentifier():
+                    self._raise_error(
+                        f"Invalid target label name. Must be a valid identifier (alphanumeric and underscores, not starting with a digit).",
+                        section_name,
+                        line_idx,
+                    )
 
         # --- Handle Percussion Notes ---
         if note_core.startswith("p"):
             note_num_str = note_core.replace("p", "")
             if not note_num_str.isdigit() or not (35 <= int(note_num_str) <= 81):
                 self._raise_error(
-                    f"Percussion note number must be between 35 and 81, got {note_num_str}.",
+                    f"Percussion note number must be between 35 and 81, got '{note_num_str}'.",
                     section_name,
                     line_idx,
                 )
@@ -877,8 +889,13 @@ class Symphony_Parser:
         # --- Handle Melodic Notes ---
         note_match = re.match(r"([a-g])([#b])?(\d)?", note_core)
 
+        # If not a macro/percussion/note by now, it's invalid.
         if not note_match:
-            self._raise_error(f"Invalid syntax: '{text}'.", section_name, line_idx)
+            self._raise_error(
+                f"Unrecognized instruction or invalid format: '{text}', please check your syntax.",
+                section_name,
+                line_idx,
+            )
 
         note_letter = note_match.group(1).upper()
         accidental = note_match.group(2)

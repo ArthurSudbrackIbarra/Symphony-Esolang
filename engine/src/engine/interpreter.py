@@ -91,13 +91,13 @@ class Stack:
         """Pop a value from the top of the stack."""
         if not self.is_empty():
             return self._items.pop()
-        raise IndexError("The stack is empty!")
+        raise IndexError("The stack is empty.")
 
     def pop_bottom(self) -> float:
         """Pop a value from the bottom of the stack."""
         if not self.is_empty():
             return self._items.pop(0)
-        raise IndexError("The stack is empty!")
+        raise IndexError("The stack is empty.")
 
     def pop_all(self) -> List[float]:
         """
@@ -112,13 +112,13 @@ class Stack:
         """Peek at the top item of the stack without removing it."""
         if not self.is_empty():
             return self._items[-1]
-        raise IndexError("The stack is empty!")
+        raise IndexError("The stack is empty.")
 
     def peek_bottom(self) -> float:
         """Peek at the bottom item of the stack without removing it."""
         if not self.is_empty():
             return self._items[0]
-        raise IndexError("The stack is empty!")
+        raise IndexError("The stack is empty.")
 
     def peek_all(self) -> List[float]:
         """
@@ -399,7 +399,7 @@ class Symphony_Interpreter:
                 base_octave = (
                     note.octave if note.octave is not None else self.default_octave
                 )
-                note.octave = max(0, min(8, base_octave + self.octave_offset))
+                note.octave = max(-1, min(9, base_octave + self.octave_offset))
 
             # Instrument.
             if self.forced_instrument is not None:
@@ -665,7 +665,7 @@ class Symphony_Interpreter:
         if not any(
             any(isinstance(t, Start_Token) for t in row) for row in self.current_matrix
         ):
-            raise ValueError("No [start] instruction found.")
+            raise SyntaxError("No [start] instruction found.")
 
         start_time = time.perf_counter()
         current_beat_cursor = 0.0

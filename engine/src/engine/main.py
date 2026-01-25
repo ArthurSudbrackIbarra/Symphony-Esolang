@@ -163,6 +163,10 @@ def execute_symphony_file(
         print(f"❌ Error: File {file_path} not found.")
         return 1
     except Exception as e:
+        # Add a period to the error message if not present.
+        if hasattr(e, "args") and e.args and isinstance(e.args[0], str):
+            if not e.args[0].endswith("."):
+                e.args = (e.args[0] + ".",) + e.args[1:]
         print(f"❌ Parser Error: {e}")
         return 1
 
@@ -175,6 +179,10 @@ def execute_symphony_file(
         interpreter.run_score(score, sections)
         print("\n✅ Performance finished.")
     except Exception as e:
+        # Add a period to the error message if not present.
+        if hasattr(e, "args") and e.args and isinstance(e.args[0], str):
+            if not e.args[0].endswith("."):
+                e.args = (e.args[0] + ".",) + e.args[1:]
         print(f"\n❌ Execution Error: {e}")
         return 1
 
