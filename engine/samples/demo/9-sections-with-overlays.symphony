@@ -6,13 +6,13 @@
 [set-bpm 180]
 
 section drums {
-    p36
-    p36
-    p38
-    p36
-    p36
-    p36
-    p38
+    _p36
+    _p36
+    _p38
+    _p36
+    _p36
+    _p36
+    _p38
     // Rest for one beat...
 }
 
@@ -29,7 +29,7 @@ section piano {
 
 section cymbals {
     (empty-lines 6) // Rest for six beats...
-    p49
+    _p49
     // Rest for one beat...
 }
 

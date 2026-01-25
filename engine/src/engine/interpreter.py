@@ -6,6 +6,7 @@ import operator
 import sys
 import gc
 from typing import List, Dict, Tuple, Union
+from engine.constants import INTERPRETER_MAIN_SECTION_NAME
 from engine.tokens import (
     Base_Token,
     Start_Token,
@@ -164,9 +165,6 @@ DEFAULT_NOTE_INSTRUMENT = 1
 # 1 line = 1 beat.
 DEFAULT_LINE_RESOLUTION = 1.0
 
-# Default main section name.
-MAIN_SECTION_NAME = "__main__"
-
 
 class Symphony_Interpreter:
     """Interpreter for executing Symphony language scores."""
@@ -226,7 +224,7 @@ class Symphony_Interpreter:
         ] = []
 
         self.current_matrix: List[List[Base_Token]] = []
-        self.current_section = MAIN_SECTION_NAME
+        self.current_section = INTERPRETER_MAIN_SECTION_NAME
         self.current_repeats = 1
 
     @property
@@ -314,7 +312,7 @@ class Symphony_Interpreter:
         self.section_notes_cache.clear()
         self.call_stack.clear()
         self.current_matrix.clear()
-        self.current_section = MAIN_SECTION_NAME
+        self.current_section = INTERPRETER_MAIN_SECTION_NAME
         self.current_repeats = 1
 
     def print_stacks(self):
@@ -641,13 +639,11 @@ class Symphony_Interpreter:
         """Executes a full Symphony score matrix with section support."""
         self.sections = sections
         self.current_matrix = matrix
-        self.current_section = MAIN_SECTION_NAME
+        self.current_section = INTERPRETER_MAIN_SECTION_NAME
         self.current_repeats = 1
 
         # Map labels across all matrices (Main + Sections).
         self.labels.clear()
-
-        print("teste")
 
         def map_matrix_labels(m, n):
             # m = Matrix, n = Section Name.
@@ -659,7 +655,7 @@ class Symphony_Interpreter:
                         self.labels[n][t.label_name] = (m, r_idx)
 
         # Map the main matrix.
-        map_matrix_labels(self.current_matrix, MAIN_SECTION_NAME)
+        map_matrix_labels(self.current_matrix, INTERPRETER_MAIN_SECTION_NAME)
 
         # Map all section matrices.
         for s_name, s_matrix in self.sections.items():
@@ -722,7 +718,6 @@ class Symphony_Interpreter:
                             continue
                     else:
                         # Truly the end of the main score.
-                        print("--- End of Score Reached ---")
                         break
 
                 if self.instruction_pointer >= len(self.current_matrix):

@@ -1,6 +1,6 @@
 import re
 from typing import List, Union, Dict, Tuple
-from engine.constants import NOTE_CLASSES_BY_PITCH
+from engine.constants import NOTE_CLASSES_BY_PITCH, INTERPRETER_MAIN_SECTION_NAME
 from engine.tokens import (
     Start_Token,
     End_Token,
@@ -65,6 +65,12 @@ class Symphony_Parser:
         # contains the raw text of every section.
         main_lines, sections_str = self._extract_sections(lines)
 
+        # Validate no reserved section names are used.
+        if INTERPRETER_MAIN_SECTION_NAME in sections_str:
+            self._raise_error(
+                f"Section name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used."
+            )
+
         # --- STEP 3: BAKE THE SECTIONS (The "Recursive" Pass) ---
         # We allow sections to use macros too. For example, 'Chorus' might
         # (inject) a 'BassLine' or use an (overlay).
@@ -112,13 +118,14 @@ class Symphony_Parser:
         main_labels = set()
 
         for line_idx, line in enumerate(sanitized_lines):
-            tokens = self.parse_line(line)
+            tokens = self.parse_line(line, line_idx=line_idx)
             if tokens:
                 for t in tokens:
                     if isinstance(t, Label_Token):
                         if t.label_name in main_labels:
-                            raise ValueError(
-                                f"Duplicate label error: ':{t.label_name}:' redefined in main score at line {line_idx + 1}"
+                            self._raise_error(
+                                f"Duplicate label: ':{t.label_name}:' redefined in main score.",
+                                line_idx=line_idx,
                             )
                         main_labels.add(t.label_name)
                 score_matrix.append(tokens)
@@ -131,13 +138,15 @@ class Symphony_Parser:
             section_labels = set()
 
             for row_idx, line in enumerate(section_lines):
-                tokens = self.parse_line(line)
+                tokens = self.parse_line(line, section_name, row_idx)
                 if tokens:
                     for t in tokens:
                         if isinstance(t, Label_Token):
                             if t.label_name in section_labels:
-                                raise ValueError(
-                                    f"Duplicate label error: ':{t.label_name}:' redefined in section '{section_name}' at line {row_idx + 1}"
+                                self._raise_error(
+                                    f"Duplicate label: ':{t.label_name}:'.",
+                                    section_name,
+                                    row_idx,
                                 )
                             section_labels.add(t.label_name)
                     section_token_matrix.append(tokens)
@@ -151,6 +160,74 @@ class Symphony_Parser:
         return score_matrix, sections
 
     # =========================================================================
+    # ERROR HANDLING HELPERS
+    # =========================================================================
+
+    def _raise_error(
+        self,
+        message: str,
+        section_name: Union[str, None] = None,
+        line_idx: Union[int, None] = None,
+    ):
+        """Helper to raise a SyntaxError with context."""
+        if line_idx is not None and section_name is not None:
+            prefix = f"Line {(line_idx + 1)} in section '{section_name}': "
+        elif section_name is not None:
+            prefix = f"In section '{section_name}': "
+        elif line_idx is not None:
+            prefix = f"Line {(line_idx + 1)}: "
+        else:
+            prefix = ""
+        raise SyntaxError(f"{prefix}{message}")
+
+    def _validate_positive_integer(
+        self,
+        value: str,
+        instruction_name: str,
+        section_name: Union[str, None] = None,
+        line_idx: Union[int, None] = None,
+    ):
+        """Helper to validate if a string is a positive integer."""
+        if not value.isdigit() or int(value) <= 0:
+            self._raise_error(
+                f"{instruction_name} expects a positive number, got {value}.",
+                section_name,
+                line_idx,
+            )
+
+    def _validate_non_negative_integer(
+        self,
+        value: str,
+        instruction_name: str,
+        section_name: Union[str, None] = None,
+        line_idx: Union[int, None] = None,
+    ):
+        """Helper to validate if a string is a non-negative integer."""
+        if not value.isdigit() or int(value) < 0:
+            self._raise_error(
+                f"{instruction_name} expects a non-negative number, got {value}.",
+                section_name,
+                line_idx,
+            )
+
+    def _validate_range_integer(
+        self,
+        value: str,
+        min_value: int,
+        max_value: int,
+        instruction_name: str,
+        section_name: Union[str, None] = None,
+        line_idx: Union[int, None] = None,
+    ):
+        """Helper to validate if a string is an integer within a specific range."""
+        if not value.isdigit() or (int(value) < min_value or int(value) > max_value):
+            self._raise_error(
+                f"{instruction_name} expects a number between {min_value} and {max_value}, got {value}.",
+                section_name,
+                line_idx,
+            )
+
+    # =========================================================================
     # PRE-PROCESSING HELPERS
     # =========================================================================
 
@@ -160,21 +237,42 @@ class Symphony_Parser:
         replaces that line (and subsequent virtual lines) with N empty strings.
         """
         new_lines = []
-        for line in lines:
-            # Separate content from comments to safely check for the macro.
-            parts = line.split("//", 1)
-            content = parts[0]
 
-            # Regex to capture: (empty-lines 5)
-            match = re.search(r"\(empty-lines\s+(\d+)\)", content, re.IGNORECASE)
+        for line_idx, line in enumerate(lines):
+            # Remove comments.
+            content = line.split("//", 1)[0].strip()
 
-            if match:
-                count = int(match.group(1))
-                # Generate N empty lines.
-                for _ in range(count):
-                    new_lines.append("")
-            else:
+            # Skip truly empty lines.
+            if not content:
                 new_lines.append(line)
+                continue
+
+            # If empty-lines appears anywhere, it must be valid and alone.
+            if "empty-lines" in content.lower():
+                match = re.fullmatch(
+                    r"\(empty-lines\s+([^)]+)\);*", content, re.IGNORECASE
+                )
+                if not match:
+                    self._raise_error(
+                        "'(empty-lines N)' macro must be the only instruction on the line.",
+                        line_idx=line_idx,
+                    )
+
+                arg = match.group(1).strip()
+
+                # Validate integer.
+                if not arg.isdigit() or int(arg) <= 0:
+                    self._raise_error(
+                        f"(empty-lines) argument must be a positive integer, got {arg}.",
+                        line_idx=line_idx,
+                    )
+
+                count = int(arg)
+                new_lines.extend([""] * count)
+                continue
+
+            # Normal line.
+            new_lines.append(line)
 
         return new_lines
 
@@ -249,25 +347,36 @@ class Symphony_Parser:
         """
         final_lines = []
         for line in lines:
-            # Separate content from comments to ensure we don't include commented macros.
-            parts = line.split("//", 1)
-            content = parts[0]
+            # Remove comments.
+            content = line.split("//", 1)[0].strip()
 
-            # Match (inject name)
-            match = re.search(r"\(inject\s+(\w+)\)", content, re.IGNORECASE)
-
-            if match:
-                section_name = match.group(1)
-                if section_name in sections:
-                    # Replace this line with all lines from the section.
-                    for section_line in sections[section_name]:
-                        final_lines.append(section_line)
-                else:
-                    raise ValueError(
-                        f"Section '{section_name}' not defined for (inject)."
-                    )
-            else:
+            # Skip truly empty lines.
+            if not content:
                 final_lines.append(line)
+                continue
+
+            # If inject appears anywhere, it must be valid and alone.
+            if "inject" in content.lower():
+                match = re.fullmatch(
+                    r"\(inject\s+([^\s()]+)\);*", content, re.IGNORECASE
+                )
+                if not match:
+                    self._raise_error(
+                        "'(inject section_name)' macros must be placed alone on their line.",
+                    )
+
+                section_name = match.group(1)
+                if section_name not in sections:
+                    self._raise_error(
+                        f"Section '{section_name}' not defined for (inject).",
+                    )
+
+                # Inject section contents.
+                final_lines.extend(sections[section_name])
+                continue
+
+            # Normal line.
+            final_lines.append(line)
 
         return final_lines
 
@@ -375,23 +484,15 @@ class Symphony_Parser:
                     final_content + separator + "; ".join(current_beat_additions)
                 )
 
-            # Determine if this line should actually exist in the score.
-            # If the line is empty, has no merged audio, but had overlay instructions,
-            # it is a "Setup Line" (0 duration) and should be skipped to avoid a ghost rest.
-            should_emit_line = True
-            if not final_content and not current_beat_additions and overlay_matches:
-                should_emit_line = False
+            # Reattach comment if it existed.
+            if comment_part:
+                final_line = f"{final_content} // {comment_part}"
+            else:
+                final_line = final_content
 
-            if should_emit_line:
-                # Reattach comment if it existed.
-                if comment_part:
-                    final_line = f"{final_content} // {comment_part}"
-                else:
-                    final_line = final_content
+            final_lines.append(final_line)
 
-                final_lines.append(final_line)
-
-            # --- 4. Update Active Merges for NEXT Line ---
+            # --- 4. Update Active Merges for Next Line ---
             for update in pending_merges_updates:
                 name = update["name"]
                 mode = update["mode"]
@@ -474,7 +575,12 @@ class Symphony_Parser:
     # TOKENIZATION (Runtime Parsing)
     # =========================================================================
 
-    def parse_line(self, line: str) -> List[Base_Token]:
+    def parse_line(
+        self,
+        line: str,
+        section_name: Union[str, None] = None,
+        line_idx: Union[int, None] = None,
+    ) -> List[Base_Token]:
         """Parses a single line of text into a list of Base_Tokens."""
         clean_line = line.split("//")[0].strip()
 
@@ -485,6 +591,10 @@ class Symphony_Parser:
         # Label line.
         if clean_line.startswith(":") and clean_line.endswith(":"):
             label_name = clean_line.strip(":")
+            if not label_name:
+                self._raise_error(
+                    "Label names cannot be empty.", section_name, line_idx
+                )
             return [Label_Token(label_name)]
 
         # This regex finds all [macro instructions] OR notes/segments separated by semicolons.
@@ -492,13 +602,18 @@ class Symphony_Parser:
 
         line_tokens = []
         for segment in segments:
-            token = self.parse_single_instruction(segment)
+            token = self.parse_single_instruction(segment, section_name, line_idx)
             if token is not None:
                 line_tokens.append(token)
 
         return line_tokens
 
-    def parse_single_instruction(self, text: str) -> Union[Base_Token, None]:
+    def parse_single_instruction(
+        self,
+        text: str,
+        section_name: Union[str, None] = None,
+        line_idx: Union[int, None] = None,
+    ) -> Union[Base_Token, None]:
         """Parses a single block."""
         text = text.strip()
         if not text:
@@ -516,30 +631,67 @@ class Symphony_Parser:
             # Note: 'overlay' and 'empty-lines' are handled in pre-processing and removed.
 
             if head == "start":
+                if len(parts) > 1:
+                    self._raise_error(
+                        "[start] macro does not take any arguments.",
+                        section_name,
+                        line_idx,
+                    )
                 return Start_Token()
             if head == "end":
+                if len(parts) > 1:
+                    self._raise_error(
+                        "[end] macro does not take any arguments.",
+                        section_name,
+                        line_idx,
+                    )
                 return End_Token()
             if head == "wait":
+                self._validate_positive_integer(
+                    parts[1], "[wait]", section_name, line_idx
+                )
                 return Wait_Token(int(parts[1]))
             if head == "set-bpm":
                 if parts[1].lower() == "off":
                     bpm = None
-                elif parts[1].isdigit():
+                elif parts[1].isdigit() and int(parts[1]) > 0:
                     bpm = int(parts[1])
                 else:
-                    raise ValueError("set-bpm requires a number or 'off'")
+                    self._raise_error(
+                        "[set-bpm] requires a positive number or 'off'.",
+                        section_name,
+                        line_idx,
+                    )
                 return Set_BPM_Token(bpm)
             if head == "wait-beat":
+                self._validate_positive_integer(
+                    parts[1], "[wait-beat]", section_name, line_idx
+                )
                 return Wait_Beat_Token(int(parts[1]))
             if head == "set-default-octave":
+                self._validate_range_integer(
+                    parts[1], -1, 9, "[set-default-octave]", section_name, line_idx
+                )
                 return Set_Default_Octave_Token(int(parts[1]))
             if head == "set-default-duration":
+                self._validate_non_negative_integer(
+                    parts[1], "[set-default-duration]", section_name, line_idx
+                )
                 return Set_Default_Duration_Token(int(parts[1]))
             if head == "set-default-velocity":
+                self._validate_range_integer(
+                    parts[1], 0, 127, "[set-default-velocity]", section_name, line_idx
+                )
                 return Set_Default_Velocity_Token(int(parts[1]))
             if head == "set-default-instrument":
+                self._validate_range_integer(
+                    parts[1], 0, 127, "[set-default-instrument]", section_name, line_idx
+                )
                 return Set_Default_Instrument_Token(int(parts[1]))
             if head == "set-resolution":
+                self._validate_positive_integer(
+                    parts[1], "[set-resolution]", section_name, line_idx
+                )
                 return Set_Resolution_Token(int(parts[1]))
 
             if head == "force-octave":
@@ -548,10 +700,14 @@ class Symphony_Parser:
                     octave = None
                 else:
                     enable = True
-                    if parts[1].isdigit():
+                    if parts[1].isdigit() and -1 <= int(parts[1]) <= 9:
                         octave = int(parts[1])
                     else:
-                        raise ValueError("force-octave requires a number or 'off'")
+                        self._raise_error(
+                            "[force-octave] requires a number between -1 and 9 or 'off'.",
+                            section_name,
+                            line_idx,
+                        )
                 return Force_Octave_Token(enable, octave)
 
             if head == "force-duration":
@@ -560,10 +716,14 @@ class Symphony_Parser:
                     duration_ms = None
                 else:
                     enable = True
-                    if parts[1].isdigit():
+                    if parts[1].isdigit() and int(parts[1]) >= 0:
                         duration_ms = int(parts[1])
                     else:
-                        raise ValueError("force-duration requires a number or 'off'")
+                        self._raise_error(
+                            "[force-duration] requires a non negative number or 'off'.",
+                            section_name,
+                            line_idx,
+                        )
                 return Force_Duration_Token(enable, duration_ms)
 
             if head == "force-velocity":
@@ -572,10 +732,14 @@ class Symphony_Parser:
                     velocity = None
                 else:
                     enable = True
-                    if parts[1].isdigit():
+                    if parts[1].isdigit() and 0 <= int(parts[1]) <= 127:
                         velocity = int(parts[1])
                     else:
-                        raise ValueError("force-velocity requires a number or 'off'")
+                        self._raise_error(
+                            "[force-velocity] requires a number between 0 and 127 or 'off'.",
+                            section_name,
+                            line_idx,
+                        )
                 return Force_Velocity_Token(enable, velocity)
 
             if head == "force-instrument":
@@ -584,33 +748,67 @@ class Symphony_Parser:
                     instrument_id = None
                 else:
                     enable = True
-                    if parts[1].isdigit():
+                    if parts[1].isdigit() and 0 <= int(parts[1]) <= 127:
                         instrument_id = int(parts[1])
                     else:
-                        raise ValueError("force-instrument requires a number or 'off'")
+                        self._raise_error(
+                            "[force-instrument] requires a number between 0 and 127 or 'off'.",
+                            section_name,
+                            line_idx,
+                        )
                 return Force_Instrument_Token(enable, instrument_id)
 
             if head == "add-octave":
+                self._validate_range_integer(
+                    parts[1], -10, 10, "[add-octave]", section_name, line_idx
+                )
                 return Add_Octave_Token(int(parts[1]))
             if head == "add-duration":
+                if not parts[1].lstrip("-").isdigit():
+                    self._raise_error(
+                        "[add-duration] requires an integer value.",
+                        section_name,
+                        line_idx,
+                    )
                 return Add_Duration_Token(int(parts[1]))
             if head == "add-velocity":
+                self._validate_range_integer(
+                    parts[1], -127, 127, "[add-velocity]", section_name, line_idx
+                )
                 return Add_Velocity_Token(int(parts[1]))
 
             if head == "call":
                 section_name = parts[1]
+                if not section_name:
+                    self._raise_error(
+                        "[call] requires a section name to call.",
+                        section_name,
+                        line_idx,
+                    )
                 repeat_count = 1
                 if len(parts) > 2:
-                    if parts[2].isdigit():
+                    if parts[2].isdigit() and int(parts[2]) > 0:
                         repeat_count = int(parts[2])
                     else:
-                        raise ValueError("call repeat count must be a number")
+                        self._raise_error(
+                            "[call] repeat count must be a positive integer.",
+                            section_name,
+                            line_idx,
+                        )
                 return Call_Token(section_name, repeat_count)
 
             if head == "exit":
+                if len(parts) > 1:
+                    self._raise_error(
+                        "[exit] macro does not take any arguments.",
+                        section_name,
+                        line_idx,
+                    )
                 return Exit_Token()
 
-            raise ValueError(f"Unknown macro instruction: {head}")
+            self._raise_error(
+                f"Unknown macro instruction: {head}.", section_name, line_idx
+            )
 
         # --- 2. Handle Notes and Drums ---
         parts = text.split()
@@ -630,10 +828,28 @@ class Symphony_Parser:
         for p in parts[1:]:
             p_lower = p.lower()
             if p_lower.startswith("v"):
+                if not p_lower[1:].isdigit() or not (0 <= int(p_lower[1:]) <= 127):
+                    self._raise_error(
+                        f"Velocity must be between 0 and 127, got {p_lower[1:]}.",
+                        section_name,
+                        line_idx,
+                    )
                 velocity = int(p_lower[1:])
             elif p_lower.startswith("d"):
+                if not p_lower[1:].isdigit() or int(p_lower[1:]) < 0:
+                    self._raise_error(
+                        f"Duration must be a non-negative integer, got {p_lower[1:]}.",
+                        section_name,
+                        line_idx,
+                    )
                 duration = int(p_lower[1:])
             elif p_lower.startswith("i"):
+                if not p_lower[1:].isdigit() or not (0 <= int(p_lower[1:]) <= 127):
+                    self._raise_error(
+                        f"Instrument ID must be between 0 and 127, got {p_lower[1:]}.",
+                        section_name,
+                        line_idx,
+                    )
                 instrument_id = int(p_lower[1:])
             elif p_lower.startswith(":") and p_lower.endswith(":"):
                 target_label = p.strip(":")
@@ -641,8 +857,12 @@ class Symphony_Parser:
         # --- Handle Percussion Notes ---
         if note_core.startswith("p"):
             note_num_str = note_core.replace("p", "")
-            if not note_num_str.isdigit():
-                raise ValueError(f"Invalid percussion note number: '{note_core}'")
+            if not note_num_str.isdigit() or not (35 <= int(note_num_str) <= 81):
+                self._raise_error(
+                    f"Percussion note number must be between 35 and 81, got {note_num_str}.",
+                    section_name,
+                    line_idx,
+                )
 
             note_number = int(note_num_str)
             config = Percussion_Token_Config(
@@ -658,7 +878,7 @@ class Symphony_Parser:
         note_match = re.match(r"([a-g])([#b])?(\d)?", note_core)
 
         if not note_match:
-            raise ValueError(f"Invalid syntax: '{text}'")
+            self._raise_error(f"Invalid syntax: '{text}'.", section_name, line_idx)
 
         note_letter = note_match.group(1).upper()
         accidental = note_match.group(2)
@@ -681,9 +901,16 @@ class Symphony_Parser:
             mute=mute,
         )
 
-        if pitch == Pitch.A:
-            return A_Note_Token(config, target_label)
-        if pitch == Pitch.AS:
-            return A_Sharp_Note_Token(config, target_label)
+        # Handle A and A#/Bb notes that require a target label unless ignored.
+        if pitch in (Pitch.A, Pitch.AS):
+            if not target_label and not ignore:
+                note_name = "A" if pitch == Pitch.A else "A#/Bb"
+                self._raise_error(
+                    f"{note_name} notes must have a target label specified with :label:.",
+                    section_name,
+                    line_idx,
+                )
+            token_cls = A_Note_Token if pitch == Pitch.A else A_Sharp_Note_Token
+            return token_cls(config, target_label)
 
         return NOTE_CLASSES_BY_PITCH[pitch](config)

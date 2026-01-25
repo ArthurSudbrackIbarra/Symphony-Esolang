@@ -7,12 +7,12 @@
 [start]
 [set-bpm 180]
 
-p36             // Bass Drum.
-p36             // Bass Drum.
-p38             // Snare Drum.
-p36             // Bass Drum.
-p36             // Bass Drum.
-p36             // Bass Drum.
-p38             // Snare Drum.
-p42             // Closed Hi-Hat.
-p36; p38; p49   // Bass Drum + Snare Drum + Crash Cymbal played together.
+_p36                // Bass Drum.
+_p36                // Bass Drum.
+_p38                // Snare Drum.
+_p36                // Bass Drum.
+_p36                // Bass Drum.
+_p36                // Bass Drum.
+_p38                // Snare Drum.
+_p42                // Closed Hi-Hat.
+_p36; _p38; _p49    // Bass Drum + Snare Drum + Crash Cymbal played together.

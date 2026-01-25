@@ -107,3 +107,7 @@ SHARP_FALLBACK_MAP = {
 
 # Standard General MIDI percussion channel.
 MIDI_PERCUSSION_CHANNEL = 9
+
+# Name of the default main section in the interpreter.
+# This section is active when not inside any user-defined section.
+INTERPRETER_MAIN_SECTION_NAME = "__main__"
