@@ -597,10 +597,6 @@ class Symphony_Parser:
                     section_name,
                     line_idx,
                 )
-            if not label_name:
-                self._raise_error(
-                    "Label names cannot be empty.", section_name, line_idx
-                )
             return [Label_Token(label_name)]
 
         # This regex finds all [macro instructions] OR notes/segments separated by semicolons.
@@ -813,7 +809,7 @@ class Symphony_Parser:
                 return Exit_Token()
 
             self._raise_error(
-                f"Unknown macro instruction: {head}.", section_name, line_idx
+                f"Unknown macro instruction '[{head}]'.", section_name, line_idx
             )
 
         # --- 2. Handle Notes and Drums ---
