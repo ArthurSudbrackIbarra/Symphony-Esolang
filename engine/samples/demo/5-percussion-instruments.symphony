@@ -2,7 +2,7 @@
 
 // Percussion instruments are defined using the 'p' note followed by a number.
 // Each number corresponds to a specific percussion sound, based on the General MIDI standard.
-// Currently, percussion notes do not include instruction logic (maybe in future versions?).
+// Percussion instructions can be used to move the stack pointer left or right.
 
 [start]
 [set-bpm 180]
