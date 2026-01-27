@@ -590,6 +590,13 @@ def main():
                                     for i, row in enumerate(tokens):
                                         f.write(f"Line {i:05}: {row}\n")
 
+                                f.write("\n--- FINAL SYMPHONY PROGRAM ---\n")
+                                for row in score:
+                                    line_syntax = "; ".join(
+                                        token.to_symphony_syntax() for token in row
+                                    )
+                                    f.write(f"{line_syntax}\n")
+
                             print(f"\n✅ Debug log created successfully!")
                             print(f"📂 Location: {log_path}")
                         except Exception as e:

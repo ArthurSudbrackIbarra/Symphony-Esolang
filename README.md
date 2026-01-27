@@ -555,7 +555,7 @@ Since Symphony is an interpreted language, you need to set up the engine environ
 Ensure you have the following installed:
 
 - **Python 3.13** (or later).
-- **uv** (A fast Python package installer and resolver).
+- **uv** (Python package installer and resolver).
 
 If you don't have `uv` yet, you can install it via pip:
 
