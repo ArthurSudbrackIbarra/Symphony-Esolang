@@ -190,7 +190,7 @@ class Symphony_Parser:
         """Helper to validate if a string is a positive integer."""
         if not value.isdigit() or int(value) <= 0:
             self._raise_error(
-                f"{instruction_name} expects a positive number, got '{value}'.",
+                f"{instruction_name} expects a positive integer, got '{value}'.",
                 section_name,
                 line_idx,
             )
@@ -205,7 +205,7 @@ class Symphony_Parser:
         """Helper to validate if a string is a non-negative integer."""
         if not value.isdigit() or int(value) < 0:
             self._raise_error(
-                f"{instruction_name} expects a non-negative number, got '{value}'.",
+                f"{instruction_name} expects a non-negative integer, got '{value}'.",
                 section_name,
                 line_idx,
             )
@@ -222,7 +222,7 @@ class Symphony_Parser:
         """Helper to validate if a string is an integer within a specific range."""
         if not value.isdigit() or (int(value) < min_value or int(value) > max_value):
             self._raise_error(
-                f"{instruction_name} expects a number between {min_value} and {max_value}, got '{value}'.",
+                f"{instruction_name} expects an integer between {min_value} and {max_value}, got '{value}'.",
                 section_name,
                 line_idx,
             )
@@ -283,6 +283,8 @@ class Symphony_Parser:
         Extracts 'section name { ... }' blocks.
         Returns the modified lines (without sections) and a dictionary of section content.
         Empty lines inside sections are PRESERVED as they are crucial for timing.
+
+        Raises error for nested sections or unclosed sections.
         """
         cleaned_lines = []
         sections: Dict[str, List[str]] = {}
@@ -298,6 +300,13 @@ class Symphony_Parser:
             start_match = re.match(r"section\s+(\w+)\s*\{", clean_line)
 
             if start_match:
+                # Error if we are already inside a section.
+                if recording_section_name is not None:
+                    self._raise_error(
+                        f"Found nested section '{start_match.group(1)}' inside '{recording_section_name}'. "
+                        f"Nesting is not supported.",
+                    )
+
                 recording_section_name = start_match.group(1)
                 current_section_buffer = []
 
@@ -335,6 +344,12 @@ class Symphony_Parser:
             else:
                 # We are in the main track. Keep this line.
                 cleaned_lines.append(line)
+
+        # If the loop ends and we are still recording, the user forgot a '}'.
+        if recording_section_name is not None:
+            self._raise_error(
+                f"Section '{recording_section_name}' was never closed, missing '}}'.",
+            )
 
         return cleaned_lines, sections
 
@@ -660,7 +675,7 @@ class Symphony_Parser:
                     bpm = int(parts[1])
                 else:
                     self._raise_error(
-                        "[set-bpm] expects a positive number or 'off'.",
+                        "[set-bpm] expects a positive integer or 'off'.",
                         section_name,
                         line_idx,
                     )
@@ -706,7 +721,7 @@ class Symphony_Parser:
                         octave = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-octave] expects a number between -1 and 9 or 'off'.",
+                            "[force-octave] expects an integer between -1 and 9 or 'off'.",
                             section_name,
                             line_idx,
                         )
@@ -722,7 +737,7 @@ class Symphony_Parser:
                         duration_ms = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-duration] expects a non-negative number or 'off'.",
+                            "[force-duration] expects a non-negative integer or 'off'.",
                             section_name,
                             line_idx,
                         )
@@ -738,7 +753,7 @@ class Symphony_Parser:
                         velocity = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-velocity] expects a number between 0 and 127 or 'off'.",
+                            "[force-velocity] expects an integer between 0 and 127 or 'off'.",
                             section_name,
                             line_idx,
                         )
@@ -754,7 +769,7 @@ class Symphony_Parser:
                         instrument_id = int(parts[1])
                     else:
                         self._raise_error(
-                            "[force-instrument] expects a number between 0 and 127 or 'off'.",
+                            "[force-instrument] expects an integer between 0 and 127 or 'off'.",
                             section_name,
                             line_idx,
                         )

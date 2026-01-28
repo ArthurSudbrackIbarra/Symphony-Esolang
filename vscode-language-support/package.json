@@ -48,7 +48,8 @@
           "symphony"
         ],
         "extensions": [
-          ".symphony"
+          ".symphony",
+          ".sypy"
         ],
         "configuration": "./language-configuration.json",
         "icon": {

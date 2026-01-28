@@ -8,6 +8,7 @@ import sys
 import json
 from datetime import datetime
 import pygame.midi
+from engine.constants import SYMPHONY_FILE_EXTENSION, SYMPHONY_FILE_EXTENSION_SHORT
 from engine.tokens import A_Note_Token, B_Note_Token, C_Note_Token
 from engine.parser import Symphony_Parser
 from engine.interpreter import Symphony_Interpreter, Symphony_Interpreter_Print_Config
@@ -111,7 +112,9 @@ def save_user_config(config):
 
 
 def list_files(
-    directory_path, extension=".symphony", no_files_message="No files found."
+    directory_path=USER_SYMPHONY_DIR,
+    extensions=[SYMPHONY_FILE_EXTENSION, SYMPHONY_FILE_EXTENSION_SHORT],
+    no_files_message=f"No files found in '{USER_SYMPHONY_DIR}'.",
 ):
     """
     Helper to list files in a directory and let the user pick one.
@@ -121,7 +124,9 @@ def list_files(
         os.makedirs(directory_path, exist_ok=True)
 
     files = [
-        f for f in os.listdir(directory_path) if f.lower().endswith(extension.lower())
+        f
+        for f in os.listdir(directory_path)
+        if any(f.lower().endswith(ext.lower()) for ext in extensions)
     ]
 
     if not files:
@@ -130,13 +135,14 @@ def list_files(
         return None
 
     clear_screen()
-    render_boxed_header(f"SELECT {extension.upper()} FILE")
+    possible_exts = "/".join(ext.upper() for ext in extensions)
+    render_boxed_header(f"SELECT {possible_exts} FILE")
 
     for idx, f in enumerate(files):
         print(f"{idx + 1:2}. 📄 {f}")
 
     while True:
-        selection = input(f"\nSelection # (or 'c' to cancel): ").strip()
+        selection = input(f"\nSelection (or 'c' to cancel): ").strip()
 
         if selection.lower() == "c":
             return None
@@ -198,9 +204,7 @@ def merge_workflow(
 
     # 1. Select Music File.
     input("Step 1: Press Enter to select the MUSICAL base... ")
-    music_path = list_files(
-        USER_SYMPHONY_DIR, ".symphony", f"No files found in '{USER_SYMPHONY_DIR}'."
-    )
+    music_path = list_files()
     if not music_path:
         return
 
@@ -208,9 +212,7 @@ def merge_workflow(
     clear_screen()
     print(f"🎻 Musical Base: {os.path.basename(music_path)}\n")
     input("Step 2: Press Enter to select the LOGICAL code... ")
-    logic_path = list_files(
-        USER_SYMPHONY_DIR, ".symphony", f"No files found in '{USER_SYMPHONY_DIR}'."
-    )
+    logic_path = list_files()
     if not logic_path:
         return
 
@@ -242,8 +244,10 @@ def merge_workflow(
     output_name = input("\nNew file name: ").strip()
     if not output_name:
         output_name = "merged_output"
-    if not output_name.endswith(".symphony"):
-        output_name += ".symphony"
+    if not output_name.lower().endswith(
+        SYMPHONY_FILE_EXTENSION
+    ) and not output_name.lower().endswith(SYMPHONY_FILE_EXTENSION_SHORT):
+        output_name += SYMPHONY_FILE_EXTENSION
 
     output_path = os.path.join(USER_SYMPHONY_DIR, output_name)
 
@@ -293,8 +297,10 @@ def main():
     if len(args) > 1:
         file_path_arg = args[1]
         # Ensure the file has the correct extension.
-        if not file_path_arg.endswith(".symphony"):
-            file_path_arg += ".symphony"
+        if not file_path_arg.lower().endswith(
+            SYMPHONY_FILE_EXTENSION
+        ) and not file_path_arg.lower().endswith(SYMPHONY_FILE_EXTENSION_SHORT):
+            file_path_arg += SYMPHONY_FILE_EXTENSION
 
         # Resolve the absolute path relative to the user's current working directory.
         abs_file_path = os.path.abspath(os.path.join(os.getcwd(), file_path_arg))
@@ -326,11 +332,7 @@ def main():
             # --- Option 1: Run local user file ---
             if choice == "1":
                 ensure_pygame_midi_initialized()
-                selected_file = list_files(
-                    USER_SYMPHONY_DIR,
-                    ".symphony",
-                    f"No files found in '{USER_SYMPHONY_DIR}'.",
-                )
+                selected_file = list_files()
                 if selected_file:
                     execute_symphony_file(parser, interpreter, selected_file)
                     input("\nPress enter to return to menu...")
@@ -354,7 +356,7 @@ def main():
                     target_dir = PROGRAM_SAMPLES_DIR
 
                 if target_dir:
-                    selected_file = list_files(target_dir, ".symphony")
+                    selected_file = list_files(directory_path=target_dir)
                     if selected_file:
                         execute_symphony_file(parser, interpreter, selected_file)
                         input("\nPress enter to return to menu...")
@@ -363,9 +365,8 @@ def main():
             elif choice == "3":
                 ensure_pygame_midi_initialized()
                 selected_file = list_files(
-                    USER_RECORDINGS_DIR,
-                    ".symphony",
-                    "No recordings found. Use Option 5 to record!",
+                    directory_path=USER_RECORDINGS_DIR,
+                    no_files_message="No recordings found. Use Option 5 to record!",
                 )
                 if selected_file:
                     execute_symphony_file(parser, interpreter, selected_file)
@@ -375,15 +376,19 @@ def main():
             elif choice == "4":
                 ensure_pygame_midi_initialized()
                 selected_midi = list_files(
-                    USER_MIDI_INPUT_DIR,
-                    ".mid",
-                    f"No MIDI files found in '{USER_MIDI_INPUT_DIR}'.",
+                    directory_path=USER_MIDI_INPUT_DIR,
+                    extensions=[".mid"],
+                    no_files_message=f"No MIDI files found in '{USER_MIDI_INPUT_DIR}'.",
                 )
 
                 if selected_midi:
                     output_name = input("Output filename: ").strip()
-                    if not output_name.endswith(".symphony"):
-                        output_name += ".symphony"
+                    if not output_name.lower().endswith(
+                        SYMPHONY_FILE_EXTENSION
+                    ) and not output_name.lower().endswith(
+                        SYMPHONY_FILE_EXTENSION_SHORT
+                    ):
+                        output_name += SYMPHONY_FILE_EXTENSION
 
                     output_path = os.path.join(USER_SYMPHONY_DIR, output_name)
 
@@ -460,7 +465,8 @@ def main():
 
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                     save_path = os.path.join(
-                        USER_RECORDINGS_DIR, f"live_{timestamp}.symphony"
+                        USER_RECORDINGS_DIR,
+                        f"live_{timestamp}{SYMPHONY_FILE_EXTENSION}",
                     )
                     os.makedirs(USER_RECORDINGS_DIR, exist_ok=True)
 
@@ -553,11 +559,7 @@ def main():
                 dbg_choice = input("\nSelect option (or 'c' to cancel): ").strip()
 
                 if dbg_choice == "1":
-                    selected_file = list_files(
-                        USER_SYMPHONY_DIR,
-                        ".symphony",
-                        "No symphony files found to debug.",
-                    )
+                    selected_file = list_files()
 
                     if selected_file:
                         try:
@@ -566,8 +568,10 @@ def main():
 
                             # Generate unique filename.
                             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                            base_name = os.path.basename(selected_file).replace(
-                                ".symphony", ""
+                            base_name = (
+                                os.path.basename(selected_file)
+                                .replace(SYMPHONY_FILE_EXTENSION, "")
+                                .replace(SYMPHONY_FILE_EXTENSION_SHORT, "")
                             )
                             log_filename = f"log_{base_name}_{timestamp}.txt"
                             log_path = os.path.join(USER_LOGS_DIR, log_filename)

@@ -13,4 +13,6 @@ wheels/
 user/logs/log_*.txt
 user/midi/*.mid
 user/recordings/*.symphony
+user/recordings/*.sypy
 user/symphony/*.symphony
+user/symphony/*.sypy

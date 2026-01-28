@@ -198,7 +198,6 @@ class Symphony_Interpreter:
         self.octave_offset = 0
         self.duration_offset = 0
         self.velocity_offset = 0
-
         # Labels to store (Matrix_Reference, Row_Index) for cross-section jumping.
         # Each section has its own label dictionary.
         self.labels: Dict[str, Dict[str, Tuple[List[List[Base_Token]], int]]] = {}
@@ -226,6 +225,9 @@ class Symphony_Interpreter:
         self.current_matrix: List[List[Base_Token]] = []
         self.current_section = INTERPRETER_MAIN_SECTION_NAME
         self.current_repeats = 1
+
+        # For detecting stack changes (to avoid redundant prints).
+        self.last_stacks_repr = ""
 
     @property
     def act_stk(self) -> Stack:
@@ -314,14 +316,18 @@ class Symphony_Interpreter:
         self.current_matrix.clear()
         self.current_section = INTERPRETER_MAIN_SECTION_NAME
         self.current_repeats = 1
+        self.last_stacks_repr = ""
 
-    def print_stacks(self):
+    def get_stacks_representation(self) -> str:
         """
-        Prints stacks vertically with aligned brackets and dynamic width pointers.
+        Returns a string representation of stacks vertically with aligned brackets
+        and dynamic width pointers.
         """
         if not self.stacks or all(stack.is_empty() for stack in self.stacks):
-            # Skip printing if there are no stacks or all are empty.
-            return
+            # Return an empty string if there are no stacks or all are empty.
+            return ""
+
+        output = []
 
         # Prepare data and determine the global maximum width of values.
         all_data = [stack.peek_all() for stack in self.stacks]
@@ -348,9 +354,11 @@ class Symphony_Interpreter:
             # [value ] is max_val_width + 2 for the brackets.
             col_widths.append(max(len(label), max_val_width + 2))
 
-        print(f"\n--- Stack Array State (Pointer: S{self.current_stack_index}) ---")
+        output.append(
+            f"\n--- Stack Array State (Pointer: S{self.current_stack_index}) ---\n"
+        )
 
-        # Print the stacks from the top down.
+        # Build the stacks from the top down.
         for row_idx in range(max_height - 1, -1, -1):
             row_str = ""
             for col_idx in range(len(self.stacks)):
@@ -359,15 +367,15 @@ class Symphony_Interpreter:
 
                 if row_idx < len(data):
                     val_str = f"{round(data[row_idx], 3)}"
-                    # ljust(max_val_width) ensures the space is added AFTER the number,
+                    # ljust(max_val_width) ensures the space is added after the number,
                     # so the closing bracket ] stays aligned.
                     slot = f"[{val_str.ljust(max_val_width)}]"
                     row_str += slot.center(width)
                 else:
                     row_str += " " * width
-            print(row_str)
+            output.append(row_str)
 
-        # Print the footer with labels and dynamic pointers.
+        # Build the footer with labels and dynamic pointers.
         footer_line = ""
         pointer_line = ""
 
@@ -381,9 +389,11 @@ class Symphony_Interpreter:
             else:
                 pointer_line += " " * width
 
-        print("-" * sum(col_widths))
-        print(footer_line)
-        print(pointer_line)
+        output.append("-" * sum(col_widths))
+        output.append(footer_line)
+        output.append(pointer_line)
+
+        return "\n".join(output)
 
     def set_print_config(self, config: Symphony_Interpreter_Print_Config):
         """Updates the print configuration."""
@@ -528,22 +538,18 @@ class Symphony_Interpreter:
             return 0.0, token.beat_count
 
         elif isinstance(token, Set_Resolution_Token):
-            if token.resolution > 0:
-                self.line_resolution = 1.0 / token.resolution
-                if p:
-                    print(
-                        f"Line Resolution Set To 1/{token.resolution} (Each Line = {self.line_resolution} Beats)"
-                    )
-            else:
-                if p:
-                    print("Invalid resolution value; must be > 0.")
+            self.line_resolution = 1.0 / token.resolution
+            if p:
+                print(
+                    f"Line Resolution Set To 1/{token.resolution} (Each Line = {self.line_resolution} Beats)"
+                )
 
         # --- Call (Functions) ---
         elif isinstance(token, Call_Token):
             if token.section_name in self.sections:
                 if p:
                     print(
-                        f"Calling Section: {token.section_name} ({token.repeat_count}x)"
+                        f"Calling Section: '{token.section_name}' ({token.repeat_count}x)"
                     )
 
                 # Save current context to return to later.
@@ -569,8 +575,7 @@ class Symphony_Interpreter:
                 # Switch to the pre-built note cache for this section.
                 self.current_notes_cache = self.section_notes_cache[token.section_name]
             else:
-                if p:
-                    print(f"Error: Section '{token.section_name}' not found.")
+                raise RuntimeError(f"Section '{token.section_name}' not found.")
 
         elif isinstance(token, Exit_Token):
             if self.call_stack:
@@ -583,10 +588,9 @@ class Symphony_Interpreter:
                 ) = self.call_stack.pop()
 
                 if p:
-                    print(f"Exiting to Section: {self.current_section}")
+                    print(f"Exiting To Section '{self.current_section}'")
             else:
-                if p:
-                    print("Error: No active section to exit from.")
+                raise RuntimeError("No active section to exit from.")
 
         # --- Logic (Notes C-B) ---
         elif isinstance(token, Base_Note_Token):
@@ -624,7 +628,10 @@ class Symphony_Interpreter:
 
         # 3. Print stack state.
         if self.print_config.stacks:
-            self.print_stacks()
+            stacks_repr = self.get_stacks_representation()
+            if stacks_repr != self.last_stacks_repr:
+                print(stacks_repr)
+                self.last_stacks_repr = stacks_repr
 
         # Stop the background thread responsible for handling note durations.
         self.audio_player.stop_scheduler()
@@ -665,7 +672,7 @@ class Symphony_Interpreter:
         if not any(
             any(isinstance(t, Start_Token) for t in row) for row in self.current_matrix
         ):
-            raise SyntaxError("No [start] instruction found.")
+            raise RuntimeError("No [start] instruction found.")
 
         start_time = time.perf_counter()
         current_beat_cursor = 0.0
@@ -766,7 +773,10 @@ class Symphony_Interpreter:
 
                 # Print stack state.
                 if self.print_config.stacks:
-                    self.print_stacks()
+                    stacks_repr = self.get_stacks_representation()
+                    if stacks_repr != self.last_stacks_repr:
+                        print(stacks_repr)
+                        self.last_stacks_repr = stacks_repr
 
                 self.instruction_pointer += 1
 

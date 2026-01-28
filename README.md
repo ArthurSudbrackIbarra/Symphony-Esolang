@@ -76,7 +76,7 @@ In the end, I figured that was a little too evil (and would probably drive every
 
 ## 🎹 The Symphony "Score"
 
-A `.symphony` file works like a simplified, text-based version of a MIDI file. It lets you define the pitch, octave, velocity, and duration of each note. While it doesn't offer the full range of MIDI features, you can convert MIDI files into Symphony scores with minimal detail loss, often resulting in surprisingly great music.
+A `.symphony` (or `.sypy`) file works like a simplified, text-based version of a MIDI file. It lets you define the pitch, octave, velocity, and duration of each note. While it doesn't offer the full range of MIDI features, you can convert MIDI files into Symphony scores with minimal detail loss, often resulting in surprisingly great music.
 
 ### Basic Syntax & Prefixes
 
@@ -432,6 +432,7 @@ There are two distinct types of macros in Symphony:
 - **`[force-octave <val>]`**: Forces all notes to use this octave, ignoring any specified value.
 - **`[force-octave off]`**: Disables force mode and returns to normal note-based octave.
 - **`[add-octave <offset>]`**: Adds an offset to each note's octave (unless force is active).
+  - Despite being called **add** macros, you can also use negative values to decrease the octave. For example, **[add-octave -1]** will subtract one from the current octave.
 
 ### Velocity Macros
 

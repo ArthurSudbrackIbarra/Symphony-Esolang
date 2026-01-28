@@ -14,6 +14,10 @@ from engine.tokens import (
     B_Note_Token,
 )
 
+# File extensions for Symphony files.
+SYMPHONY_FILE_EXTENSION = ".symphony"
+SYMPHONY_FILE_EXTENSION_SHORT = ".sypy"
+
 # Maps pitch enums to MIDI note numbers.
 PITCH_MAP = {
     Pitch.CF: 11,
