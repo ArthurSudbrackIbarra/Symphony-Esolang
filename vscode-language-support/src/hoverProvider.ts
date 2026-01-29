@@ -75,7 +75,20 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     }
 
     // ---------------------------------------------------------
-    // D. HANDLE LABELS (:label:)
+    // D. HANDLE IMPORTS
+    // ---------------------------------------------------------
+    if (lineText.trim().startsWith("import")) {
+      if (cleanWord === "import") {
+        return new vscode.Hover(
+          new vscode.MarkdownString(
+            `**Import Keyword**\n\nBrings in external Symphony files and their sections for use in the current file.`,
+          ),
+        );
+      }
+    }
+
+    // ---------------------------------------------------------
+    // E. HANDLE LABELS (:label:)
     // ---------------------------------------------------------
 
     // Check if the raw word (or surrounding text) is a label.
@@ -89,7 +102,7 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     }
 
     // ---------------------------------------------------------
-    // E. DISTINGUISH NOTES VS PARAMETERS
+    // F. DISTINGUISH NOTES VS PARAMETERS
     // ---------------------------------------------------------
 
     const textBeforeWord = lineText

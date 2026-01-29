@@ -1,6 +1,12 @@
 import re
-from typing import List, Union, Dict, Tuple
-from engine.constants import NOTE_CLASSES_BY_PITCH, INTERPRETER_MAIN_SECTION_NAME
+import os
+from typing import List, Union, Dict, Tuple, Set
+from engine.constants import (
+    SYMPHONY_FILE_EXTENSION,
+    SYMPHONY_FILE_EXTENSION_SHORT,
+    NOTE_CLASSES_BY_PITCH,
+    INTERPRETER_MAIN_SECTION_NAME,
+)
 from engine.tokens import (
     Start_Token,
     End_Token,
@@ -43,77 +49,42 @@ class Symphony_Parser:
         self, file_path: str
     ) -> Tuple[List[List[Base_Token]], Dict[str, List[List[Base_Token]]]]:
         """
-        Reads a Symphony source file and transforms it into a dual-component output.
+        Entry point. Resolves the entire file structure (including imports)
+        recursively, then tokenizes the final result.
 
-        Updated Flow:
-        1. Expand Empty Lines (Text Pre-proc).
-        2. Extract Sections (Populate the Library).
-        3. Bake Sections (Resolve macros INSIDE sections recursively).
-        4. Resolve Main Track (Apply macros to the main score).
-        5. Tokenize.
+        Returns:
+            - score_matrix: List of lines, each line is a list of Base_Tokens.
+            - sections_tokens: Dict mapping section names to their token matrices.
         """
-        with open(file_path, "r") as f:
-            lines = f.readlines()
+        # We use a set to track visited paths for cyclic dependency detection.
+        # We resolve the absolute path to ensure uniqueness.
+        abs_path = os.path.abspath(file_path)
 
-        # --- STEP 1: EXPAND EMPTY-LINES MACROS ---
-        # We do this globally first because it's just raw text expansion.
-        lines = self._expand_empty_lines_macro(lines)
+        # --- STEP 1: RECURSIVE STRUCTURE PARSING ---
+        # This returns the raw main lines of the entry file, and a dictionary
+        # of all sections (local + imported) that are fully "baked" (strings processed).
+        main_lines, all_baked_sections = self._parse_source_structure(abs_path, set())
 
-        # --- STEP 2: EXTRACT SECTIONS (The "Scanner" Pass) ---
-        # We immediately separate the 'main track' from the 'library'.
-        # Now 'main_lines' has holes where sections were, and 'sections_str'
-        # contains the raw text of every section.
-        main_lines, sections_str = self._extract_sections(lines)
+        # --- STEP 2: RESOLVE MAIN TRACK ---
+        # Now we apply the library to the main track of the entry file.
 
-        # Validate no reserved section names are used.
-        if INTERPRETER_MAIN_SECTION_NAME in sections_str:
-            self._raise_error(
-                f"Section name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used."
-            )
+        # Inject sections into main track.
+        main_lines = self._resolve_section_injections(main_lines, all_baked_sections)
 
-        # --- STEP 3: BAKE THE SECTIONS (The "Recursive" Pass) ---
-        # We allow sections to use macros too. For example, 'Chorus' might
-        # (inject) a 'BassLine' or use an (overlay).
-        # We process the library items so they are "ready to use" by the main track.
+        # Apply overlays to main track.
+        main_lines = self._apply_overlays(main_lines, all_baked_sections)
 
-        # Note: We iterate over a copy of keys to safely modify the dictionary values.
-        for section_name in list(sections_str.keys()):
-            raw_content = sections_str[section_name]
-
-            # 3a. Resolve injections inside this section.
-            # (e.g., Section A injects Section B).
-            baked_content = self._resolve_section_injections(raw_content, sections_str)
-
-            # 3b. Apply overlays inside this section.
-            # (e.g., Section A has a drum overlay on top of it).
-            baked_content = self._apply_overlays(baked_content, sections_str)
-
-            # Update the library with the processed version.
-            sections_str[section_name] = baked_content
-
-        # --- STEP 4: RESOLVE MAIN TRACK ---
-        # Now that the library (sections_str) is fully processed, we apply it
-        # to the main track.
-
-        # 4a. Inject sections into main track.
-        main_lines = self._resolve_section_injections(main_lines, sections_str)
-
-        # 4b. Apply overlays to main track.
-        main_lines = self._apply_overlays(main_lines, sections_str)
-
-        # --- STEP 5: SANITIZATION ---
+        # --- STEP 3: SANITIZATION  ---
         sanitized_lines = []
         for line in main_lines:
             parts = [part.strip() for part in line.split(";") if part.strip()]
-            # Only add if there is content.
             if parts:
                 sanitized_line = "; ".join(parts)
                 sanitized_lines.append(sanitized_line)
             elif not line.strip():
-                # Keep empty lines for timing.
                 sanitized_lines.append("")
 
-        # --- STEP 6: SCORE TOKENIZATION ---
+        # --- STEP 4: SCORE TOKENIZATION ---
         score_matrix: List[List[Base_Token]] = []
         main_labels = set()
 
@@ -130,10 +101,10 @@ class Symphony_Parser:
                         main_labels.add(t.label_name)
                 score_matrix.append(tokens)
 
-        # --- STEP 7: SECTION TOKENIZATION ---
-        # We tokenize the "Baked" sections so they can be called/looped dynamically at runtime.
-        sections: Dict[str, List[List[Base_Token]]] = {}
-        for section_name, section_lines in sections_str.items():
+        # --- STEP 5: SECTION TOKENIZATION ---
+        final_sections_tokens: Dict[str, List[List[Base_Token]]] = {}
+
+        for section_name, section_lines in all_baked_sections.items():
             section_token_matrix: List[List[Base_Token]] = []
             section_labels = set()
 
@@ -150,14 +121,203 @@ class Symphony_Parser:
                                 )
                             section_labels.add(t.label_name)
                     section_token_matrix.append(tokens)
-            sections[section_name] = section_token_matrix
+            final_sections_tokens[section_name] = section_token_matrix
 
-        # --- STEP 8: SEPARATE CALL TOKENS ---
+        # --- STEP 6: SEPARATE CALL TOKENS ---
         score_matrix = self._separate_call_tokens(score_matrix)
-        for section_name in sections.keys():
-            sections[section_name] = self._separate_call_tokens(sections[section_name])
+        for section_name in final_sections_tokens.keys():
+            final_sections_tokens[section_name] = self._separate_call_tokens(
+                final_sections_tokens[section_name]
+            )
 
-        return score_matrix, sections
+        return score_matrix, final_sections_tokens
+
+    def _parse_source_structure(
+        self, file_path: str, visited_paths: Set[str]
+    ) -> Tuple[List[str], Dict[str, List[str]]]:
+        """
+        Recursively reads files, resolves imports, and builds the section library.
+        """
+        abs_path = os.path.abspath(file_path)
+
+        # Check for cyclic dependencies.
+        if abs_path in visited_paths:
+            self._raise_error(
+                f"Cyclic dependency detected. '{file_path}' is already being processed."
+            )
+
+        visited_paths.add(abs_path)
+
+        if not os.path.exists(abs_path):
+            self._raise_error(f"File not found: '{file_path}'")
+
+        with open(abs_path, "r") as f:
+            lines = f.readlines()
+
+        # Handle imports and retrieve sections from external files.
+        # This removes import lines from the list and returns the dictionary of sections.
+        remaining_lines, imported_sections = self._handle_imports(
+            lines, abs_path, visited_paths
+        )
+
+        # Expand empty lines macros on the local content.
+        expanded_lines = self._expand_empty_lines_macro(remaining_lines)
+
+        # Extract local sections from the main track.
+        main_track_lines, local_sections = self._extract_sections(expanded_lines)
+
+        # Merge local sections into the imported sections.
+        # We allow local sections to override imported ones with the same name.
+        combined_sections = imported_sections.copy()
+        combined_sections.update(local_sections)
+
+        # Validate that the reserved main section name is not used.
+        if INTERPRETER_MAIN_SECTION_NAME in combined_sections:
+            self._raise_error(
+                f"Section name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used."
+            )
+
+        # Bake the sections to resolve injections and overlays.
+        final_baked_sections = {}
+        for section_name in list(combined_sections.keys()):
+            raw_content = combined_sections[section_name]
+            baked_content = self._resolve_section_injections(
+                raw_content, combined_sections
+            )
+            baked_content = self._apply_overlays(baked_content, combined_sections)
+            final_baked_sections[section_name] = baked_content
+
+        visited_paths.remove(abs_path)
+
+        return main_track_lines, final_baked_sections
+
+    def _resolve_import_path(self, base_dir: str, rel_path: str) -> str:
+        """
+        Resolves the absolute path of the import.
+        Tries default extensions (.symphony, .sypy) if no extension is provided.
+        """
+        # If the path already has an extension, verify it exists directly.
+        if os.path.splitext(rel_path)[1]:
+            candidate = os.path.join(base_dir, rel_path)
+            if os.path.exists(candidate):
+                return candidate
+            self._raise_error(f"Import not found: '{rel_path}'")
+
+        # Try appending .symphony first.
+        candidate_symphony = os.path.join(
+            base_dir, f"{rel_path}{SYMPHONY_FILE_EXTENSION}"
+        )
+        if os.path.exists(candidate_symphony):
+            return candidate_symphony
+
+        # Try appending .sypy second.
+        candidate_sypy = os.path.join(
+            base_dir, f"{rel_path}{SYMPHONY_FILE_EXTENSION_SHORT}"
+        )
+        if os.path.exists(candidate_sypy):
+            return candidate_sypy
+
+        self._raise_error(f"Import not found: '{rel_path}'.")
+
+    def _handle_imports(
+        self, lines: List[str], current_file_path: str, visited_paths: Set[str]
+    ) -> Tuple[List[str], Dict[str, List[str]]]:
+        """
+        Parses import statements at the beginning of the file.
+        Supports multi-line imports and specific section filtering.
+        """
+        imported_sections_total: Dict[str, List[str]] = {}
+        cleaned_lines = []
+        base_dir = os.path.dirname(current_file_path)
+
+        # State tracking for multi-line parsing.
+        imports_finished = False
+        import_buffer = ""
+        in_import_block = False
+
+        for line_idx, line in enumerate(lines):
+            clean_line = line.split("//", 1)[0].strip()
+
+            # Skip strictly empty lines (or lines that are just comments).
+            if not clean_line:
+                # If we are inside an import block, we ignore the empty line.
+                # If we are done with imports, we preserve the line for the main parser.
+                if imports_finished and not in_import_block:
+                    cleaned_lines.append(line)
+                continue
+
+            # Check if we are starting or continuing an import.
+            is_start_of_import = clean_line.startswith("import")
+
+            if is_start_of_import or in_import_block:
+                if imports_finished:
+                    self._raise_error(
+                        "Imports must be defined at the very top of the file before any other code.",
+                        line_idx=line_idx,
+                    )
+
+                # Accumulate the line into the buffer.
+                import_buffer += " " + clean_line
+
+                # Check for the start of a block.
+                if "{" in clean_line:
+                    in_import_block = True
+
+                # Check for the end of a block.
+                if "}" in clean_line:
+                    in_import_block = False
+
+                # If we are still inside a block, continue to the next line.
+                if in_import_block:
+                    continue
+
+                # Parse the complete import statement from the buffer.
+                # Regex matches: import "path" OR import "path" { content }
+                match = re.search(
+                    r'import\s+"([^"]+)"(?:\s*\{\s*([^}]+)\s*\})?', import_buffer
+                )
+
+                if not match:
+                    self._raise_error("Invalid import syntax.", line_idx=line_idx)
+
+                rel_path = match.group(1)
+                specific_sections_str = match.group(2)
+
+                target_path = self._resolve_import_path(base_dir, rel_path)
+
+                # Recursively parse the target file.
+                _, sections_from_target = self._parse_source_structure(
+                    target_path, visited_paths
+                )
+
+                # Filter specific sections or import all.
+                if specific_sections_str:
+                    requested_names = [
+                        s.strip() for s in specific_sections_str.split(",") if s.strip()
+                    ]
+                    for name in requested_names:
+                        if name not in sections_from_target:
+                            self._raise_error(
+                                f"Import Error: Section '{name}' not found in '{rel_path}'.",
+                                line_idx=line_idx,
+                            )
+                        imported_sections_total[name] = sections_from_target[name]
+                else:
+                    imported_sections_total.update(sections_from_target)
+
+                # Reset buffer for the next import.
+                import_buffer = ""
+                continue
+
+            # Found the first non-import line.
+            imports_finished = True
+            cleaned_lines.append(line)
+
+        # Ensure we didn't end the file inside an open import block.
+        if in_import_block:
+            self._raise_error("Unexpected end of file while parsing import block.")
+
+        return cleaned_lines, imported_sections_total
 
     # =========================================================================
     # ERROR HANDLING HELPERS

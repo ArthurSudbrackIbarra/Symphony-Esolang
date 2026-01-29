@@ -1,4 +1,14 @@
 {
+  "Import": {
+    "prefix": "import",
+    "body": ["import \"${1:./file.symphony}\" {", "\t${2:section_1},", "}"],
+    "description": "Imports specific sections from another Symphony file.",
+  },
+  "Import All": {
+    "prefix": "import-all",
+    "body": ["import \"${1:./file.symphony}\""],
+    "description": "Imports all sections from another Symphony file.",
+  },
   "Section Definition": {
     "prefix": "section",
     "body": ["section ${1:name} {", "\t$0", "}"],

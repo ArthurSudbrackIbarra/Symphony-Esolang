@@ -7,17 +7,47 @@
       "name": "comment.line.double-slash.symphony"
     },
     {
+      "comment": "Import with specific sections (Block)",
+      "begin": "\\b(import)\\s+(\"[^\"]+\")\\s*(\\{)",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.import.symphony" },
+        "2": { "name": "string.quoted.double.symphony" },
+        "3": { "name": "punctuation.section.block.begin.symphony" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.block.end.symphony" }
+      },
+      "patterns": [
+        {
+          "match": "[a-zA-Z0-9_-]+",
+          "name": "entity.name.function.symphony"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.delimiter.symphony"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.symphony"
+        }
+      ]
+    },
+    {
+      "comment": "Import All (Single line)",
+      "match": "\\b(import)\\s+(\"[^\"]+\")",
+      "captures": {
+        "1": { "name": "keyword.control.import.symphony" },
+        "2": { "name": "string.quoted.double.symphony" }
+      }
+    },
+    {
       "comment": "Section Declaration (e.g. section melody)",
       "match": "\\b(section)\\s+([a-zA-Z0-9_-]+)",
       "captures": {
         "1": { "name": "keyword.control.section.symphony" },
         "2": { "name": "entity.name.function.section.symphony" }
       }
-    },
-    {
-      "comment": "Section Braces",
-      "match": "\\{|\\}",
-      "name": "punctuation.section.block.symphony"
     },
     {
       "comment": "Performance Macro: Call (Special Case for Section Name)",

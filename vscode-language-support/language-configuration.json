@@ -10,7 +10,8 @@
   "autoClosingPairs": [
     { "open": "[", "close": "]" },
     { "open": "(", "close": ")" },
-    { "open": "{", "close": "}" }
+    { "open": "{", "close": "}" },
+    { "open": "\"", "close": "\"", "notIn": ["string"] }
   ],
   "surroundingPairs": [
     ["[", "]"],
@@ -19,7 +20,7 @@
     [":", ":"]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*section\\s+.*\\{\\s*$",
+    "increaseIndentPattern": "^\\s*(section|import)\\s+.*\\{\\s*$",
     "decreaseIndentPattern": "^\\s*\\}\\s*$"
   },
   "wordPattern": "(-?\\d*\\.\\d+)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"
