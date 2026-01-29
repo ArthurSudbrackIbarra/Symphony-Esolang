@@ -69,7 +69,9 @@ class Symphony_Parser:
         # Now we apply the library to the main track of the entry file.
 
         # Inject sections into main track.
-        main_lines = self._resolve_section_injections(main_lines, all_baked_sections)
+        main_lines = self._resolve_section_injections(
+            main_lines, all_baked_sections, abs_path
+        )
 
         # Apply overlays to main track.
         main_lines = self._apply_overlays(main_lines, all_baked_sections)
@@ -100,6 +102,10 @@ class Symphony_Parser:
                             )
                         main_labels.add(t.label_name)
                 score_matrix.append(tokens)
+
+        # Ensure at least one [start] macro exists in the main score.
+        if not any(isinstance(t, Start_Token) for line in score_matrix for t in line):
+            self._raise_error("No [start] macro found in main score.")
 
         # --- STEP 5: SECTION TOKENIZATION ---
         final_sections_tokens: Dict[str, List[List[Base_Token]]] = {}
@@ -161,10 +167,12 @@ class Symphony_Parser:
         )
 
         # Expand empty lines macros on the local content.
-        expanded_lines = self._expand_empty_lines_macro(remaining_lines)
+        expanded_lines = self._expand_empty_lines_macro(remaining_lines, abs_path)
 
         # Extract local sections from the main track.
-        main_track_lines, local_sections = self._extract_sections(expanded_lines)
+        main_track_lines, local_sections = self._extract_sections(
+            expanded_lines, abs_path
+        )
 
         # Merge local sections into the imported sections.
         # We allow local sections to override imported ones with the same name.
@@ -174,7 +182,7 @@ class Symphony_Parser:
         # Validate that the reserved main section name is not used.
         if INTERPRETER_MAIN_SECTION_NAME in combined_sections:
             self._raise_error(
-                f"Section name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used."
+                f"Section name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used, in file '{file_path}'."
             )
 
         # Bake the sections to resolve injections and overlays.
@@ -182,7 +190,7 @@ class Symphony_Parser:
         for section_name in list(combined_sections.keys()):
             raw_content = combined_sections[section_name]
             baked_content = self._resolve_section_injections(
-                raw_content, combined_sections
+                raw_content, combined_sections, abs_path
             )
             baked_content = self._apply_overlays(baked_content, combined_sections)
             final_baked_sections[section_name] = baked_content
@@ -191,33 +199,43 @@ class Symphony_Parser:
 
         return main_track_lines, final_baked_sections
 
-    def _resolve_import_path(self, base_dir: str, rel_path: str) -> str:
+    def _resolve_import_path(
+        self, base_dir: str, rel_path: str, requester_path: str
+    ) -> str:
         """
-        Resolves the absolute path of the import.
-        Tries default extensions (.symphony, .sypy) if no extension is provided.
+        Resolves the absolute path of an import relative to the base directory.
+        Checks for exact matches first, then tries default Symphony extensions.
         """
-        # If the path already has an extension, verify it exists directly.
-        if os.path.splitext(rel_path)[1]:
-            candidate = os.path.join(base_dir, rel_path)
-            if os.path.exists(candidate):
-                return candidate
-            self._raise_error(f"Import not found: '{rel_path}'")
+        resolved_path = None
+        candidate_exact = os.path.join(base_dir, rel_path)
 
-        # Try appending .symphony first.
-        candidate_symphony = os.path.join(
-            base_dir, f"{rel_path}{SYMPHONY_FILE_EXTENSION}"
-        )
-        if os.path.exists(candidate_symphony):
-            return candidate_symphony
+        # Check if the exact path provided exists.
+        if os.path.exists(candidate_exact) and os.path.isfile(candidate_exact):
+            resolved_path = candidate_exact
 
-        # Try appending .sypy second.
-        candidate_sypy = os.path.join(
-            base_dir, f"{rel_path}{SYMPHONY_FILE_EXTENSION_SHORT}"
-        )
-        if os.path.exists(candidate_sypy):
-            return candidate_sypy
+        # If not found and no extension was provided, try the default extensions.
+        elif not os.path.splitext(rel_path)[1]:
+            for ext in [SYMPHONY_FILE_EXTENSION, SYMPHONY_FILE_EXTENSION_SHORT]:
+                candidate = os.path.join(base_dir, f"{rel_path}{ext}")
+                if os.path.exists(candidate) and os.path.isfile(candidate):
+                    resolved_path = candidate
+                    break
 
-        self._raise_error(f"Import not found: '{rel_path}'.")
+        # If we couldn't find the file at all, raise the existence error.
+        if not resolved_path:
+            self._raise_error(
+                f"Import Error: File '{rel_path}' not found (referenced by '{requester_path}')."
+            )
+
+        # Validate that the resolved file has a permitted extension.
+        _, ext = os.path.splitext(resolved_path)
+        if ext not in [SYMPHONY_FILE_EXTENSION, SYMPHONY_FILE_EXTENSION_SHORT]:
+            self._raise_error(
+                f"Import Error: File '{os.path.basename(resolved_path)}' has an invalid extension '{ext}'. "
+                f"Only {SYMPHONY_FILE_EXTENSION} and {SYMPHONY_FILE_EXTENSION_SHORT} are supported (referenced by '{requester_path}')."
+            )
+
+        return resolved_path
 
     def _handle_imports(
         self, lines: List[str], current_file_path: str, visited_paths: Set[str]
@@ -235,7 +253,7 @@ class Symphony_Parser:
         import_buffer = ""
         in_import_block = False
 
-        for line_idx, line in enumerate(lines):
+        for line in lines:
             clean_line = line.split("//", 1)[0].strip()
 
             # Skip strictly empty lines (or lines that are just comments).
@@ -252,8 +270,7 @@ class Symphony_Parser:
             if is_start_of_import or in_import_block:
                 if imports_finished:
                     self._raise_error(
-                        "Imports must be defined at the very top of the file before any other code.",
-                        line_idx=line_idx,
+                        f"Imports must be defined at the top of the file, but an import was found after code had already started in '{current_file_path}'."
                     )
 
                 # Accumulate the line into the buffer.
@@ -278,12 +295,16 @@ class Symphony_Parser:
                 )
 
                 if not match:
-                    self._raise_error("Invalid import syntax.", line_idx=line_idx)
+                    self._raise_error(
+                        f"Invalid import syntax detected in '{current_file_path}'. Verify the path is quoted and braces are balanced."
+                    )
 
                 rel_path = match.group(1)
                 specific_sections_str = match.group(2)
 
-                target_path = self._resolve_import_path(base_dir, rel_path)
+                target_path = self._resolve_import_path(
+                    base_dir, rel_path, current_file_path
+                )
 
                 # Recursively parse the target file.
                 _, sections_from_target = self._parse_source_structure(
@@ -298,8 +319,7 @@ class Symphony_Parser:
                     for name in requested_names:
                         if name not in sections_from_target:
                             self._raise_error(
-                                f"Import Error: Section '{name}' not found in '{rel_path}'.",
-                                line_idx=line_idx,
+                                f"Import Error: Section '{name}' not found in '{rel_path}' (referenced by '{current_file_path}')."
                             )
                         imported_sections_total[name] = sections_from_target[name]
                 else:
@@ -315,7 +335,9 @@ class Symphony_Parser:
 
         # Ensure we didn't end the file inside an open import block.
         if in_import_block:
-            self._raise_error("Unexpected end of file while parsing import block.")
+            self._raise_error(
+                f"An import block was left open (missing '}}') at the end of '{current_file_path}'."
+            )
 
         return cleaned_lines, imported_sections_total
 
@@ -328,16 +350,26 @@ class Symphony_Parser:
         message: str,
         section_name: Union[str, None] = None,
         line_idx: Union[int, None] = None,
+        file_path: Union[str, None] = None,
     ):
-        """Helper to raise a SyntaxError with context."""
-        if line_idx is not None and section_name is not None:
-            prefix = f"Line {(line_idx + 1)} in section '{section_name}': "
-        elif section_name is not None:
-            prefix = f"In section '{section_name}': "
-        elif line_idx is not None:
-            prefix = f"Line {(line_idx + 1)}: "
+        """
+        Constructs and raises a SyntaxError with detailed contextual information.
+        The error message includes the file path, section, and line number where available.
+        """
+        context_parts = []
+
+        if file_path:
+            context_parts.append(f"File '{file_path}'")
+        if section_name:
+            context_parts.append(f"Section '{section_name}'")
+        if line_idx is not None:
+            context_parts.append(f"Line {line_idx + 1}")
+
+        if context_parts:
+            prefix = ", ".join(context_parts) + ": "
         else:
             prefix = ""
+
         raise SyntaxError(f"{prefix}{message}")
 
     def _validate_positive_integer(
@@ -346,6 +378,7 @@ class Symphony_Parser:
         instruction_name: str,
         section_name: Union[str, None] = None,
         line_idx: Union[int, None] = None,
+        file_path: Union[str, None] = None,
     ):
         """Helper to validate if a string is a positive integer."""
         if not value.isdigit() or int(value) <= 0:
@@ -353,6 +386,7 @@ class Symphony_Parser:
                 f"{instruction_name} expects a positive integer, got '{value}'.",
                 section_name,
                 line_idx,
+                file_path,
             )
 
     def _validate_non_negative_integer(
@@ -361,6 +395,7 @@ class Symphony_Parser:
         instruction_name: str,
         section_name: Union[str, None] = None,
         line_idx: Union[int, None] = None,
+        file_path: Union[str, None] = None,
     ):
         """Helper to validate if a string is a non-negative integer."""
         if not value.isdigit() or int(value) < 0:
@@ -368,6 +403,7 @@ class Symphony_Parser:
                 f"{instruction_name} expects a non-negative integer, got '{value}'.",
                 section_name,
                 line_idx,
+                file_path,
             )
 
     def _validate_range_integer(
@@ -378,6 +414,7 @@ class Symphony_Parser:
         instruction_name: str,
         section_name: Union[str, None] = None,
         line_idx: Union[int, None] = None,
+        file_path: Union[str, None] = None,
     ):
         """Helper to validate if a string is an integer within a specific range."""
         if not value.isdigit() or (int(value) < min_value or int(value) > max_value):
@@ -385,20 +422,21 @@ class Symphony_Parser:
                 f"{instruction_name} expects an integer between {min_value} and {max_value}, got '{value}'.",
                 section_name,
                 line_idx,
+                file_path,
             )
 
     # =========================================================================
     # PRE-PROCESSING HELPERS
     # =========================================================================
 
-    def _expand_empty_lines_macro(self, lines: List[str]) -> List[str]:
+    def _expand_empty_lines_macro(self, lines: List[str], file_path: str) -> List[str]:
         """
         Scans for (empty-lines N). If found (and not commented out), it effectively
         replaces that line (and subsequent virtual lines) with N empty strings.
         """
         new_lines = []
 
-        for line_idx, line in enumerate(lines):
+        for line in lines:
             # Remove comments.
             content = line.split("//", 1)[0].strip()
 
@@ -414,8 +452,8 @@ class Symphony_Parser:
                 )
                 if not match:
                     self._raise_error(
-                        "'(empty-lines N)' macro must be the only instruction on the line.",
-                        line_idx=line_idx,
+                        f"'(empty-lines N)' macro must be the only instruction on the line.",
+                        file_path=file_path,
                     )
 
                 arg = match.group(1).strip()
@@ -424,7 +462,7 @@ class Symphony_Parser:
                 if not arg.isdigit() or int(arg) <= 0:
                     self._raise_error(
                         f"(empty-lines) argument must be a positive integer, got '{arg}'.",
-                        line_idx=line_idx,
+                        file_path=file_path,
                     )
 
                 count = int(arg)
@@ -437,7 +475,7 @@ class Symphony_Parser:
         return new_lines
 
     def _extract_sections(
-        self, lines: List[str]
+        self, lines: List[str], file_path: str
     ) -> Tuple[List[str], Dict[str, List[str]]]:
         """
         Extracts 'section name { ... }' blocks.
@@ -465,6 +503,7 @@ class Symphony_Parser:
                     self._raise_error(
                         f"Found nested section '{start_match.group(1)}' inside '{recording_section_name}'. "
                         f"Nesting is not supported.",
+                        file_path=file_path,
                     )
 
                 recording_section_name = start_match.group(1)
@@ -509,12 +548,13 @@ class Symphony_Parser:
         if recording_section_name is not None:
             self._raise_error(
                 f"Section '{recording_section_name}' was never closed, missing '}}'.",
+                file_path=file_path,
             )
 
         return cleaned_lines, sections
 
     def _resolve_section_injections(
-        self, lines: List[str], sections: Dict[str, List[str]]
+        self, lines: List[str], sections: Dict[str, List[str]], file_path: str
     ) -> List[str]:
         """
         Scans for (inject section_name). Replaces the line containing the macro
@@ -538,12 +578,14 @@ class Symphony_Parser:
                 if not match:
                     self._raise_error(
                         "'(inject section_name)' macros must be placed alone on their line.",
+                        file_path=file_path,
                     )
 
                 section_name = match.group(1)
                 if section_name not in sections:
                     self._raise_error(
                         f"Section '{section_name}' not defined for (inject).",
+                        file_path=file_path,
                     )
 
                 # Inject section contents.
@@ -755,6 +797,7 @@ class Symphony_Parser:
         line: str,
         section_name: Union[str, None] = None,
         line_idx: Union[int, None] = None,
+        file_path: Union[str, None] = None,
     ) -> List[Base_Token]:
         """Parses a single line of text into a list of Base_Tokens."""
         clean_line = line.split("//", 1)[0].strip()
@@ -779,7 +822,9 @@ class Symphony_Parser:
 
         line_tokens = []
         for segment in segments:
-            token = self.parse_single_instruction(segment, section_name, line_idx)
+            token = self.parse_single_instruction(
+                segment, section_name, line_idx, file_path
+            )
             if token is not None:
                 line_tokens.append(token)
 
@@ -790,6 +835,7 @@ class Symphony_Parser:
         text: str,
         section_name: Union[str, None] = None,
         line_idx: Union[int, None] = None,
+        file_path: Union[str, None] = None,
     ) -> Union[Base_Token, None]:
         """Parses a single block."""
         text = text.strip()
@@ -813,6 +859,7 @@ class Symphony_Parser:
                         "[start] macro does not take any arguments.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 return Start_Token()
             if head == "end":
@@ -821,11 +868,12 @@ class Symphony_Parser:
                         "[end] macro does not take any arguments.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 return End_Token()
             if head == "wait":
                 self._validate_positive_integer(
-                    parts[1], "[wait]", section_name, line_idx
+                    parts[1], "[wait]", section_name, line_idx, file_path
                 )
                 return Wait_Token(int(parts[1]))
             if head == "set-bpm":
@@ -838,36 +886,59 @@ class Symphony_Parser:
                         "[set-bpm] expects a positive integer or 'off'.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 return Set_BPM_Token(bpm)
             if head == "wait-beat":
                 self._validate_positive_integer(
-                    parts[1], "[wait-beat]", section_name, line_idx
+                    parts[1], "[wait-beat]", section_name, line_idx, file_path
                 )
                 return Wait_Beat_Token(int(parts[1]))
             if head == "set-default-octave":
                 self._validate_range_integer(
-                    parts[1], -1, 9, "[set-default-octave]", section_name, line_idx
+                    parts[1],
+                    -1,
+                    9,
+                    "[set-default-octave]",
+                    section_name,
+                    line_idx,
+                    file_path,
                 )
                 return Set_Default_Octave_Token(int(parts[1]))
             if head == "set-default-duration":
                 self._validate_non_negative_integer(
-                    parts[1], "[set-default-duration]", section_name, line_idx
+                    parts[1],
+                    "[set-default-duration]",
+                    section_name,
+                    line_idx,
+                    file_path,
                 )
                 return Set_Default_Duration_Token(int(parts[1]))
             if head == "set-default-velocity":
                 self._validate_range_integer(
-                    parts[1], 0, 127, "[set-default-velocity]", section_name, line_idx
+                    parts[1],
+                    0,
+                    127,
+                    "[set-default-velocity]",
+                    section_name,
+                    line_idx,
+                    file_path,
                 )
                 return Set_Default_Velocity_Token(int(parts[1]))
             if head == "set-default-instrument":
                 self._validate_range_integer(
-                    parts[1], 0, 127, "[set-default-instrument]", section_name, line_idx
+                    parts[1],
+                    0,
+                    127,
+                    "[set-default-instrument]",
+                    section_name,
+                    line_idx,
+                    file_path,
                 )
                 return Set_Default_Instrument_Token(int(parts[1]))
             if head == "set-resolution":
                 self._validate_positive_integer(
-                    parts[1], "[set-resolution]", section_name, line_idx
+                    parts[1], "[set-resolution]", section_name, line_idx, file_path
                 )
                 return Set_Resolution_Token(int(parts[1]))
 
@@ -884,6 +955,7 @@ class Symphony_Parser:
                             "[force-octave] expects an integer between -1 and 9 or 'off'.",
                             section_name,
                             line_idx,
+                            file_path,
                         )
                 return Force_Octave_Token(enable, octave)
 
@@ -900,6 +972,7 @@ class Symphony_Parser:
                             "[force-duration] expects a non-negative integer or 'off'.",
                             section_name,
                             line_idx,
+                            file_path,
                         )
                 return Force_Duration_Token(enable, duration_ms)
 
@@ -916,6 +989,7 @@ class Symphony_Parser:
                             "[force-velocity] expects an integer between 0 and 127 or 'off'.",
                             section_name,
                             line_idx,
+                            file_path,
                         )
                 return Force_Velocity_Token(enable, velocity)
 
@@ -932,12 +1006,13 @@ class Symphony_Parser:
                             "[force-instrument] expects an integer between 0 and 127 or 'off'.",
                             section_name,
                             line_idx,
+                            file_path,
                         )
                 return Force_Instrument_Token(enable, instrument_id)
 
             if head == "add-octave":
                 self._validate_range_integer(
-                    parts[1], -10, 10, "[add-octave]", section_name, line_idx
+                    parts[1], -10, 10, "[add-octave]", section_name, line_idx, file_path
                 )
                 return Add_Octave_Token(int(parts[1]))
             if head == "add-duration":
@@ -946,11 +1021,18 @@ class Symphony_Parser:
                         "[add-duration] expects an integer value.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 return Add_Duration_Token(int(parts[1]))
             if head == "add-velocity":
                 self._validate_range_integer(
-                    parts[1], -127, 127, "[add-velocity]", section_name, line_idx
+                    parts[1],
+                    -127,
+                    127,
+                    "[add-velocity]",
+                    section_name,
+                    line_idx,
+                    file_path,
                 )
                 return Add_Velocity_Token(int(parts[1]))
 
@@ -961,6 +1043,7 @@ class Symphony_Parser:
                         "[call] expects a section name to call.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 repeat_count = 1
                 if len(parts) > 2:
@@ -971,6 +1054,7 @@ class Symphony_Parser:
                             "[call] repeat count must be a positive integer.",
                             section_name,
                             line_idx,
+                            file_path,
                         )
                 return Call_Token(section_name, repeat_count)
 
@@ -980,11 +1064,15 @@ class Symphony_Parser:
                         "[exit] macro does not take any arguments.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 return Exit_Token()
 
             self._raise_error(
-                f"Unknown macro instruction '[{head}]'.", section_name, line_idx
+                f"Unknown macro instruction '[{head}]'.",
+                section_name,
+                line_idx,
+                file_path,
             )
 
         # --- 2. Handle Notes and Drums ---
@@ -1010,6 +1098,7 @@ class Symphony_Parser:
                         f"Velocity must be between 0 and 127, got '{p_lower[1:]}'.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 velocity = int(p_lower[1:])
             elif p_lower.startswith("d"):
@@ -1018,6 +1107,7 @@ class Symphony_Parser:
                         f"Duration must be a non-negative integer, got '{p_lower[1:]}'.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 duration = int(p_lower[1:])
             elif p_lower.startswith("i"):
@@ -1026,6 +1116,7 @@ class Symphony_Parser:
                         f"Instrument ID must be between 0 and 127, got '{p_lower[1:]}'.",
                         section_name,
                         line_idx,
+                        file_path,
                     )
                 instrument_id = int(p_lower[1:])
             elif p_lower.startswith(":") and p_lower.endswith(":"):
@@ -1035,6 +1126,7 @@ class Symphony_Parser:
                         f"Invalid target label name. Must be a valid identifier (alphanumeric and underscores, not starting with a digit).",
                         section_name,
                         line_idx,
+                        file_path,
                     )
 
         # --- Handle Percussion Notes ---
@@ -1045,6 +1137,7 @@ class Symphony_Parser:
                     f"Percussion note number must be between 35 and 81, got '{note_num_str}'.",
                     section_name,
                     line_idx,
+                    file_path,
                 )
 
             note_number = int(note_num_str)
@@ -1066,6 +1159,7 @@ class Symphony_Parser:
                 f"Unrecognized instruction or invalid format: '{text}', please check your syntax.",
                 section_name,
                 line_idx,
+                file_path,
             )
 
         note_letter = note_match.group(1).upper()
@@ -1097,6 +1191,7 @@ class Symphony_Parser:
                     f"{note_name} notes must have a target label specified with :label:.",
                     section_name,
                     line_idx,
+                    file_path,
                 )
             token_cls = A_Note_Token if pitch == Pitch.A else A_Sharp_Note_Token
             return token_cls(config, target_label)
