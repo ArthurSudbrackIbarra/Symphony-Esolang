@@ -1,13 +1,13 @@
 // Built-in math library for Symphony.
 
 section increment {
-    c          // Push 1
-    d          // Add
+    c          // Push 1.
+    d          // Add.
 }
 
 section decrement {
-    c v30      // Push -1
-    d          // Add
+    c v30      // Push -1.
+    d          // Add.
 }
 
 section square_root {
