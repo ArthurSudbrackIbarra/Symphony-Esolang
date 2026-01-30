@@ -668,12 +668,6 @@ class Symphony_Interpreter:
         for s_name, s_matrix in self.sections.items():
             map_matrix_labels(s_matrix, s_name)
 
-        # Check for [start] token (search main matrix only).
-        if not any(
-            any(isinstance(t, Start_Token) for t in row) for row in self.current_matrix
-        ):
-            raise RuntimeError("No [start] instruction found.")
-
         start_time = time.perf_counter()
         current_beat_cursor = 0.0
         self.instruction_pointer = 0

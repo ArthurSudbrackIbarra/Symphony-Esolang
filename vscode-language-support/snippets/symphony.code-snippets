@@ -1,13 +1,13 @@
 {
-  "Import": {
+  "Import Global": {
     "prefix": "import",
+    "body": ["import \"${1:file.symphony}\""],
+    "description": "Imports all sections from another Symphony file.",
+  },
+  "Import Selective": {
+    "prefix": "import-selective",
     "body": ["import \"${1:./file.symphony}\" {", "\t${2:section_1},", "}"],
     "description": "Imports specific sections from another Symphony file.",
-  },
-  "Import All": {
-    "prefix": "import-all",
-    "body": ["import \"${1:./file.symphony}\""],
-    "description": "Imports all sections from another Symphony file.",
   },
   "Section Definition": {
     "prefix": "section",

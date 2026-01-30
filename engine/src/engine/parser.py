@@ -74,7 +74,7 @@ class Symphony_Parser:
         )
 
         # Apply overlays to main track.
-        main_lines = self._apply_overlays(main_lines, all_baked_sections)
+        main_lines = self._apply_overlays(main_lines, all_baked_sections, abs_path)
 
         # --- STEP 3: SANITIZATION  ---
         sanitized_lines = []
@@ -90,15 +90,14 @@ class Symphony_Parser:
         score_matrix: List[List[Base_Token]] = []
         main_labels = set()
 
-        for line_idx, line in enumerate(sanitized_lines):
-            tokens = self.parse_line(line, line_idx=line_idx)
+        for line in sanitized_lines:
+            tokens = self.parse_line(line)
             if tokens:
                 for t in tokens:
                     if isinstance(t, Label_Token):
                         if t.label_name in main_labels:
                             self._raise_error(
                                 f"Duplicate label: ':{t.label_name}:' redefined in main score.",
-                                line_idx=line_idx,
                             )
                         main_labels.add(t.label_name)
                 score_matrix.append(tokens)
@@ -114,8 +113,8 @@ class Symphony_Parser:
             section_token_matrix: List[List[Base_Token]] = []
             section_labels = set()
 
-            for row_idx, line in enumerate(section_lines):
-                tokens = self.parse_line(line, section_name, row_idx)
+            for line in section_lines:
+                tokens = self.parse_line(line, section_name)
                 if tokens:
                     for t in tokens:
                         if isinstance(t, Label_Token):
@@ -123,7 +122,6 @@ class Symphony_Parser:
                                 self._raise_error(
                                     f"Duplicate label: ':{t.label_name}:'.",
                                     section_name,
-                                    row_idx,
                                 )
                             section_labels.add(t.label_name)
                     section_token_matrix.append(tokens)
@@ -192,7 +190,9 @@ class Symphony_Parser:
             baked_content = self._resolve_section_injections(
                 raw_content, combined_sections, abs_path
             )
-            baked_content = self._apply_overlays(baked_content, combined_sections)
+            baked_content = self._apply_overlays(
+                baked_content, combined_sections, abs_path
+            )
             final_baked_sections[section_name] = baked_content
 
         visited_paths.remove(abs_path)
@@ -557,8 +557,9 @@ class Symphony_Parser:
         self, lines: List[str], sections: Dict[str, List[str]], file_path: str
     ) -> List[str]:
         """
-        Scans for (inject section_name). Replaces the line containing the macro
-        with the full contents of that section.
+        Scans for (inject section_name count). Replaces the line containing the macro
+        with the full contents of that section, optionally repeated *count* times.
+        Defaults to 1 if count is not provided.
         """
         final_lines = []
         for line in lines:
@@ -572,24 +573,41 @@ class Symphony_Parser:
 
             # If inject appears anywhere, it must be valid and alone.
             if "inject" in content.lower():
+                # Regex captures: 1 = SectionName, 2 = (Optional) Count.
                 match = re.fullmatch(
-                    r"\(inject\s+([^\s()]+)\);*", content, re.IGNORECASE
+                    r"\(inject\s+([^\s()]+)(?:\s+([^\s()]+))?\);*",
+                    content,
+                    re.IGNORECASE,
                 )
                 if not match:
                     self._raise_error(
-                        "'(inject section_name)' macros must be placed alone on their line.",
+                        "(inject) macros must be placed alone on their own line.",
                         file_path=file_path,
                     )
 
                 section_name = match.group(1)
+                count_arg = match.group(2)
+
+                # Validate Section Existence
                 if section_name not in sections:
                     self._raise_error(
                         f"Section '{section_name}' not defined for (inject).",
                         file_path=file_path,
                     )
 
-                # Inject section contents.
-                final_lines.extend(sections[section_name])
+                # Determine Repetition Count
+                repeat_count = 1
+                if count_arg:
+                    self._validate_positive_integer(
+                        count_arg,
+                        "(inject) count",
+                        file_path=file_path,
+                    )
+                    repeat_count = int(count_arg)
+
+                # Inject section contents repeated N times.
+                injected_content = sections[section_name] * repeat_count
+                final_lines.extend(injected_content)
                 continue
 
             # Normal line.
@@ -598,7 +616,7 @@ class Symphony_Parser:
         return final_lines
 
     def _apply_overlays(
-        self, lines: List[str], sections: Dict[str, List[str]]
+        self, lines: List[str], sections: Dict[str, List[str]], file_path: str
     ) -> List[str]:
         """
         Iterates through the main lines. Handles (overlay) instructions to update active overlays.
@@ -617,19 +635,30 @@ class Symphony_Parser:
 
             # --- 1. Detect and Process (overlay) Instructions ---
             # Finds all (overlay ...) tags in the executable content part.
+            # Captures: group(1)=name, group(2)=arg (optional).
             overlay_matches = re.findall(
-                r"\(overlay\s+([\w\d]+)(?:\s+([\w\d]+))?\)", content_part, re.IGNORECASE
+                r"\(overlay\s+([^\s()]+)(?:\s+([^\s()]+))?\)",
+                content_part,
+                re.IGNORECASE,
             )
 
             processed_content = content_part
             pending_merges_updates = []
 
             for section_name, mode_arg in overlay_matches:
-                # Determine mode.
+                # Check if section exists.
+                if section_name not in sections:
+                    self._raise_error(
+                        f"Cannot overlay section '{section_name}': Section not defined.",
+                        file_path=file_path,
+                    )
+
+                # Determine mode and count.
                 mode = "count"
                 count = 1
 
                 if not mode_arg:
+                    # Default: (overlay name) -> play once.
                     pass
                 elif mode_arg.lower() == "on":
                     mode = "on"
@@ -638,8 +667,19 @@ class Symphony_Parser:
                     mode = "off"
                     count = 0
                 elif mode_arg.isdigit():
+                    # Must be a positive integer if not 'on'/'off'.
+                    self._validate_positive_integer(
+                        mode_arg,
+                        "(overlay) count",
+                        file_path=file_path,
+                    )
                     mode = "count"
                     count = int(mode_arg)
+                else:
+                    self._raise_error(
+                        f"Invalid (overlay) argument '{mode_arg}'. Must be 'on', 'off', or a positive integer.",
+                        file_path=file_path,
+                    )
 
                 pending_merges_updates.append(
                     {"name": section_name, "mode": mode, "count": count}
@@ -670,6 +710,7 @@ class Symphony_Parser:
                     name = merge["name"]
                     idx = merge["row_idx"]
 
+                    # Safety check, though validation above ensures name exists in sections
                     if name in sections and idx < len(sections[name]):
                         section_line = sections[name][idx]
 

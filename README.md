@@ -292,6 +292,55 @@ d // Will play d + p36 v90 + p49 + g1 i33 v60 d800.
 e // Will play e + p36 v110 + c2 i33 v60 (the section content loops)...
 ```
 
+## 📦 Imports
+
+As your Symphony projects grow from simple melodies into complex orchestral pieces, you may want to organize your code into multiple files. Imports allow you to build a library of reusable sections — like a repertoire of drum patterns or math routines—that can be shared across different scores.
+
+### Import Syntax
+
+There are two ways to bring external sections into your current file:
+
+#### **A. Selective Import**
+
+Use this when you only need specific "blueprints" from a library. This keeps your namespace clean.
+
+```text
+import "cymbals.symphony" {
+    heavy_crash,
+    soft_ride
+}
+
+[call heavy_crash]
+```
+
+#### **B. Global Import**
+
+Use this to import **every** section defined in the target file.
+
+```text
+import "piano_melodies.symphony"
+
+(inject piano_intro)
+(inject piano_outro)
+```
+
+### Path Resolution
+
+Symphony looks for files relative to the file currently doing the importing. You can include or omit the file extension; the interpreter will automatically check for `.symphony` and `.sypy`.
+
+```text
+import "./utils/math"          // Looks for math.symphony or math.sypy.
+import "../drums/snares.sypy"  // Explicit path and extension.
+```
+
+### Dependency Chains
+
+Symphony supports transitive imports. If your main file imports **Section A** from `file_1`, and **Section A** relies on **Section B** (which is imported from `file_2`), Symphony will automatically resolve the entire chain. You will have access to everything required to perform the requested logic.
+
+### Section Overriding
+
+In the event of a name collision (two sections having the same name), Symphony follows a **"Top-Level Priority"** rule. The section defined in the file "closest" to the main performance takes precedence.
+
 ## 🛠 The Instruction Set
 
 In Symphony, the **Pitch** (C-B) determines the category, while **Velocity** and **Duration** determine the specific operation.
@@ -340,7 +389,7 @@ Performs logical operations or unary transformations.
 
 > In Symphony, positive numbers are considered `True` and zero or negative numbers are considered `False` for logical operations.
 
-> Logical instructions like AND/OR/NOT will push either `1.0` (True) or `0.0` (False) onto the stack.
+> Logical instructions like **AND/OR/NOT** will push either `1.0` (True) or `0.0` (False) onto the stack.
 
 ### Notes F/F#/G♭: The Voice (I/O)
 
@@ -502,7 +551,7 @@ Inserts a specific number of empty beats (rests) into the track. This is the pri
 
   _Result: Plays C4, waits for 3 beats of silence, then plays G4._
 
-#### `(inject <section_name>)`
+#### `(inject <section_name> <count>)`
 
 Acts as a "template expander." It takes the entire body of a defined `section` and injects it directly into the main track at that exact location.
 
@@ -510,8 +559,8 @@ Acts as a "template expander." It takes the entire body of a defined `section` a
 - **Example:**
 
   ```text
-  (inject drum_intro)
-  (inject verse_melody)
+  (inject drum_intro)       // Injects the 'drum_intro' section once.
+  (inject verse_melody 3)   // Injects the 'verse_melody' section three times.
   ```
 
   _Result: The parser expands these into the full raw instructions defined in those sections._

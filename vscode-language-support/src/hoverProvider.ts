@@ -1,4 +1,9 @@
 import * as vscode from "vscode";
+import {
+  SYMPHONY_FILE_EXTENSION,
+  SYMPHONY_FILE_EXTENSION_SHORT,
+  resolveImportPath,
+} from "./shared";
 
 export class SymphonyHoverProvider implements vscode.HoverProvider {
   provideHover(
@@ -77,13 +82,48 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     // ---------------------------------------------------------
     // D. HANDLE IMPORTS
     // ---------------------------------------------------------
+
     if (lineText.trim().startsWith("import")) {
+      // Handle the keyword "import".
       if (cleanWord === "import") {
         return new vscode.Hover(
           new vscode.MarkdownString(
-            `**Import Keyword**\n\nBrings in external Symphony files and their sections for use in the current file.`,
+            `**Import Keyword**\n\nBrings in external Symphony files and their sections.`,
           ),
         );
+      }
+
+      // Handle the Path String (e.g. "cymbals").
+      // Matches: import "something" OR import "something" { ... }
+      const pathRegex = /import\s+"([^"]+)"/;
+      const match = pathRegex.exec(lineText);
+
+      if (match) {
+        const importPath = match[1];
+        // Calculate start and end positions of the quote content.
+        const startCol = lineText.indexOf(importPath);
+        const endCol = startCol + importPath.length;
+
+        // Check if cursor is inside the quotes.
+        if (position.character >= startCol && position.character <= endCol) {
+          const resolvedPath = resolveImportPath(document.fileName, importPath);
+
+          if (resolvedPath) {
+            const md = new vscode.MarkdownString();
+            md.appendMarkdown(`**Import Path**\n\n`);
+            // Creates a clickable file link in the hover tooltip.
+            md.appendMarkdown(
+              `Path: [${resolvedPath}](${vscode.Uri.file(resolvedPath)})`,
+            );
+            return new vscode.Hover(md);
+          } else {
+            return new vscode.Hover(
+              new vscode.MarkdownString(
+                `**Import Error**: File not found.\n\nTried: \`${importPath}${SYMPHONY_FILE_EXTENSION}\`, \`${importPath}${SYMPHONY_FILE_EXTENSION_SHORT}\``,
+              ),
+            );
+          }
+        }
       }
     }
 
