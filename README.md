@@ -329,8 +329,8 @@ import "piano_melodies.symphony"
 Symphony includes built-in libraries that provide common utilities (_DONE_) and musical patterns (_TO-DO_). You can import these libraries by name, without specifying a file extension or path.
 
 ```text
-import "math"       // Math utilities.
-import "strings"    // String manipulation functions.
+import "math"       // (Built-in) Math utilities.
+import "strings"    // (Built-in) String manipulation functions.
 
 c v100              // Push 10 onto the stack.
 [call square_root]  // Call a section from the math library.
@@ -344,9 +344,11 @@ You can browse the available built-in libraries in the [`libs`](engine/src/engin
 Symphony looks for files relative to the file currently doing the importing. You can include or omit the file extension; the interpreter will automatically check for `.symphony` and `.sypy`.
 
 ```text
-import "./utils/math"          // Looks for math.symphony or math.sypy.
-import "../drums/snares.sypy"  // Explicit path and extension.
+import "./utils/helpers"        // Looks for helpers.symphony or helpers.sypy.
+import "../drums/snares.sypy"   // Explicit path and extension.
 ```
+
+> ⚠️ **Note:** If you import a local file **without specifying the extension**, make sure its name **does not conflict with any built-in library names**. To avoid ambiguity, it's recommended to always use the full file name with extension (e.g., `.symphony` or `.sypy`) for local imports.
 
 ### Dependency Chains
 
