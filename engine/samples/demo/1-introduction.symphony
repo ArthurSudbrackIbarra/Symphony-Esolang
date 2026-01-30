@@ -10,11 +10,11 @@
 // - v: Velocity (how strong the note is played).
 // - d: Duration (how long the note lasts, in milliseconds).
 
-a               // Play the note A with default velocity and duration.
-a2              // Specify the octave.
+c               // Play the note C with default velocity and duration.
+c2              // Specify the octave.
 
 f#3             // Use '#' for sharp notes.
-Bb4             // Use 'b' for flat notes.
+Db4             // Use 'b' for flat notes.
 
 c5 v100 d500    // Play C in the 5th octave with velocity 100 and duration 500ms.
 
