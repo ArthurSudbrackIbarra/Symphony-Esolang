@@ -8,44 +8,24 @@ import sys
 import json
 from datetime import datetime
 import pygame.midi
-from engine.constants import SYMPHONY_FILE_EXTENSION, SYMPHONY_FILE_EXTENSION_SHORT
+from engine.constants import (
+    DEMO_SAMPLES_DIR,
+    MUSIC_SAMPLES_DIR,
+    PROGRAM_SAMPLES_DIR,
+    USER_CONFIG_FILE,
+    USER_LOGS_DIR,
+    USER_MIDI_INPUT_DIR,
+    USER_SYMPHONY_DIR,
+    USER_RECORDINGS_DIR,
+    SYMPHONY_FILE_EXTENSION,
+    SYMPHONY_FILE_EXTENSION_SHORT,
+)
 from engine.tokens import A_Note_Token, B_Note_Token, C_Note_Token
 from engine.parser import Symphony_Parser
 from engine.interpreter import Symphony_Interpreter, Symphony_Interpreter_Print_Config
 from engine.midi import Symphony_Midi_Manager
 from engine.writer import Symphony_Writer
 from engine.merger import Symphony_Merger, MergeMode
-
-# --- Path Constants ---
-
-# Get the directory of this python file to anchor our relative paths.
-script_dir = os.path.dirname(os.path.abspath(__file__))
-
-# Define standard directories.
-DEMO_SAMPLES_DIR = os.path.abspath(
-    os.path.join(script_dir, "..", "..", "samples", "demo")
-)
-MUSIC_SAMPLES_DIR = os.path.abspath(
-    os.path.join(script_dir, "..", "..", "samples", "musics")
-)
-PROGRAM_SAMPLES_DIR = os.path.abspath(
-    os.path.join(script_dir, "..", "..", "samples", "programs")
-)
-
-# Dedicated user files/directories.
-USER_CONFIG_FILE = os.path.abspath(
-    os.path.join(script_dir, "..", "..", "user", "config", "config.json")
-)
-USER_LOGS_DIR = os.path.abspath(os.path.join(script_dir, "..", "..", "user", "logs"))
-USER_MIDI_INPUT_DIR = os.path.abspath(
-    os.path.join(script_dir, "..", "..", "user", "midi")
-)
-USER_SYMPHONY_DIR = os.path.abspath(
-    os.path.join(script_dir, "..", "..", "user", "symphony")
-)
-USER_RECORDINGS_DIR = os.path.abspath(
-    os.path.join(script_dir, "..", "..", "user", "recordings")
-)
 
 
 def clear_screen():

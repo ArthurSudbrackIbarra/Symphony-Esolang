@@ -1,3 +1,4 @@
+import os
 from engine.tokens import (
     Pitch,
     C_Note_Token,
@@ -14,9 +15,55 @@ from engine.tokens import (
     B_Note_Token,
 )
 
+# Get the directory of this python file to anchor our relative paths.
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Sample directories.
+DEMO_SAMPLES_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "samples", "demo")
+)
+MUSIC_SAMPLES_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "samples", "musics")
+)
+PROGRAM_SAMPLES_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "samples", "programs")
+)
+
+# Dedicated user files/directories.
+USER_CONFIG_FILE = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "config", "config.json")
+)
+USER_LOGS_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "logs")
+)
+USER_MIDI_INPUT_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "midi")
+)
+USER_SYMPHONY_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "symphony")
+)
+USER_RECORDINGS_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "recordings")
+)
+
+# Directory containing built-in Symphony libraries.
+SYMPHONY_LIBS_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "libs")
+)
+
+# Reserved names for built-in Symphony libraries.
+SYMPHONY_LIB_NAMES = [
+    "math",
+    "strings",
+]
+
 # File extensions for Symphony files.
 SYMPHONY_FILE_EXTENSION = ".symphony"
 SYMPHONY_FILE_EXTENSION_SHORT = ".sypy"
+
+# Name of the default main section in the interpreter.
+# This section is active when not inside any user-defined section.
+INTERPRETER_MAIN_SECTION_NAME = "__main__"
 
 # Maps pitch enums to MIDI note numbers.
 PITCH_MAP = {
@@ -56,6 +103,7 @@ NOTE_CLASSES_BY_PITCH = {
     Pitch.GF: F_Sharp_Note_Token,
     Pitch.AF: G_Sharp_Note_Token,
     Pitch.BF: A_Sharp_Note_Token,
+
     # Naturals.
     Pitch.C: C_Note_Token,
     Pitch.D: D_Note_Token,
@@ -64,6 +112,7 @@ NOTE_CLASSES_BY_PITCH = {
     Pitch.G: G_Note_Token,
     Pitch.A: A_Note_Token,
     Pitch.B: B_Note_Token,
+
     # Sharps.
     Pitch.CS: C_Sharp_Note_Token,
     Pitch.DS: D_Sharp_Note_Token,
@@ -111,7 +160,3 @@ SHARP_FALLBACK_MAP = {
 
 # Standard General MIDI percussion channel.
 MIDI_PERCUSSION_CHANNEL = 9
-
-# Name of the default main section in the interpreter.
-# This section is active when not inside any user-defined section.
-INTERPRETER_MAIN_SECTION_NAME = "__main__"

@@ -1,3 +1,4 @@
+import * as vscode from "vscode";
 import * as path from "path";
 import * as fs from "fs";
 
@@ -5,12 +6,44 @@ import * as fs from "fs";
 export const SYMPHONY_FILE_EXTENSION = ".symphony";
 export const SYMPHONY_FILE_EXTENSION_SHORT = ".sypy";
 
-// Resolves the absolute path of an import, trying extensions if needed.
+// Reserved names for built-in Symphony libraries.
+export const SYMPHONY_LIB_NAMES = ["math", "strings"];
+
+export function getSymphonyLibPath(libName: string): string {
+  const config = vscode.workspace.getConfiguration("symphony");
+  const symphonyRepoPath = config.get<string>("symphonyPath");
+  if (!symphonyRepoPath || symphonyRepoPath.trim() === "") {
+    throw new Error("Symphony path is not configured.");
+  }
+  const libPath = path.join(
+    symphonyRepoPath,
+    "engine",
+    "src",
+    "engine",
+    "libs",
+    `${libName}${SYMPHONY_FILE_EXTENSION}`,
+  );
+  if (!fs.existsSync(libPath)) {
+    throw new Error(`Library file not found: ${libPath}`);
+  }
+  return libPath;
+}
+
 export function resolveImportPath(
   currentFilePath: string,
   relativePath: string,
 ): string | null {
   const baseDir = path.dirname(currentFilePath);
+
+  // Check if the relative path is a reserved library name.
+  if (SYMPHONY_LIB_NAMES.includes(relativePath)) {
+    try {
+      return getSymphonyLibPath(relativePath);
+    } catch (err) {
+      return null;
+    }
+  }
+
   const exactPath = path.join(baseDir, relativePath);
 
   // Only accept the exact path if it already has a Symphony extension.

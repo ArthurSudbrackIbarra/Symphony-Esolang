@@ -324,6 +324,21 @@ import "piano_melodies.symphony"
 (inject piano_outro)
 ```
 
+#### **C. Built-in Libraries Import**
+
+Symphony includes built-in libraries that provide common utilities (_DONE_) and musical patterns (_TO-DO_). You can import these libraries by name, without specifying a file extension or path.
+
+```text
+import "math"       // Math utilities.
+import "strings"    // String manipulation functions.
+
+c v100              // Push 10 onto the stack.
+[call square_root]  // Call a section from the math library.
+f                   // Print the square root of 10.
+```
+
+You can browse the available built-in libraries in the [`libs`](engine/src/engine/libs/) directory.
+
 ### Path Resolution
 
 Symphony looks for files relative to the file currently doing the importing. You can include or omit the file extension; the interpreter will automatically check for `.symphony` and `.sypy`.

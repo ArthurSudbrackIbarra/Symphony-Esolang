@@ -172,5 +172,6 @@ d               // Add (3)
 g v120          // Swap (Stack: 3, 100)
 d v120 d1000    // Floor Division (100 // 3 = 33)
 f v100          // Prints '!' (33). Stack: []
+f v120 d1000    // Print Newline.
 
 [end]

@@ -2,6 +2,8 @@ import re
 import os
 from typing import List, Union, Dict, Tuple, Set
 from engine.constants import (
+    SYMPHONY_LIB_NAMES,
+    SYMPHONY_LIBS_DIR,
     SYMPHONY_FILE_EXTENSION,
     SYMPHONY_FILE_EXTENSION_SHORT,
     NOTE_CLASSES_BY_PITCH,
@@ -205,7 +207,24 @@ class Symphony_Parser:
         """
         Resolves the absolute path of an import relative to the base directory.
         Checks for exact matches first, then tries default Symphony extensions.
+
+        Points to internal libs if a reserved name is used.
         """
+
+        # Check for reserved library names.
+        if rel_path in SYMPHONY_LIB_NAMES:
+            candidate_lib_path = os.path.join(
+                SYMPHONY_LIBS_DIR, f"{rel_path}{SYMPHONY_FILE_EXTENSION}"
+            )
+            if os.path.exists(candidate_lib_path) and os.path.isfile(
+                candidate_lib_path
+            ):
+                return candidate_lib_path
+            else:
+                self._raise_error(
+                    f"Import Error: Library '{rel_path}' not found in internal libs (referenced by '{requester_path}')."
+                )
+
         resolved_path = None
         candidate_exact = os.path.join(base_dir, rel_path)
 
