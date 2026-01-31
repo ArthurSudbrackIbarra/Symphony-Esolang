@@ -1,0 +1,74 @@
+// === Sections With Overlays ===
+
+// This file demonstrates how to use overlays to play multiple sections simultaneously.
+
+[start]
+[set-bpm 180]
+
+section drums {
+    _p36
+    _p36
+    _p38
+    _p36
+    _p36
+    _p36
+    _p38
+    // Rest for one beat...
+}
+
+section piano {
+    _c; _e; _g
+    
+    _c; _f; _a
+
+    _d; _g; _b
+
+    _e; _g; _c4
+    // Rest for one beat...
+}
+
+section cymbals {
+    (empty-lines 6) // Rest for six beats...
+    _p49
+    // Rest for one beat...
+}
+
+// Start overlays: 'drums' and 'piano' will now play alongside the melody below.
+// - Use 'on' for an infinite loop that lasts until toggled 'off' or the program ends.
+// - Use a <number> (e.g., (overlay drums 2)) to repeat a section that many times;
+//   unlike 'on', a numbered count is guaranteed to finish even if the main track ends.
+(overlay drums on); (overlay piano on);
+_g  i62
+_a  i62
+_g  i62
+_c4 i62
+_g  i62
+_e  i62
+_c  i62;
+
+_e  i62
+_g  i62
+_f  i62
+_e  i62;
+_d  i62
+_c  i62
+_c  i62
+(overlay cymbals on)
+_g  i62
+_a  i62
+_g  i62
+_c4 i62
+_g  i62
+_b  i62
+_c4 i62 d700
+(overlay drums off); (overlay piano off); (overlay cymbals off); // Stop overlays to perform a solo violin outro.
+
+_c  i40
+_d  i40
+_e  i40
+_f  i40
+_g  i40
+_a  i40
+_b  i40
+_c4 i40
+_e  i40 d1200; _g i40 d1200; _c4 i40 d1200

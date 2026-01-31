@@ -1,0 +1,13 @@
+// === Melodic Instruments ===
+
+// The 'i' parameter specifies the instrument used to play a note.
+// Unlike the 'v' (velocity) and 'd' (duration) parameters, it only affects the sound
+// and does not influence the instruction logic (maybe in future versions?).
+
+[start]
+
+c i0    // Instrument 0: Grand Piano
+c i24   // Instrument 24: Nylon Guitar
+c i40   // Instrument 40: Violin
+c i56   // Instrument 56: Trumpet
+c i73   // Instrument 73: Flute

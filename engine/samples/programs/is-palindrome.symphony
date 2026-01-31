@@ -1,0 +1,108 @@
+// === Output Sections ===
+
+section print_yes {
+    f v120 d1000
+    c v100
+    g
+    c v30
+    d
+    d v60
+    c v30
+    d
+    f v100
+    c v100
+    c v100
+    d v60
+    c
+    d
+    f v100
+    c v100
+    c v100
+    c
+    d
+    d v60
+    c
+    c
+    c
+    c
+    c
+    d
+    d
+    d
+    d
+    d
+    f v100
+    f v120 d1000
+}
+
+section print_no {
+    f v120 d1000
+    c v100
+    c v100
+    c v30
+    c v30
+    d
+    d
+    d v60
+    c v30
+    c v30
+    d
+    d
+    f v100
+    c v100
+    c v100
+    c
+    d
+    d v60
+    c
+    d
+    f v100
+    f v120 d1000
+}
+
+// === Main Program ===
+
+[start]
+[set-bpm 260]
+
+f v60 d1000                 // Read input string; store ASCII codes in stack 0 (ends with 0).
+c v100 d1000                // Push stack size (= string length) onto stack 0.
+
+
+g v30; p38; g v30; p38      // Move string length to stack 2 for use as a counter.
+
+c; c; d                     // Push 2 (for dividing string length by 2).
+g v100                      // Reverse top two elements so string length is on top.
+d v120 d1000                // Floor divide string length by 2 (number of comparisons needed).
+
+// --- Palindrome Check Loop ---
+
+:loop:
+g                     // Duplicate counter (number of pairs left to check).
+a v30 :yes:           // If counter is zero, all pairs matched: palindrome!
+
+p45; p45              // Move to stack 0 (original string).
+g v30                 // Move top (first char) to stack 1.
+g v100 d1000          // Reverse stack 0 (so last char is now on top).
+g v30                 // Move ex-bottom (last char) to stack 1.
+p38                   // Move pointer to stack 1.
+
+b                     // Compare first and last chars (push 1 if equal, 0 if not).
+g v30                 // Move result to stack 2.
+p38                   // Move pointer to stack 2.
+
+a v30 :no:            // If not equal (0 on top), jump to :no: (not palindrome).
+c v30; d;             // Decrement counter.
+a :loop:              // Repeat loop.
+
+// --- Output Results ---
+
+:yes:
+g v60 d1000           // Clear stack.
+[call print_yes]      // Print "Yes".
+[end]
+
+:no:
+g v60 d1000           // Clear stack.
+[call print_no]       // Print "No".
+[end]

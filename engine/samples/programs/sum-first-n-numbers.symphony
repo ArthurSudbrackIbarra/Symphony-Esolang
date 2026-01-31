@@ -1,0 +1,18 @@
+[start]
+[set-bpm 200]
+
+f v30           // Read the number 'N' from the user.
+
+:loop:
+g               // Duplicate the top element of the stack (current value of 'n').
+g v30           // Move the duplicated value to the next stack.
+c v30           // Push -1 onto the stack.
+d               // Add the top two elements (n + -1) to decrement 'n'.
+g               // Duplicate the top element of the stack (decremented 'n').
+
+a v60 :loop:    // If the top of the stack is positive, jump back to :loop:.
+
+p36             // Move the stack pointer to the left (to the stack with all values).
+d d2000         // Sum all elements in the stack and push the result.
+
+f               // Print the result as a number.

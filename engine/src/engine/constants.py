@@ -1,3 +1,4 @@
+import os
 from engine.tokens import (
     Pitch,
     C_Note_Token,
@@ -13,6 +14,56 @@ from engine.tokens import (
     A_Sharp_Note_Token,
     B_Note_Token,
 )
+
+# Get the directory of this python file to anchor our relative paths.
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Sample directories.
+DEMO_SAMPLES_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "samples", "demo")
+)
+MUSIC_SAMPLES_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "samples", "musics")
+)
+PROGRAM_SAMPLES_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "samples", "programs")
+)
+
+# Dedicated user files/directories.
+USER_CONFIG_FILE = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "config", "config.json")
+)
+USER_LOGS_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "logs")
+)
+USER_MIDI_INPUT_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "midi")
+)
+USER_SYMPHONY_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "symphony")
+)
+USER_RECORDINGS_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "..", "..", "user", "recordings")
+)
+
+# Directory containing built-in Symphony libraries.
+SYMPHONY_LIBS_DIR = os.path.abspath(
+    os.path.join(SCRIPT_DIR, "libs")
+)
+
+# Reserved names for built-in Symphony libraries.
+SYMPHONY_LIB_NAMES = [
+    "math",
+    "strings",
+]
+
+# File extensions for Symphony files.
+SYMPHONY_FILE_EXTENSION = ".symphony"
+SYMPHONY_FILE_EXTENSION_SHORT = ".sypy"
+
+# Name of the default main section in the interpreter.
+# This section is active when not inside any user-defined section.
+INTERPRETER_MAIN_SECTION_NAME = "__main__"
 
 # Maps pitch enums to MIDI note numbers.
 PITCH_MAP = {
@@ -39,11 +90,11 @@ PITCH_MAP = {
     Pitch.BS: 0,
 }
 
-# List of pitch names for reference.
-PITCH_NAMES = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
+# List of note names for reference.
+NOTE_NAMES = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
 
 # Maps pitch enums to their corresponding Note Token classes.
-NOTE_CLASSES = {
+NOTE_CLASSES_BY_PITCH = {
     # Flats.
     Pitch.CF: B_Note_Token,
     Pitch.DF: C_Sharp_Note_Token,
@@ -71,3 +122,41 @@ NOTE_CLASSES = {
     Pitch.AS: A_Sharp_Note_Token,
     Pitch.BS: C_Note_Token,
 }
+
+# Maps pitch enums to their string representations.
+NOTE_NAMES_BY_PITCH = {
+    Pitch.CF: "cb",
+    Pitch.C: "c",
+    Pitch.CS: "c#",
+    Pitch.DF: "db",
+    Pitch.D: "d",
+    Pitch.DS: "d#",
+    Pitch.EF: "eb",
+    Pitch.E: "e",
+    Pitch.ES: "e#",
+    Pitch.FF: "fb",
+    Pitch.F: "f",
+    Pitch.FS: "f#",
+    Pitch.GF: "gb",
+    Pitch.G: "g",
+    Pitch.GS: "g#",
+    Pitch.AF: "ab",
+    Pitch.A: "a",
+    Pitch.AS: "a#",
+    Pitch.BF: "bb",
+    Pitch.B: "b",
+    Pitch.BS: "b#",
+}
+
+# Mapping of natural pitches to their sharp counterparts for fallback matching.
+# Used in the merger when a natural note in logic needs to match a sharp note in music.
+SHARP_FALLBACK_MAP = {
+    Pitch.C: Pitch.CS,
+    Pitch.D: Pitch.DS,
+    Pitch.F: Pitch.FS,
+    Pitch.G: Pitch.GS,
+    Pitch.A: Pitch.AS,
+}
+
+# Standard General MIDI percussion channel.
+MIDI_PERCUSSION_CHANNEL = 9

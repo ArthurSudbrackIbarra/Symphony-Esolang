@@ -1,0 +1,23 @@
+// === Imports Demo ===
+
+// This demo shows how to use imports in Symphony.
+// We will import the 'push_50_to_stack' section from another file (lesson 8).
+
+// Import all sections from the file:
+import "8-sections-with-calls"
+
+// Or, import only specific sections:
+// import "8-sections-with-calls" {
+//     push_50_to_stack
+// }
+
+[start]
+[set-bpm 160]
+
+// --- Main Program ---
+
+// Use the imported section to push 50 onto the stack:
+[call push_50_to_stack]
+
+// Print the value at the top of the stack:
+f

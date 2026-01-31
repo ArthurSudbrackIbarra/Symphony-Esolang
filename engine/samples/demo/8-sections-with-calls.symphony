@@ -1,0 +1,35 @@
+// === Sections With Calls ===
+
+// This file demonstrates how to define and call reusable code blocks (sections).
+// The section 'push_50_to_stack' pushes the number 50 onto the stack using repeated notes and arithmetic.
+// We call this section twice, printing the result each time.
+
+[start]
+[set-bpm 180]
+
+// --- Section Definition ---
+// This section pushes the value 50 onto the stack.
+// It does so by pushing five 10s (c v100) and summing them (d = add).
+section push_50_to_stack {
+    c v100         // Push 10
+    c v100         // Push 10
+    c v100         // Push 10
+    c v100         // Push 10
+    c v100         // Push 10
+    d              // Add top two (10 + 10 = 20)
+    d              // Add (20 + 10 = 30)
+    d              // Add (30 + 10 = 40)
+    d              // Add (40 + 10 = 50)
+}
+
+// --- Main Program ---
+// Call the section to push 50, then print it.
+[call push_50_to_stack]
+f                   // Print '50' (top of stack), then pop it.
+                    // At this point, the stack is empty.
+
+// Call the section twice in a row by specifying '2' as an argument.
+// This pushes two 50s onto the stack.
+[call push_50_to_stack 2]
+f                   // Print '50' (first value).
+f                   // Print '50' again (second value).

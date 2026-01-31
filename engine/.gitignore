@@ -10,6 +10,9 @@ wheels/
 .venv
 
 # Symphony user files.
+user/logs/log_*.txt
 user/midi/*.mid
 user/recordings/*.symphony
+user/recordings/*.sypy
 user/symphony/*.symphony
+user/symphony/*.sypy

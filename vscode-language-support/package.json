@@ -3,13 +3,43 @@
   "displayName": "Symphony Esolang",
   "description": "Syntax highlighting for the Symphony musical programming language.",
   "version": "0.0.1",
+  "icon": "./icons/symphony.png",
   "engines": {
     "vscode": "^1.107.0"
   },
   "categories": [
     "Programming Languages"
   ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Symphony Esolang",
+      "properties": {
+        "symphony.symphonyPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the root of the cloned Symphony repository.",
+          "scope": "machine"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "symphony-esolang.runSymphonyFile",
+        "title": "Run Symphony File",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "symphony-esolang.runSymphonyFile",
+          "when": "resourceLangId == symphony",
+          "group": "navigation"
+        }
+      ]
+    },
     "languages": [
       {
         "id": "symphony",
@@ -18,12 +48,13 @@
           "symphony"
         ],
         "extensions": [
-          ".symphony"
+          ".symphony",
+          ".sypy"
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./icons/symphony.png",
-          "dark": "./icons/symphony.png"
+          "light": "./icons/symphony-logo.png",
+          "dark": "./icons/symphony-logo.png"
         }
       }
     ],
@@ -40,5 +71,23 @@
         "path": "./snippets/symphony.code-snippets"
       }
     ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.108.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "typescript-eslint": "^8.52.0",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.3",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2"
   }
 }

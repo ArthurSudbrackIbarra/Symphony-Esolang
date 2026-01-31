@@ -21,34 +21,34 @@
 // --- PART 1: "Hello, " ---
 
 // H: Push 10 seven times, push 1 twice, then add all together to get 72.
-c v100 // Push 10
-c v100 // Push 10
-c v100 // Push 10
-c v100 // Push 10
-c v100 // Push 10
-c v100 // Push 10
-c v100 // Push 10 (Stack: 70)
-c      // Push 1
-c      // Push 1
-d      // Add (1+1=2)
-d      // Add (70+2=72)
-d      // (Consolidating stack adds...)
+c v100      // Push 10
+c v100      // Push 10
+c v100      // Push 10
+c v100      // Push 10
+c v100      // Push 10
+c v100      // Push 10
+c v100      // Push 10 (Stack: 70)
+c           // Push 1
+c           // Push 1
+d           // Add (1+1=2)
+d           // Add (70+2=72)
+d           // (Consolidating stack adds...)
 d
 d
 d
 d
 d
-f     // Prints 'H' (72). Pops value. Stack: []
-g v30 // Clear Stack
+f v100      // Prints 'H' (72). Pops value. Stack: []
+g v60 d1000 // Clear Stack
 
 // e: Push 1 once, push 10 twice, multiply both tens (100), add 1 -> 101.
-c      // Push 1
-c v100 // Push 10
-c v100 // Push 10
-d v60  // Multiply (10 * 10 = 100)
-d      // Add (100 + 1 = 101)
-g      // Duplicate (Stack: 101, 101)
-f      // Prints 'e' (101). Pops. Stack: [101]
+c           // Push 1
+c v100      // Push 10
+c v100      // Push 10
+d v60       // Multiply (10 * 10 = 100)
+d           // Add (100 + 1 = 101)
+g           // Duplicate (Stack: 101, 101)
+f v100      // Prints 'e' (101). Pops. Stack: [101]
 
 // l: Push 1 seven times, add to 101 -> 108.
 c
@@ -57,46 +57,47 @@ c
 c
 c
 c
-c     // Stack: [101, 1, 1, 1, 1, 1, 1, 1]
+c           // Stack: [101, 1, 1, 1, 1, 1, 1, 1]
 d
 d
 d
 d
 d
 d
-d     // Add all 1s to 101 -> 108
-g     // Duplicate -> [108, 108]
-g     // Duplicate -> [108, 108, 108]
-f     // Prints 'l' (108). Pops. Stack: [108, 108]
-f     // Prints 'l' (108). Pops. Stack: [108]
+d           // Add all 1s to 101 -> 108
+g           // Duplicate -> [108, 108]
+g           // Duplicate -> [108, 108, 108]
+f v100      // Prints 'l' (108). Pops. Stack: [108, 108]
+f v100      // Prints 'l' (108). Pops. Stack: [108]
 
 // o: Push 1 three times, add to 108 -> 111.
 c
 c
-c     // Stack: [108, 1, 1, 1]
+c           // Stack: [108, 1, 1, 1]
 d
 d
-d     // Add -> 111
-g     // Duplicate
-f     // Prints 'o' (111). Stack: [111]
+d           // Add -> 111
+g           // Duplicate
+f v100      // Prints 'o' (111). Stack: [111]
 
 // ,: (Comma 44). Current: 111. Push -1. Add -> 110.
-c v30        // Push -1.0
-d            // Add (111 + -1 = 110)
-c            // Push 1
-c            // Push 1
-d            // Add (2)
-g v100       // Swap top 2 (Stack: 2, 110)
-d v60 d1000  // Divide (110 / 2 = 55)
-c v100       // Push 10
-g v100       // Swap (Stack: 10, 55)
-d d1000      // Subtract (55 - 10 = 45)
-d v30 d1000  // Decrement (45 - 1 = 44)
-g            // Duplicate
-f            // Prints ',' (44). Stack: [44]
+c v30           // Push -1.0
+d               // Add (111 + -1 = 110)
+c               // Push 1
+c               // Push 1
+d               // Add (2)
+g v120          // Swap top 2 (Stack: 2, 110)
+d v100 d1000    // Divide (110 / 2 = 55)
+c v100          // Push 10
+g v100          // Swap (Stack: 10, 55)
+d v30           // Subtract (55 - 10 = 45)
+c v30           // Push -1
+d               // (Add 45 + (-1) = 44)
+g               // Duplicate
+f v100          // Prints ',' (44). Stack: [44]
 
 // Space (32) - Built-in F note instruction.
-f v100 // Print Space " ". (Does not affect stack). Stack: [44]
+f v120 // Print Space " ". (Does not affect stack). Stack: [44]
 
 // --- PART 2: "World!" ---
 
@@ -105,70 +106,72 @@ c           // Push 1
 c           // Push 1
 d           // Add (1+1=2) -> Stack: [44, 2]
 d v60       // Multiply (44 * 2 = 88)
-d v30 d1000 // Decrement (88 - 1 = 87)
+c v30       // Push -1
+d           // Add (88 + -1 = 87)
 g           // Duplicate
-f           // Prints 'W' (87). Stack: [87]
+f v100      // Prints 'W' (87). Stack: [87]
 
 // o (111): Current 87. Need +24. Formula: 87 + (12 * 2).
-c v100 // Push 10
-c      // Push 1
-c      // Push 1
-d      // Add (1+1=2)
-d      // Add (10+2=12). Stack: [87, 12]
-c      // Push 1
-c      // Push 1
-d      // Add (2)
-d v60  // Multiply (12 * 2 = 24). Stack: [87, 24]
-d      // Add (87 + 24 = 111)
-g      // Duplicate
-f      // Prints 'o' (111). Stack: [111]
+c v100      // Push 10
+c           // Push 1
+c           // Push 1
+d           // Add (1+1=2)
+d           // Add (10+2=12). Stack: [87, 12]
+c           // Push 1
+c           // Push 1
+d           // Add (2)
+d v60       // Multiply (12 * 2 = 24). Stack: [87, 24]
+d           // Add (87 + 24 = 111)
+g           // Duplicate
+f v100      // Prints 'o' (111). Stack: [111]
 
 // r (114): Current 111. Need +3.
-c // Push 1
-c // Push 1
-c // Push 1
-d // Add
-d // Add
-d // Add (111 + 3 = 114)
-g // Duplicate
-f // Prints 'r' (114). Stack: [114]
+c           // Push 1
+c           // Push 1
+c           // Push 1
+d           // Add
+d           // Add
+d           // Add (111 + 3 = 114)
+g           // Duplicate
+f v100      // Prints 'r' (114). Stack: [114]
 
 // l (108): Current 114. Need -6. Formula: 114 + (6 * -1).
-c       // Push 1
-c       // Push 1
-c       // Push 1
-c       // Push 1
-c       // Push 1
-c       // Push 1
-d       // Add
-d       // Add
-d       // Add
-d       // Add
-d       // Add (6)
-e d1000 // Negate (6 * -1 = -6)
-d       // Add (114 + (-6) = 108)
-g       // Duplicate
-f       // Prints 'l' (108). Stack: [108]
+c           // Push 1
+c           // Push 1
+c           // Push 1
+c           // Push 1
+c           // Push 1
+c           // Push 1
+d           // Add
+d           // Add
+d           // Add
+d           // Add
+d           // Add (6)
+e v120      // Negate (6 * -1 = -6)
+d           // Add (114 + (-6) = 108)
+g           // Duplicate
+f v100      // Prints 'l' (108). Stack: [108]
 
 // d (100): Formula: 10 ^ 2.
-g v30        // Clear Stack
-c v100       // Push 10
-c            // Push 1
-c            // Push 1
-d            // Add (1+1=2)
-g v100       // Swap (Stack: 2, 10)
-d v100 d1000 // Exponentiate (10 ^ 2 = 100)
-g            // Duplicate
-f            // Prints 'd' (100). Stack: [100]
+g v60 d100  // Clear Stack
+c v100      // Push 10
+c           // Push 1
+c           // Push 1
+d           // Add (1+1=2)
+g v120      // Swap (Stack: 2, 10)
+d v100      // Exponentiate (10 ^ 2 = 100)
+g           // Duplicate
+f v100      // Prints 'd' (100). Stack: [100]
 
 // ! (33): Current 100. Formula: 100 // 3 = 33 (floor division).
-c            // Push 1
-c            // Push 1
-c            // Push 1
-d            // Add
-d            // Add (3)
-g v100       // Swap (Stack: 3, 100)
-d v127 d1000 // Floor Division (100 // 3 = 33)
-f            // Prints '!' (33). Stack: []
+c               // Push 1
+c               // Push 1
+c               // Push 1
+d               // Add
+d               // Add (3)
+g v120          // Swap (Stack: 3, 100)
+d v120 d1000    // Floor Division (100 // 3 = 33)
+f v100          // Prints '!' (33). Stack: []
+f v120 d1000    // Print Newline.
 
 [end]

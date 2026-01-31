@@ -1,0 +1,34 @@
+// === Introduction ===
+
+// Welcome to Symphony! This file demonstrates the basics of the Symphony language.
+
+[start]         // The starting macro: execution begins here.
+                // Useful if you want to test specific parts of your Symphony file without running the entire piece.
+
+// Notes are the core instructions in Symphony.
+// Each note has two parameters that influence its behavior:
+// - v: Velocity (how strong the note is played).
+// - d: Duration (how long the note lasts, in milliseconds).
+
+c               // Play the note C with default velocity and duration.
+c2              // Specify the octave.
+
+f#3             // Use '#' for sharp notes.
+Db4             // Use 'b' for flat notes.
+
+c5 v100 d500    // Play C in the 5th octave with velocity 100 and duration 500ms.
+
+// === Instruction Examples ===
+
+c v65           // Push 0.1 to the stack.
+c v90           // Push 1 to the stack.
+c v100          // Push 10 to the stack.
+c v100 d2000    // Push 100 to the stack.
+
+d v90           // Pop the top two values, add them, and push the result.
+d v90 d1500     // Pop the top two values, subtract them, and push the result.
+
+// === Special Prefixes ===
+
+_c              // "Music only": Plays the note C but skips the instruction logic.
+!c              // "Logic only": Executes the instruction for note C without playing the sound.
