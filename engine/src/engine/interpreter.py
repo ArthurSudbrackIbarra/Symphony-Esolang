@@ -451,8 +451,19 @@ class Symphony_Interpreter:
         """
         p = self.print_config.instructions
 
+        # --- Logic (Notes C-B) ---
+        if isinstance(token, Base_Note_Token):
+            if not token.ignore_instruction:
+                extra_input_time = self._process_note_instruction(token)
+                return extra_input_time, 0.0
+
+        # --- Percussion ---
+        elif isinstance(token, Percussion_Token):
+            if not token.ignore_instruction:
+                self._process_percussion_instruction(token)
+
         # --- Settings & Configuration ---
-        if isinstance(token, Set_BPM_Token):
+        elif isinstance(token, Set_BPM_Token):
             self.bpm = token.bpm
             if p:
                 eprint(f"BPM Set To: {token.bpm if token.bpm is not None else 'Off'}")
@@ -594,17 +605,6 @@ class Symphony_Interpreter:
             else:
                 raise RuntimeError("No active section to exit from.")
 
-        # --- Logic (Notes C-B) ---
-        elif isinstance(token, Base_Note_Token):
-            if not token.ignore_instruction:
-                extra_input_time = self._process_note_instruction(token)
-                return extra_input_time, 0.0
-
-        # --- Percussion ---
-        elif isinstance(token, Percussion_Token):
-            if not token.ignore_instruction:
-                self._process_percussion_instruction(token)
-
         return 0.0, 0.0
 
     def run_single_instruction(self, token: Base_Token):
@@ -740,7 +740,7 @@ class Symphony_Interpreter:
 
                 # Lines that are "meta" (labels, calls...) don't consume a beat.
                 is_meta_line = len(row) == 1 and isinstance(
-                    row[0], (Label_Token, Call_Token, Exit_Token)
+                    row[0], (Start_Token, Label_Token, Call_Token, Exit_Token)
                 )
 
                 if self.has_started and not is_meta_line and not skip_waiting:

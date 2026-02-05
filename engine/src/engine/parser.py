@@ -129,10 +129,10 @@ class Symphony_Parser:
                     section_token_matrix.append(tokens)
             final_sections_tokens[section_name] = section_token_matrix
 
-        # --- STEP 6: SEPARATE CALL TOKENS ---
-        score_matrix = self._separate_call_tokens(score_matrix)
+        # --- STEP 6: SEPARATE START/CALL TOKENS ---
+        score_matrix = self._separate_special_tokens(score_matrix)
         for section_name in final_sections_tokens.keys():
-            final_sections_tokens[section_name] = self._separate_call_tokens(
+            final_sections_tokens[section_name] = self._separate_special_tokens(
                 final_sections_tokens[section_name]
             )
 
@@ -813,30 +813,30 @@ class Symphony_Parser:
 
         return final_lines
 
-    def _separate_call_tokens(
+    def _separate_special_tokens(
         self, tokens: List[List[Base_Token]]
     ) -> List[List[Base_Token]]:
         """
-        Separates each Call_Token into its own line for easier runtime processing.
+        Separates each Call_Token and Start_Token into their own line for easier runtime processing.
 
         Given a matrix of tokens (where each inner list represents a line of tokens),
-        this method ensures that every Call_Token appears on its own line. All other
-        tokens are grouped together in lines as they originally appeared, except that
-        any Call_Token is split out into a separate line.
+        this method ensures that every Call_Token and Start_Token appears on its own line.
+        All other tokens are grouped together in lines as they originally appeared, except that
+        any Call_Token or Start_Token is split out into a separate line.
 
         Example:
-            Input:  [[Note, Note, Call_Token, Note, Call_Token]]
-            Output: [[Note, Note], [Call_Token], [Note], [Call_Token]]
+            Input:  [[Note, Note, Start_Token, Call_Token, Note, Call_Token]]
+            Output: [[Note, Note], [Start_Token], [Call_Token], [Note], [Call_Token]]
 
-        This allows users to write multiple calls on the same line in source code,
-        but internally, calls are separated for consistent and predictable execution.
+        This allows users to write multiple calls or start macros on the same line in source code,
+        but internally, these are separated for consistent and predictable execution.
         """
         separated_tokens: List[List[Base_Token]] = []
 
         for line in tokens:
             current_line: List[Base_Token] = []
             for token in line:
-                if isinstance(token, Call_Token):
+                if isinstance(token, (Call_Token, Start_Token)):
                     if current_line:
                         separated_tokens.append(current_line)
                         current_line = []
