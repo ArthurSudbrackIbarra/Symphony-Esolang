@@ -1243,16 +1243,8 @@ class Symphony_Parser:
             mute=mute,
         )
 
-        # Handle A and A#/Bb notes that require a target label unless ignored.
+        # Handle A and A#/Bb (special jump notes).
         if pitch in (Pitch.A, Pitch.AS):
-            if not target_label and not ignore:
-                note_name = "A" if pitch == Pitch.A else "A#/Bb"
-                self._raise_error(
-                    f"{note_name} notes must have a target label specified with :label:.",
-                    section_name,
-                    line_idx,
-                    file_path,
-                )
             token_cls = A_Note_Token if pitch == Pitch.A else A_Sharp_Note_Token
             return token_cls(config, target_label)
 
