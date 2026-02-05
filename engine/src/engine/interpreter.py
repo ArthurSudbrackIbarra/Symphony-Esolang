@@ -740,7 +740,7 @@ class Symphony_Interpreter:
 
                 # Lines that are "meta" (labels, calls...) don't consume a beat.
                 is_meta_line = len(row) == 1 and isinstance(
-                    row[0], (Start_Token, Label_Token, Call_Token, Exit_Token)
+                    row[0], (Label_Token, Call_Token, Exit_Token)
                 )
 
                 if self.has_started and not is_meta_line and not skip_waiting:
