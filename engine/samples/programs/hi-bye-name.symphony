@@ -1,22 +1,22 @@
 // === Helper Functions ===
 
 // Prints the character at the top of the current stack.
-section print_char {
+track print_char {
     f v100
 }
 
 // Prints a space character.
-section print_space {
+track print_space {
     f v120
 }
 
 // Prints a newline character.
-section print_new_line {
+track print_new_line {
     f v120 d1000
 }
 
 // Prints a string by repeatedly printing characters from the stack until it is empty.
-section print_string {
+track print_string {
     :loop:
     c v100 d1000            // Push stack size onto the stack.
     a v30 :exit:            // If top is zero, exit.
@@ -26,10 +26,10 @@ section print_string {
 }
 
 // === Character Pushers ===
-// Each section pushes the ASCII code for a specific character onto the stack.
+// Each track pushes the ASCII code for a specific character onto the stack.
 
 // ASCII: 72 ('H')
-section push_H {
+track push_H {
     c v100
     c v30
     c v30
@@ -46,7 +46,7 @@ section push_H {
 }
 
 // ASCII: 105 ('i')
-section push_i {
+track push_i {
     c v100
     c v100
     d v60
@@ -63,7 +63,7 @@ section push_i {
 }
 
 // ASCII: 66 ('B')
-section push_B {
+track push_B {
     c v100
     c v30
     c v30
@@ -80,7 +80,7 @@ section push_B {
 }
 
 // ASCII: 121 ('y')
-section push_y {
+track push_y {
     c v100
     c
     d
@@ -89,7 +89,7 @@ section push_y {
 }
 
 // ASCII: 101 ('e')
-section push_e {
+track push_e {
     c
     c v100
     c v100
@@ -98,7 +98,7 @@ section push_e {
 }
 
 // ASCII: 44 (',')
-section push_comma {
+track push_comma {
     c
     c
     c
@@ -113,7 +113,7 @@ section push_comma {
 }
 
 // ASCII: 33 ('!')
-section push_exclamation_mark {
+track push_exclamation_mark {
     c
     c
     c

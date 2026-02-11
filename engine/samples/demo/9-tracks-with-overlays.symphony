@@ -1,11 +1,11 @@
-// === Sections With Overlays ===
+// === Tracks With Overlays ===
 
-// This file demonstrates how to use overlays to play multiple sections simultaneously.
+// This file demonstrates how to use overlays to play multiple tracks simultaneously.
 
 [start]
 [set-bpm 180]
 
-section drums {
+track drums {
     _p36
     _p36
     _p38
@@ -16,7 +16,7 @@ section drums {
     // Rest for one beat...
 }
 
-section piano {
+track piano {
     _c; _e; _g
     
     _c; _f; _a
@@ -27,7 +27,7 @@ section piano {
     // Rest for one beat...
 }
 
-section cymbals {
+track cymbals {
     (empty-lines 6) // Rest for six beats...
     _p49
     // Rest for one beat...
@@ -35,7 +35,7 @@ section cymbals {
 
 // Start overlays: 'drums' and 'piano' will now play alongside the melody below.
 // - Use 'on' for an infinite loop that lasts until toggled 'off' or the program ends.
-// - Use a <number> (e.g., (overlay drums 2)) to repeat a section that many times;
+// - Use a <number> (e.g., (overlay drums 2)) to repeat a track that many times;
 //   unlike 'on', a numbered count is guaranteed to finish even if the main track ends.
 (overlay drums on); (overlay piano on);
 _g  i62

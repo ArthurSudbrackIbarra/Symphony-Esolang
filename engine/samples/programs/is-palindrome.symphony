@@ -1,6 +1,6 @@
-// === Output Sections ===
+// === Output Tracks ===
 
-section print_yes {
+track print_yes {
     f v120 d1000
     c v100
     g
@@ -35,7 +35,7 @@ section print_yes {
     f v120 d1000
 }
 
-section print_no {
+track print_no {
     f v120 d1000
     c v100
     c v100

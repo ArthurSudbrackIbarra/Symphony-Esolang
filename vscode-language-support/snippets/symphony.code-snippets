@@ -2,16 +2,16 @@
   "Import Global": {
     "prefix": "import",
     "body": ["import \"${1:file.symphony}\""],
-    "description": "Imports all sections from another Symphony file.",
+    "description": "Imports all tracks from another Symphony file.",
   },
   "Import Selective": {
     "prefix": "import-selective",
-    "body": ["import \"${1:./file.symphony}\" {", "\t${2:section_1},", "}"],
-    "description": "Imports specific sections from another Symphony file.",
+    "body": ["import \"${1:./file.symphony}\" {", "\t${2:track_1},", "}"],
+    "description": "Imports specific tracks from another Symphony file.",
   },
-  "Section Definition": {
-    "prefix": "section",
-    "body": ["section ${1:name} {", "\t$0", "}"],
+  "Track Definition": {
+    "prefix": "track",
+    "body": ["track ${1:name} {", "\t$0", "}"],
     "description": "Defines a reusable sequence of notes/instructions to be layered later.",
   },
   "Start": {
@@ -26,13 +26,13 @@
   },
   "Call": {
     "prefix": "call",
-    "body": ["[call ${1:section_name} ${2:1}]"],
-    "description": "Function Call: The playhead jumps to the section, performs it 'n' times, then returns here.",
+    "body": ["[call ${1:track_name} ${2:1}]"],
+    "description": "Function Call: The playhead jumps to the track, performs it 'n' times, then returns here.",
   },
   "Exit": {
     "prefix": "exit",
     "body": ["[exit]"],
-    "description": "Function Exit: Immediately returns the playhead to the point after the last call to this section.",
+    "description": "Function Exit: Immediately returns the playhead to the point after the last call to this track.",
   },
   "Empty Lines (Generation)": {
     "prefix": "empty-lines",
@@ -41,13 +41,13 @@
   },
   "Inject (Generation)": {
     "prefix": "inject",
-    "body": ["(inject ${1:section_name})"],
-    "description": "[Generation] Structural Injection: Physically copy-pastes the section's lines into the score before the performance begins.",
+    "body": ["(inject ${1:track_name})"],
+    "description": "[Generation] Structural Injection: Physically copy-pastes the track's lines into the score before the performance begins.",
   },
   "Overlay (Generation)": {
     "prefix": "overlay",
-    "body": ["(overlay ${1:section_name} ${2|on,1,off|})"],
-    "description": "[Generation] Multitracking: Layers section notes on top of main track lines without advancing the main playhead.",
+    "body": ["(overlay ${1:track_name} ${2|on,1,off|})"],
+    "description": "[Generation] Multitracking: Layers track notes on top of main track lines without advancing the main playhead.",
   },
   "Wait (MS)": {
     "prefix": "wait",

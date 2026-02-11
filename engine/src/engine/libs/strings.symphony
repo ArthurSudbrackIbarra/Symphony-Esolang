@@ -3,7 +3,7 @@
 // Prints all characters from the stack side by side, as if they were a string.
 // Unlike the 'f v100 d1000' instruction, this does not print a newline after the string.
 // This is ideal for string interpolation or printing multiple items on the same line.
-section print_string_inline {
+track print_string_inline {
     :loop:
     c v100 d1000            // Push stack size onto the stack.
     a v30 :exit:            // If top is zero, exit.
@@ -13,7 +13,7 @@ section print_string_inline {
 }
 
 // Prints "Yes" to the output.
-section print_yes {
+track print_yes {
     c v100
     g
     c v30
@@ -47,7 +47,7 @@ section print_yes {
 }
 
 // Prints "No" to the output.
-section print_no {
+track print_no {
     c v100
     c v100
     c v30
@@ -69,3 +69,5 @@ section print_no {
     d
     f v100
 }
+
+// TODO: Add more string manipulation functions like concatenation, substring, etc.

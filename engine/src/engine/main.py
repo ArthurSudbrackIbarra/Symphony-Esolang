@@ -26,6 +26,7 @@ from engine.interpreter import Symphony_Interpreter, Symphony_Interpreter_Print_
 from engine.midi import Symphony_Midi_Manager
 from engine.writer import Symphony_Writer
 from engine.merger import Symphony_Merger, MergeMode
+from engine.utils import eprint
 
 
 def clear_screen():
@@ -146,30 +147,30 @@ def execute_symphony_file(
     try:
         score, sections = parser.parse_file(file_path)
     except FileNotFoundError:
-        print(f"❌ Error: File {file_path} not found.")
+        eprint(f"❌ Error: File {file_path} not found.")
         return 1
     except Exception as e:
         # Add a period to the error message if not present.
         if hasattr(e, "args") and e.args and isinstance(e.args[0], str):
             if not e.args[0].endswith("."):
                 e.args = (e.args[0] + ".",) + e.args[1:]
-        print(f"❌ Parser Error: {e}")
+        eprint(f"❌ Parser Error: {e}")
         return 1
 
     interpreter.reset()
 
-    print(f"✨ Initializing performance...")
-    print(f"🎵 Score: {os.path.basename(file_path)}\n")
+    eprint(f"✨ Initializing performance...")
+    eprint(f"🎵 Score: {os.path.basename(file_path)}\n")
 
     try:
         interpreter.run_score(score, sections)
-        print("\n✅ Performance finished.")
+        eprint("\n✅ Performance finished.")
     except Exception as e:
         # Add a period to the error message if not present.
         if hasattr(e, "args") and e.args and isinstance(e.args[0], str):
             if not e.args[0].endswith("."):
                 e.args = (e.args[0] + ".",) + e.args[1:]
-        print(f"\n❌ Execution Error: {e}")
+        eprint(f"\n❌ Execution Error: {e}")
         return 1
 
     return 0
@@ -248,7 +249,7 @@ def merge_workflow(
         input("\nPress Enter to return to menu...")
 
     except Exception as e:
-        print(f"\n❌ [!] Merge Failed: {e}")
+        eprint(f"\n❌ [!] Merge Failed: {e}")
         input("\nPress Enter to return...")
 
 
@@ -301,10 +302,10 @@ def main():
             print("[2] 📚 Sample Library")
             print("[3] 📻 Play a Recording")
             print("[4] 🎹 MIDI to Symphony Converter")
-            print("[5] 🎙️  Live MIDI Performance")
-            print("[6] 🛠️  Merge Logic into Music")
-            print("[7] ⚙️  Configure Printing")
-            print("[8] 🪲  Debugging Tools")
+            print("[5] 🎙️ Live MIDI Performance")
+            print("[6] 🛠️ Merge Logic into Music")
+            print("[7] ⚙️ Configure Printing")
+            print("[8] 🪲 Debugging Tools")
             print("[0] 🚪 Exit")
 
             choice = input("\nSelect an option: ").strip()
@@ -378,7 +379,7 @@ def main():
                         midi_manager.convert_file(selected_midi, output_path)
                         print(f"✅ Conversion complete! Saved to {output_path}")
                     except Exception as e:
-                        print(f"❌ [Error] Conversion failed: {e}")
+                        eprint(f"❌ [Error] Conversion failed: {e}")
 
                     input("\nPress enter to return to menu...")
 
@@ -413,7 +414,7 @@ def main():
 
                     # Select mode.
                     mode = input(
-                        "Select mode - [1] Live Process Instructions, [2] Record Only: "
+                        "\nSelect Mode - [1] Live Process Instructions, [2] Record Only: "
                     ).strip()
                     if mode not in ["1", "2"]:
                         print("[!] Invalid mode selection.")
@@ -441,7 +442,7 @@ def main():
                                     if mode == "1":
                                         interpreter.run_single_instruction(token)
                                 except Exception as e:
-                                    print(f"❌ [Runtime Error]: {e}")
+                                    eprint(f"❌ [Runtime Error]: {e}")
 
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                     save_path = os.path.join(
@@ -451,14 +452,14 @@ def main():
                     os.makedirs(USER_RECORDINGS_DIR, exist_ok=True)
 
                     clear_screen()
-                    print(f"🔴 RECORDING ON DEVICE {device_id}\n")
-                    print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+                    print(f"🔴 RECORDING ON DEVICE {device_id}...\n")
+                    print("━" * 54)
                     if mode == "1":
                         print("- Play A0 (Lowest A) to move pointer left (Special).")
                         print("- Play C8 (Highest C) to move pointer right (Special).")
                         print("- Play B7 (Highest B) to reset all stacks (Special).")
                     print("- Press Ctrl + C to stop and save.")
-                    print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
+                    print("━" * 54 + "\n")
 
                     interpreter.reset()
                     midi_manager.listen(
@@ -470,7 +471,7 @@ def main():
 
                 except Exception as e:
                     if not isinstance(e, (KeyboardInterrupt, EOFError)):
-                        print(f"\n❌ MIDI Error: {e}")
+                        eprint(f"\n❌ MIDI Error: {e}")
                 finally:
                     pygame.midi.quit()
                     pygame.midi.init()
@@ -568,9 +569,9 @@ def main():
                                 for i, row in enumerate(score):
                                     f.write(f"Line {i:05}: {row}\n")
 
-                                f.write("\n--- SECTIONS (Named Logic Blocks) ---\n")
+                                f.write("\n--- TRACKS (Named Logic Blocks) ---\n")
                                 for section_name, tokens in sections.items():
-                                    f.write(f'\nSection "{section_name}":\n')
+                                    f.write(f'\nTrack "{section_name}":\n')
                                     for i, row in enumerate(tokens):
                                         f.write(f"Line {i:05}: {row}\n")
 
@@ -584,7 +585,7 @@ def main():
                             print(f"\n✅ Debug log created successfully!")
                             print(f"📂 Location: {log_path}")
                         except Exception as e:
-                            print(f"\n❌ Debugger Error: {e}")
+                            eprint(f"\n❌ Debugger Error: {e}")
 
                         input("\nPress enter to return...")
 

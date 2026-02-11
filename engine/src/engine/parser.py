@@ -41,6 +41,11 @@ from engine.tokens import (
 )
 
 
+# ! Important note:
+# Throughout this codebase, the terms 'section' and 'track' are used interchangeably.
+# They refer to the same concept: section = track. This is purely a nomenclature choice.
+
+
 class Symphony_Parser:
     """Parses Symphony source files into a matrix of tokens."""
 
@@ -129,10 +134,10 @@ class Symphony_Parser:
                     section_token_matrix.append(tokens)
             final_sections_tokens[section_name] = section_token_matrix
 
-        # --- STEP 6: SEPARATE CALL TOKENS ---
-        score_matrix = self._separate_call_tokens(score_matrix)
+        # --- STEP 6: SEPARATE START/CALL TOKENS ---
+        score_matrix = self._separate_special_tokens(score_matrix)
         for section_name in final_sections_tokens.keys():
-            final_sections_tokens[section_name] = self._separate_call_tokens(
+            final_sections_tokens[section_name] = self._separate_special_tokens(
                 final_sections_tokens[section_name]
             )
 
@@ -182,7 +187,7 @@ class Symphony_Parser:
         # Validate that the reserved main section name is not used.
         if INTERPRETER_MAIN_SECTION_NAME in combined_sections:
             self._raise_error(
-                f"Section name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used, in file '{file_path}'."
+                f"Track name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used, in file '{file_path}'."
             )
 
         # Bake the sections to resolve injections and overlays.
@@ -380,7 +385,7 @@ class Symphony_Parser:
         if file_path:
             context_parts.append(f"File '{file_path}'")
         if section_name:
-            context_parts.append(f"Section '{section_name}'")
+            context_parts.append(f"Track '{section_name}'")
         if line_idx is not None:
             context_parts.append(f"Line {line_idx + 1}")
 
@@ -497,7 +502,7 @@ class Symphony_Parser:
         self, lines: List[str], file_path: str
     ) -> Tuple[List[str], Dict[str, List[str]]]:
         """
-        Extracts 'section name { ... }' blocks.
+        Extracts 'track name { ... }' blocks.
         Returns the modified lines (without sections) and a dictionary of section content.
         Empty lines inside sections are PRESERVED as they are crucial for timing.
 
@@ -514,13 +519,13 @@ class Symphony_Parser:
             clean_line = line.split("//", 1)[0].strip()
 
             # 1. Check for Section Start: "section name {".
-            start_match = re.match(r"section\s+(\w+)\s*\{", clean_line)
+            start_match = re.match(r"track\s+(\w+)\s*\{", clean_line)
 
             if start_match:
                 # Error if we are already inside a section.
                 if recording_section_name is not None:
                     self._raise_error(
-                        f"Found nested section '{start_match.group(1)}' inside '{recording_section_name}'. "
+                        f"Found nested track '{start_match.group(1)}' inside '{recording_section_name}'. "
                         f"Nesting is not supported.",
                         file_path=file_path,
                     )
@@ -566,7 +571,7 @@ class Symphony_Parser:
         # If the loop ends and we are still recording, the user forgot a '}'.
         if recording_section_name is not None:
             self._raise_error(
-                f"Section '{recording_section_name}' was never closed, missing '}}'.",
+                f"Track '{recording_section_name}' was never closed, missing '}}'.",
                 file_path=file_path,
             )
 
@@ -610,7 +615,7 @@ class Symphony_Parser:
                 # Validate Section Existence
                 if section_name not in sections:
                     self._raise_error(
-                        f"Section '{section_name}' not defined for (inject).",
+                        f"Track '{section_name}' not defined for (inject).",
                         file_path=file_path,
                     )
 
@@ -668,7 +673,7 @@ class Symphony_Parser:
                 # Check if section exists.
                 if section_name not in sections:
                     self._raise_error(
-                        f"Cannot overlay section '{section_name}': Section not defined.",
+                        f"Cannot overlay track '{section_name}': Track not defined.",
                         file_path=file_path,
                     )
 
@@ -813,30 +818,30 @@ class Symphony_Parser:
 
         return final_lines
 
-    def _separate_call_tokens(
+    def _separate_special_tokens(
         self, tokens: List[List[Base_Token]]
     ) -> List[List[Base_Token]]:
         """
-        Separates each Call_Token into its own line for easier runtime processing.
+        Separates each Call_Token and Start_Token into their own line for easier runtime processing.
 
         Given a matrix of tokens (where each inner list represents a line of tokens),
-        this method ensures that every Call_Token appears on its own line. All other
-        tokens are grouped together in lines as they originally appeared, except that
-        any Call_Token is split out into a separate line.
+        this method ensures that every Call_Token and Start_Token appears on its own line.
+        All other tokens are grouped together in lines as they originally appeared, except that
+        any Call_Token or Start_Token is split out into a separate line.
 
         Example:
-            Input:  [[Note, Note, Call_Token, Note, Call_Token]]
-            Output: [[Note, Note], [Call_Token], [Note], [Call_Token]]
+            Input:  [[Note, Note, Start_Token, Call_Token, Note, Call_Token]]
+            Output: [[Note, Note], [Start_Token], [Call_Token], [Note], [Call_Token]]
 
-        This allows users to write multiple calls on the same line in source code,
-        but internally, calls are separated for consistent and predictable execution.
+        This allows users to write multiple calls or start macros on the same line in source code,
+        but internally, these are separated for consistent and predictable execution.
         """
         separated_tokens: List[List[Base_Token]] = []
 
         for line in tokens:
             current_line: List[Base_Token] = []
             for token in line:
-                if isinstance(token, Call_Token):
+                if isinstance(token, (Call_Token, Start_Token)):
                     if current_line:
                         separated_tokens.append(current_line)
                         current_line = []
@@ -1243,16 +1248,8 @@ class Symphony_Parser:
             mute=mute,
         )
 
-        # Handle A and A#/Bb notes that require a target label unless ignored.
+        # Handle A and A#/Bb (special jump notes).
         if pitch in (Pitch.A, Pitch.AS):
-            if not target_label and not ignore:
-                note_name = "A" if pitch == Pitch.A else "A#/Bb"
-                self._raise_error(
-                    f"{note_name} notes must have a target label specified with :label:.",
-                    section_name,
-                    line_idx,
-                    file_path,
-                )
             token_cls = A_Note_Token if pitch == Pitch.A else A_Sharp_Note_Token
             return token_cls(config, target_label)
 

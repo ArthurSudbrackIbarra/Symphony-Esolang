@@ -54,6 +54,7 @@ SYMPHONY_LIBS_DIR = os.path.abspath(
 # Reserved names for built-in Symphony libraries.
 SYMPHONY_LIB_NAMES = [
     "math",
+    "mutils",
     "strings",
 ]
 
