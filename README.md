@@ -14,7 +14,7 @@ Symphony is an interpreted stack-based esoteric programming language where the s
 
 https://github.com/user-attachments/assets/ef0c9db4-040a-47b2-8059-744720652fa9
 
-**Full Demo Video:** https://youtu.be/jPbStUA1cMo
+**Full Demo Video:** https://youtu.be/3mC_TBp2VZ8
 
 (The video is in portuguese, but YouTube auto-captions should help you understand most parts).
 
