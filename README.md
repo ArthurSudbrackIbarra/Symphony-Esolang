@@ -212,7 +212,7 @@ Refer to the table below for common percussion note numbers:
 
 ## 🧭 Labels & Navigation
 
-In a musical score, you often have repeating sections like a Chorus or a Verse. Symphony handles control flow using **Labels** and the **Navigator (Note A)**.
+In a musical score, you often have repeating tracks like a Chorus or a Verse. Symphony handles control flow using **Labels** and the **Navigator (Note A)**.
 
 ### Defining Labels
 
@@ -247,58 +247,58 @@ a :verse:
 
 > **Note:** **A#** and **B♭** notes can also be used for jumps.
 
-> **Note:** Jumps are scoped to their current context. If you are inside a section, you can only jump to labels defined within that same section. Attempting to jump to a label outside the current section will not work.
+> **Note:** Jumps are scoped to their current context. If you are inside a track, you can only jump to labels defined within that same track. Attempting to jump to a label outside the current track will not work.
 
-## 🏗 Sections (Reusable Sequences)
+## 🏗 Tracks (Reusable Sequences)
 
-Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Sections** are inert templates. A section is **not played** when it is defined; it only exists in memory until you explicitly invoke it.
+Unlike **Labels**, which simply mark a point in time for the execution pointer to jump to, **Tracks** are inert templates. A track is **not played** when it is defined; it only exists in memory until you explicitly invoke it.
 
-Think of a section as a "blueprint" or a "function definition" that stays dormant until you choose to manifest it in your score.
+Think of a track as a "blueprint" or a "function definition" that stays dormant until you choose to manifest it in your score.
 
-### Invoking a Section
+### Invoking a Track
 
-There are three ways to utilize a section:
+There are three ways to utilize a track:
 
-- **`[call <name>]`** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the section to execute its logic/music, and then **returns** to the exact point it left off.
-  - Sections called with **[call]** have their own local labels and jumps, independent of the main score.
-  - You can exit a section early using the `[exit]` macro.
-- **`(inject <name>)`** A pre-processor command that physically "copy-pastes" the section’s content into your score before the performance begins.
-- **`(overlay <name>)`** A pre-processor command that layers the section’s notes on top of your main timeline.
+- **`[call <name>]`** This is a **true function call**. When the playhead hits this macro, it pauses the current context, jumps to the track to execute its logic/music, and then **returns** to the exact point it left off.
+  - Tracks called with **[call]** have their own local labels and jumps, independent of the main score.
+  - You can exit a track early using the `[exit]` macro.
+- **`(inject <name>)`** A pre-processor command that physically "copy-pastes" the track’s content into your score before the performance begins.
+- **`(overlay <name>)`** A pre-processor command that layers the track’s notes on top of your main timeline.
 
-### Why Use Sections?
+### Why Use Tracks?
 
-1. **Code Decoupling:** You no longer need to pollute your main logic lines with endless semicolons (e.g., `c4; e4; g4; p36; p42`). You can keep your drums in one section and your lead synth in another, maintaining a clean and readable workspace.
+1. **Code Decoupling:** You no longer need to pollute your main logic lines with endless semicolons (e.g., `c4; e4; g4; p36; p42`). You can keep your drums in one track and your lead synth in another, maintaining a clean and readable workspace.
 2. **DRY (Don't Repeat Yourself):** Define a drum loop or a complex mathematical routine once and reuse it throughout the score.
-3. **Unlimited Layering:** You can overlay as many sections as you want simultaneously. You could have one section for a kick drum, one for a hi-hat, and three different sections for parallel bass harmonies, all playing alongside your main melody.
+3. **Unlimited Layering:** You can overlay as many tracks as you want simultaneously. You could have one track for a kick drum, one for a hi-hat, and three different tracks for parallel bass harmonies, all playing alongside your main melody.
 
-### Example: Using `(overlay)` to Layer Sections
+### Example: Using `(overlay)` to Layer Tracks
 
 ```text
-section kick_drum {
+track kick_drum {
   p36 v110
   p36 v90; p49
 }
 
-section simple_bass {
+track simple_bass {
   c2 i33 v60
   g1 i33 v60 d800
 }
 
 // === Main Performance ===
 
-(overlay kick_drum on); (overlay simple_bass on) // Overlay both sections.
+(overlay kick_drum on); (overlay simple_bass on) // Overlay both tracks.
 c // Will play c (from main) + p36 v110 (from kick_drum) + c2 i33 v60 (from simple_bass).
 d // Will play d + p36 v90 + p49 + g1 i33 v60 d800.
-e // Will play e + p36 v110 + c2 i33 v60 (the section content loops)...
+e // Will play e + p36 v110 + c2 i33 v60 (the track content loops)...
 ```
 
 ## 📦 Imports
 
-As your Symphony projects grow from simple melodies into complex orchestral pieces, you may want to organize your code into multiple files. Imports allow you to build a library of reusable sections — like a repertoire of drum patterns or math routines—that can be shared across different scores.
+As your Symphony projects grow from simple melodies into complex orchestral pieces, you may want to organize your code into multiple files. Imports allow you to build a library of reusable tracks — like a repertoire of drum patterns or math routines—that can be shared across different scores.
 
 ### Import Syntax
 
-There are two ways to bring external sections into your current file:
+There are two ways to bring external tracks into your current file:
 
 #### **A. Selective Import**
 
@@ -315,7 +315,7 @@ import "cymbals.symphony" {
 
 #### **B. Global Import**
 
-Use this to import **every** section defined in the target file.
+Use this to import **every** track defined in the target file.
 
 ```text
 import "piano_melodies.symphony"
@@ -333,7 +333,7 @@ import "math"       // (Built-in) Math utilities.
 import "strings"    // (Built-in) String manipulation functions.
 
 c v100              // Push 10 onto the stack.
-[call square_root]  // Call a section from the math library.
+[call square_root]  // Call a track from the math library.
 f                   // Print the square root of 10.
 ```
 
@@ -352,11 +352,11 @@ import "../drums/snares.sypy"   // Explicit path and extension.
 
 ### Dependency Chains
 
-Symphony supports transitive imports. If your main file imports **Section A** from `file_1`, and **Section A** relies on **Section B** (which is imported from `file_2`), Symphony will automatically resolve the entire chain. You will have access to everything required to perform the requested logic.
+Symphony supports transitive imports. If your main file imports **Track A** from `file_1`, and **Track A** relies on **Track B** (which is imported from `file_2`), Symphony will automatically resolve the entire chain. You will have access to everything required to perform the requested logic.
 
-### Section Overriding
+### Track Overriding
 
-In the event of a name collision (two sections having the same name), Symphony follows a **"Top-Level Priority"** rule. The section defined in the file "closest" to the main performance takes precedence.
+In the event of a name collision (two tracks having the same name), Symphony follows a **"Top-Level Priority"** rule. The track defined in the file "closest" to the main performance takes precedence.
 
 ## 🛠 The Instruction Set
 
@@ -446,7 +446,7 @@ Handles conditional jumps to labels. Let **a** be the top element and **b** be t
 | 91-110          | Jump if equal (a == b) | Jump if not equal (a != b) |
 | 111-127         | Jump if a > b          | Jump if a < b              |
 
-> **Jump Scope:** Jumps are limited to their current context. If you are inside a section, you can only jump to labels defined within that same section. Attempting to jump to a label outside the current section will not work.
+> **Jump Scope:** Jumps are limited to their current context. If you are inside a track, you can only jump to labels defined within that same track. Attempting to jump to a label outside the current track will not work.
 
 ### Notes B/C♭: The Ranger (Comparisons)
 
@@ -547,7 +547,7 @@ d; f; a;
 
 ## Generation Macros
 
-**Generation Macros** are pre-processor instructions that dictate how the final music score is constructed. Unlike standard instructions, these macros act as "structural commands" for the parser. They allow you to inject silence, expand sections, or layer multiple tracks, effectively generating the final sequence of notes before the engine begins performance.
+**Generation Macros** are pre-processor instructions that dictate how the final music score is constructed. Unlike standard instructions, these macros act as "structural commands" for the parser. They allow you to inject silence, expand tracks, or layer multiple tracks, effectively generating the final sequence of notes before the engine begins performance.
 
 ### Structural Macros (Single-Line)
 
@@ -568,31 +568,31 @@ Inserts a specific number of empty beats (rests) into the track. This is the pri
 
   _Result: Plays C4, waits for 3 beats of silence, then plays G4._
 
-#### `(inject <section_name> <count>)`
+#### `(inject <track_name> <count>)`
 
-Acts as a "template expander." It takes the entire body of a defined `section` and injects it directly into the main track at that exact location.
+Acts as a "template expander." It takes the entire body of a defined `track` and injects it directly into the main track at that exact location.
 
-- **How it works:** It is essentially a copy-paste command. If the section contains 8 lines of music, `(inject)` will expand the main file by 8 lines.
+- **How it works:** It is essentially a copy-paste command. If the track contains 8 lines of music, `(inject)` will expand the main file by 8 lines.
 - **Example:**
 
   ```text
-  (inject drum_intro)       // Injects the 'drum_intro' section once.
-  (inject verse_melody 3)   // Injects the 'verse_melody' section three times.
+  (inject drum_intro)       // Injects the 'drum_intro' track once.
+  (inject verse_melody 3)   // Injects the 'verse_melody' track three times.
   ```
 
-  _Result: The parser expands these into the full raw instructions defined in those sections._
+  _Result: The parser expands these into the full raw instructions defined in those tracks._
 
 ### Overlay Macros (Multitracking)
 
-The `(overlay)` macro is the most powerful generation tool in Symphony. It transforms the sequencer from a single-track flow into a **multitrack workstation** by layering section content onto your main timeline without moving the "playhead" forward.
+The `(overlay)` macro is the most powerful generation tool in Symphony. It transforms the sequencer from a single-track flow into a **multitrack workstation** by layering track content onto your main timeline without moving the "playhead" forward.
 
 Unlike Structural Macros, `(overlay)` commands **can be placed on the same line as other instructions using the semicolon `;` operator**. This allows you to start multiple overlays simultaneously.
 
-| Parameter     | Function                                                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **`on`**      | Starts merging the section into the main track. The section begins on the **\*next line\*** and will loop until turned off or until the main track ends (program termination). |
-| **`off`**     | Immediately stops the generation/merging of that specific section.                                                                                                             |
-| **`<digit>`** | Merges the section for a fixed number of cycles (e.g., `(overlay bass 2)` plays the bass section twice then stops).                                                            |
+| Parameter     | Function                                                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`on`**      | Starts merging the track into the main track. The track begins on the **\*next line\*** and will loop until turned off or until the main track ends (program termination). |
+| **`off`**     | Immediately stops the generation/merging of that specific track.                                                                                                           |
+| **`<digit>`** | Merges the track for a fixed number of cycles (e.g., `(overlay bass 2)` plays the bass track twice then stops).                                                            |
 
 **Key Behavior:**
 

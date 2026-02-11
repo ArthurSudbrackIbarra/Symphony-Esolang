@@ -7,7 +7,7 @@ export const SYMPHONY_FILE_EXTENSION = ".symphony";
 export const SYMPHONY_FILE_EXTENSION_SHORT = ".sypy";
 
 // Reserved names for built-in Symphony libraries.
-export const SYMPHONY_LIB_NAMES = ["math", "strings"];
+export const SYMPHONY_LIB_NAMES = ["math", "mutils", "strings"];
 
 export function getSymphonyLibPath(libName: string): string {
   const config = vscode.workspace.getConfiguration("symphony");

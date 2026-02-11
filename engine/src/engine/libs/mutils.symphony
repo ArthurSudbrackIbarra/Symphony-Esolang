@@ -1,0 +1,11 @@
+// Built-in library for musical utilities in Symphony.
+
+track c_chord {
+    _c d2000; _e d2000; _g d2000;
+}
+
+track cm_chord {
+    _c d2000; _d# d2000; _g d2000;
+}
+
+// TODO: Add more chords, scales, arpeggios, etc.

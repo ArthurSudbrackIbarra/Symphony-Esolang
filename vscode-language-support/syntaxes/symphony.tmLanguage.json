@@ -7,16 +7,16 @@
       "name": "comment.line.double-slash.symphony"
     },
     {
-      "comment": "Import with specific sections (Block)",
+      "comment": "Import with specific tracks (Block)",
       "begin": "\\b(import)\\s+(\"[^\"]+\")\\s*(\\{)",
       "beginCaptures": {
         "1": { "name": "keyword.control.import.symphony" },
         "2": { "name": "string.quoted.double.symphony" },
-        "3": { "name": "punctuation.section.block.begin.symphony" }
+        "3": { "name": "punctuation.track.block.begin.symphony" }
       },
       "end": "\\}",
       "endCaptures": {
-        "0": { "name": "punctuation.section.block.end.symphony" }
+        "0": { "name": "punctuation.track.block.end.symphony" }
       },
       "patterns": [
         {
@@ -42,15 +42,15 @@
       }
     },
     {
-      "comment": "Section Declaration (e.g. section melody)",
-      "match": "\\b(section)\\s+([a-zA-Z0-9_-]+)",
+      "comment": "Track Declaration (e.g. track melody)",
+      "match": "\\b(track)\\s+([a-zA-Z0-9_-]+)",
       "captures": {
-        "1": { "name": "keyword.control.section.symphony" },
-        "2": { "name": "entity.name.function.section.symphony" }
+        "1": { "name": "keyword.control.track.symphony" },
+        "2": { "name": "entity.name.function.track.symphony" }
       }
     },
     {
-      "comment": "Performance Macro: Call (Special Case for Section Name)",
+      "comment": "Performance Macro: Call (Special Case for Track Name)",
       "match": "(\\[)(call)\\s+([a-zA-Z0-9_-]+)(?:\\s+([^\\]]+))?(\\])",
       "captures": {
         "1": { "name": "punctuation.definition.bracket.symphony" },
@@ -71,7 +71,7 @@
       }
     },
     {
-      "comment": "Generation Macros: Overlay/Inject (Special Case for Section Name)",
+      "comment": "Generation Macros: Overlay/Inject (Special Case for Track Name)",
       "match": "(\\()(inject|overlay)\\s+([a-zA-Z0-9_-]+)(?:\\s+([^\\)]+))?(\\))",
       "captures": {
         "1": { "name": "punctuation.definition.parenthesis.symphony" },

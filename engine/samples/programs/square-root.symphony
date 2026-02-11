@@ -1,9 +1,9 @@
-// This program demonstrates how to implement a logic section that accepts parameters using the stack.
-// There is no direct syntax for passing parameters to sections in Symphony, but you can use the stack for this purpose.
+// This program demonstrates how to implement a logic track that accepts parameters using the stack.
+// There is no direct syntax for passing parameters to tracks in Symphony, but you can use the stack for this purpose.
 
-// The 'square_root' section expects a number on top of the stack as its parameter.
+// The 'square_root' track expects a number on top of the stack as its parameter.
 
-section square_root {
+track square_root {
                     // Symphony has no direct square root instruction, but we can compute it as (number) ^ (1/2).
     c; c; d         // Push 2 onto the stack (push 1 twice, then add: 1 + 1 = 2).
     c               // Push 1 onto the stack.
@@ -18,11 +18,11 @@ section square_root {
 // --- Example 1: Calculate Square Root [100] ---
 
 c v100; c v100; d v60    // Push 100 onto the stack (parameter for square root).
-[call square_root]       // Call the square_root section with 100 on top of the stack.
+[call square_root]       // Call the square_root track with 100 on top of the stack.
 f                        // Print the result as a number.
 
 // --- Example 2: Calculate Square Root [User-Provided Input] ---
 
 f v30                    // Read a number from user input and push it onto the stack.
-[call square_root]       // Call the square_root section with the user input on top.
+[call square_root]       // Call the square_root track with the user input on top.
 f                        // Print the result.

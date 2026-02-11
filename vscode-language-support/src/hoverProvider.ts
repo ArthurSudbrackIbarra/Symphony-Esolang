@@ -60,20 +60,20 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
     const cleanWord = rawWord.replace(/[!_]/g, "");
 
     // ---------------------------------------------------------
-    // C. HANDLE SECTIONS
+    // C. HANDLE TRACKS
     // ---------------------------------------------------------
 
-    if (lineText.trim().startsWith("section")) {
-      if (cleanWord === "section") {
+    if (lineText.trim().startsWith("track")) {
+      if (cleanWord === "track") {
         return new vscode.Hover(
           new vscode.MarkdownString(
-            `**Section Keyword**\n\nDefines a reusable block of music. Sections are inert (not played) until triggered via \`[call]\` or \`(inject)\`.`,
+            `**Track Keyword**\n\nDefines a reusable block of music. Tracks are inert (not played) until triggered via \`[call]\` or \`(inject)\`.`,
           ),
         );
       } else {
         return new vscode.Hover(
           new vscode.MarkdownString(
-            `**Section Definition** (\`${cleanWord}\`)\n\nName of the section. Reference this name in Macros.`,
+            `**Track Definition** (\`${cleanWord}\`)\n\nName of the track. Reference this name in Macros.`,
           ),
         );
       }
@@ -88,7 +88,7 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       if (cleanWord === "import") {
         return new vscode.Hover(
           new vscode.MarkdownString(
-            `**Import Keyword**\n\nBrings in external Symphony files and their sections.`,
+            `**Import Keyword**\n\nBrings in external Symphony files and their tracks.`,
           ),
         );
       }
@@ -489,7 +489,7 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
       case "call":
         title = "Function Call";
         desc =
-          "Jumps to a section, performs it, and returns. Can repeat `n` times: `[call section_name 2]`.";
+          "Jumps to a track, performs it, and returns. Can repeat `n` times: `[call track_name 2]`.";
         break;
       case "set-default-octave":
         title = "Set Default Octave";
@@ -546,15 +546,15 @@ export class SymphonyHoverProvider implements vscode.HoverProvider {
         break;
       case "inject":
         type = "Generation Macro (Pre-Processor)";
-        title = "Inject Section";
+        title = "Inject Track";
         desc =
-          "Physically copy-pastes a section's lines into this spot before playing.";
+          "Physically copy-pastes a track's lines into this spot before playing.";
         break;
       case "overlay":
         type = "Generation Macro (Pre-Processor)";
-        title = "Overlay Section";
+        title = "Overlay Track";
         desc =
-          "Multitracking: Layers a section on top of the main track without moving the playhead.";
+          "Multitracking: Layers a track on top of the main track without moving the playhead.";
         break;
       default:
         if (fullToken.includes("off")) {

@@ -562,7 +562,7 @@ class Symphony_Interpreter:
             if token.section_name in self.sections:
                 if p:
                     eprint(
-                        f"Calling Section: '{token.section_name}' ({token.repeat_count}x)"
+                        f"Calling Track: '{token.section_name}' ({token.repeat_count}x)"
                     )
 
                 # Save current context to return to later.
@@ -588,7 +588,7 @@ class Symphony_Interpreter:
                 # Switch to the pre-built note cache for this section.
                 self.current_notes_cache = self.section_notes_cache[token.section_name]
             else:
-                raise RuntimeError(f"Section '{token.section_name}' not found.")
+                raise RuntimeError(f"Track '{token.section_name}' not found.")
 
         elif isinstance(token, Exit_Token):
             if self.call_stack:
@@ -601,9 +601,9 @@ class Symphony_Interpreter:
                 ) = self.call_stack.pop()
 
                 if p:
-                    eprint(f"Exiting To Section '{self.current_section}'")
+                    eprint(f"Exiting To Track '{self.current_section}'")
             else:
-                raise RuntimeError("No active section to exit from.")
+                raise RuntimeError("No active track to exit from.")
 
         return 0.0, 0.0
 

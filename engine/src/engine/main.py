@@ -569,9 +569,9 @@ def main():
                                 for i, row in enumerate(score):
                                     f.write(f"Line {i:05}: {row}\n")
 
-                                f.write("\n--- SECTIONS (Named Logic Blocks) ---\n")
+                                f.write("\n--- TRACKS (Named Logic Blocks) ---\n")
                                 for section_name, tokens in sections.items():
-                                    f.write(f'\nSection "{section_name}":\n')
+                                    f.write(f'\nTrack "{section_name}":\n')
                                     for i, row in enumerate(tokens):
                                         f.write(f"Line {i:05}: {row}\n")
 

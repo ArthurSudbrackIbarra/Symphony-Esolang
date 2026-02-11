@@ -20,7 +20,7 @@
     [":", ":"]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(section|import)\\s+.*\\{\\s*$",
+    "increaseIndentPattern": "^\\s*(track|import)\\s+.*\\{\\s*$",
     "decreaseIndentPattern": "^\\s*\\}\\s*$"
   },
   "wordPattern": "(-?\\d*\\.\\d+)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"

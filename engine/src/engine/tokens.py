@@ -601,7 +601,7 @@ class Call_Token(Base_Token):
 
 
 class Exit_Token(Base_Token):
-    """Exit Instruction (Exits Current Section)."""
+    """Exit Instruction (Exits Current Track)."""
 
     def __init__(self):
         super().__init__(is_macro=True)

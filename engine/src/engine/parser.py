@@ -41,6 +41,11 @@ from engine.tokens import (
 )
 
 
+# ! Important note:
+# Throughout this codebase, the terms 'section' and 'track' are used interchangeably.
+# They refer to the same concept: section = track. This is purely a nomenclature choice.
+
+
 class Symphony_Parser:
     """Parses Symphony source files into a matrix of tokens."""
 
@@ -182,7 +187,7 @@ class Symphony_Parser:
         # Validate that the reserved main section name is not used.
         if INTERPRETER_MAIN_SECTION_NAME in combined_sections:
             self._raise_error(
-                f"Section name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used, in file '{file_path}'."
+                f"Track name '{INTERPRETER_MAIN_SECTION_NAME}' is reserved and cannot be used, in file '{file_path}'."
             )
 
         # Bake the sections to resolve injections and overlays.
@@ -380,7 +385,7 @@ class Symphony_Parser:
         if file_path:
             context_parts.append(f"File '{file_path}'")
         if section_name:
-            context_parts.append(f"Section '{section_name}'")
+            context_parts.append(f"Track '{section_name}'")
         if line_idx is not None:
             context_parts.append(f"Line {line_idx + 1}")
 
@@ -497,7 +502,7 @@ class Symphony_Parser:
         self, lines: List[str], file_path: str
     ) -> Tuple[List[str], Dict[str, List[str]]]:
         """
-        Extracts 'section name { ... }' blocks.
+        Extracts 'track name { ... }' blocks.
         Returns the modified lines (without sections) and a dictionary of section content.
         Empty lines inside sections are PRESERVED as they are crucial for timing.
 
@@ -514,13 +519,13 @@ class Symphony_Parser:
             clean_line = line.split("//", 1)[0].strip()
 
             # 1. Check for Section Start: "section name {".
-            start_match = re.match(r"section\s+(\w+)\s*\{", clean_line)
+            start_match = re.match(r"track\s+(\w+)\s*\{", clean_line)
 
             if start_match:
                 # Error if we are already inside a section.
                 if recording_section_name is not None:
                     self._raise_error(
-                        f"Found nested section '{start_match.group(1)}' inside '{recording_section_name}'. "
+                        f"Found nested track '{start_match.group(1)}' inside '{recording_section_name}'. "
                         f"Nesting is not supported.",
                         file_path=file_path,
                     )
@@ -566,7 +571,7 @@ class Symphony_Parser:
         # If the loop ends and we are still recording, the user forgot a '}'.
         if recording_section_name is not None:
             self._raise_error(
-                f"Section '{recording_section_name}' was never closed, missing '}}'.",
+                f"Track '{recording_section_name}' was never closed, missing '}}'.",
                 file_path=file_path,
             )
 
@@ -610,7 +615,7 @@ class Symphony_Parser:
                 # Validate Section Existence
                 if section_name not in sections:
                     self._raise_error(
-                        f"Section '{section_name}' not defined for (inject).",
+                        f"Track '{section_name}' not defined for (inject).",
                         file_path=file_path,
                     )
 
@@ -668,7 +673,7 @@ class Symphony_Parser:
                 # Check if section exists.
                 if section_name not in sections:
                     self._raise_error(
-                        f"Cannot overlay section '{section_name}': Section not defined.",
+                        f"Cannot overlay track '{section_name}': Track not defined.",
                         file_path=file_path,
                     )
 

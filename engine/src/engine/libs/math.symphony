@@ -1,19 +1,21 @@
 // Built-in math library for Symphony.
 
-section increment {
+track increment {
     c          // Push 1.
     d          // Add.
 }
 
-section decrement {
+track decrement {
     c v30      // Push -1.
     d          // Add.
 }
 
-section square_root {
+track square_root {
     c; c; d         // Push 2 onto the stack (push 1 twice, then add: 1 + 1 = 2).
     c               // Push 1 onto the stack.
     d v100 d1000    // Divide 1 by 2 to get 0.5 (the exponent for square root).
     g v120          // Move the user parameter (the number) to the top of the stack.
     d v100          // Raise (user number) to the power of 0.5 (i.e., compute the square root).
 }
+
+// TODO: Add more math functions like logarithm, trigonometric functions, etc.
