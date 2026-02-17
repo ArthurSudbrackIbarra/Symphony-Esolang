@@ -1,65 +1,46 @@
-# symphony-esolang README
+# Symphony Esolang
 
-This is the README for your extension "symphony-esolang". After writing up a brief description, we recommend including the following sections.
+[Symphony](https://github.com/ArthurSudbrackIbarra/Symphony-Esolang) is an interpreted, stack-based esoteric programming language where source code is structured and performed as a musical score. This extension provides a development environment for writing, and executing Symphony files within VS Code.
 
-## Features
+<br />
+<br />
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ArthurSudbrackIbarra/Symphony-Esolang/main/assets/symphony-logo.png" alt="Scripts Creator Showcase" width="50%" />
+</p>
+<br />
+<br />
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+## The Symphony Language
 
-For example if there is an image subfolder under your extension project workspace:
+Symphony operates on a time-based execution model where **one line of code equals one beat**. This ensures that the program logic remains synchronized with the musical rhythm.
 
-\!\[feature X\]\(images/feature-x.png\)
+The language utilizes a **3D instruction mapping system** to define its 70 distinct instructions. The logic of a note is determined by three variables:
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+- **Pitch (C–B):** Sets the instruction category (e.g., Arithmetic, Stack Operations, I/O).
+- **Velocity:** Selects the dynamic level (Pianissimo to Fortissimo).
+- **Duration:** Determines the articulation (Staccato to Tenuto).
+
+## Extension Features
+
+### Syntax Highlighting
+
+The extension provides specialized highlighting for Symphony's unique syntax. It distinguishes between musical notes, percussion tokens, and parameters such as instrument (`i`), velocity (`v`), and duration (`d`). Control flow elements like labels and jumps are also clearly identified to assist in navigating non-linear code.
+
+### Hover Information
+
+Because the meaning of a note changes based on its velocity and duration, the extension includes a hovering system. Moving the cursor over a note displays the specific instruction mapped to that combination, preventing the need to consult the mapping table manually during development.
+
+### Code Snippets
+
+Built-in snippets are included to accelerate the creation of common Symphony structures.
+
+### Integrated Execution
+
+The extension adds a "Play" button to the editor title bar. When clicked, it invokes the Symphony interpreter to run the active file, allowing the user to hear the audio output and observe the stack operations in the terminal simultaneously.
 
 ## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+To use this project, ensure you have the following installed:
 
-## Extension Settings
-
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
-
-## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
-
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+- Python 3.13 or higher.
+- `uv` (Python Package Manager).

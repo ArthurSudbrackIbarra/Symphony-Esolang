@@ -2,8 +2,20 @@
   "name": "symphony-esolang",
   "displayName": "Symphony Esolang",
   "description": "Syntax highlighting for the Symphony musical programming language.",
-  "version": "0.0.1",
-  "icon": "./icons/symphony.png",
+  "version": "1.0.0",
+  "icon": "./icons/symphony-logo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArthurSudbrackIbarra/Symphony-Esolang"
+  },
+  "bugs": {
+    "url": "https://github.com/ArthurSudbrackIbarra/Symphony-Esolang/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Arthur Sudbrack Ibarra"
+  },
+  "publisher": "ArthurSudbrackIbarra",
   "engines": {
     "vscode": "^1.107.0"
   },
@@ -81,7 +93,7 @@
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.108.1",
+    "@types/vscode": "^1.107.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
     "typescript-eslint": "^8.52.0",
